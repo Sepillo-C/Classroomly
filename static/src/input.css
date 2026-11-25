@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+@source "../../templates";
+@source "../../apps";
+
+@theme {
+    --color-primary: #2864F0;
+    --color-dark: #1E293B;
+    --color-muted: #718096;
+}
