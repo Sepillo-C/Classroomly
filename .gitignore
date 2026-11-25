@@ -1,20 +1,20 @@
 # Python
 __pycache__/
 *.py[cod]
+venv/
+.env
+*.sqlite3
 
 # Django
-*.log
-
-# Virtual Environment
-venv/
-env/
+staticfiles/
 
 # Node.js
 node_modules/
 
-# Environment Variables
-.env
-
 # IDE
 .vscode/
 .idea/
+
+# OS
+.DS_Store
+Thumbs.db
