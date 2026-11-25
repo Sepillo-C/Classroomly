@@ -4,6 +4,8 @@
 @source "../../apps";
 
 @theme {
+    --font-sans: "Inter", sans-serif;
+
     --color-primary: #2864F0;
     --color-dark: #1E293B;
     --color-muted: #718096;
