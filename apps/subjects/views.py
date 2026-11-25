@@ -1,3 +1,220 @@
+from django.http import Http404
 from django.shortcuts import render
 
-# Create your views here.
+
+# Temporary subject data (illustrative records from the Figma design).
+# Replace with models when they exist.
+SUBJECTS = {
+    "MATH-10": {
+        "name": "Mathematics",
+        "code": "MATH-10",
+        "teacher": "Dr. Sofia Chen",
+        "section": "Section 10-A",
+        "description": (
+            "Quadratic functions, geometry, statistics, "
+            "and real-world problem solving."
+        ),
+        "progress": 72,
+        "pending_tasks": 2,
+        "latest": "Review sheet for Unit 3 posted",
+        "upcoming_tasks": [],
+        "updates": [],
+        "tasks": [],
+    },
+
+    "SCI-10": {
+        "name": "Science",
+        "code": "SCI-10",
+        "teacher": "Ms. Priya Nair",
+        "section": "Section 10-A",
+        "description": (
+            "Biology, chemistry, laboratory inquiry, "
+            "and scientific research methods."
+        ),
+        "progress": 64,
+        "pending_tasks": 3,
+        "latest": "Science Fair groups announced",
+
+        "upcoming_tasks": [
+            {
+                "title": "Genetics problem set",
+                "due": "Due Sep 30",
+                "status": "In Progress",
+            },
+            {
+                "title": "Lab report: DNA extraction",
+                "due": "Due Oct 3",
+                "status": "Not Started",
+            },
+        ],
+
+        "updates": [
+            {
+                "title": "Ms. Priya Nair",
+                "description": "Room 204 · Tue & Thu office hours",
+            },
+            {
+                "title": "Unread: Science Fair groups and topics",
+                "description": "",
+            },
+            {
+                "title": "Materials: Unit 3 study guide.pdf · DNA extraction demo.mp4",
+                "description": "",
+            },
+        ],
+
+        # Full task list for the Subject Tasks page.
+        "tasks": [
+            {
+                "id": "genetics-problem-set",
+                "title": "Genetics problem set",
+                "status": "In Progress",
+                "due": "Sep 30, 2026 · 11:59 PM",
+                "detail": "12 questions",
+                "points": 20,
+                "attachment": "problem-set.pdf",
+            },
+            {
+                "id": "lab-report-dna-extraction",
+                "title": "Lab report: DNA extraction",
+                "status": "Not Started",
+                "due": "Oct 3, 2026 · 11:59 PM",
+                "detail": "Report template",
+                "points": 40,
+                "attachment": "lab-template.docx",
+            },
+            {
+                "id": "cell-division-reflection",
+                "title": "Cell division reflection",
+                "status": "Submitted",
+                "due": "Sep 26, 2026 · 6:00 PM",
+                "detail": "Written response",
+                "points": 10,
+                "attachment": "submission-receipt.pdf",
+            },
+            {
+                "id": "microscope-diagram",
+                "title": "Microscope diagram",
+                "status": "Overdue",
+                "due": "Sep 22, 2026 · 11:59 PM",
+                "detail": "Labelled diagram",
+                "points": 15,
+                "attachment": "diagram-guide.pdf",
+            },
+        ],
+    },
+
+    "ENG-10": {
+        "name": "English",
+        "code": "ENG-10",
+        "teacher": "Mr. Lucas Bennett",
+        "section": "Section 10-A",
+        "description": (
+            "World literature, academic writing, speaking, "
+            "and critical reading."
+        ),
+        "progress": 81,
+        "pending_tasks": 1,
+        "latest": "Essay outline feedback posted",
+        "upcoming_tasks": [],
+        "updates": [],
+        "tasks": [],
+    },
+
+    "CS-10": {
+        "name": "Computer Science",
+        "code": "CS-10",
+        "teacher": "Ms. Amara Okafor",
+        "section": "Section 10-A",
+        "description": (
+            "Programming fundamentals, web systems, data, "
+            "and responsible technology."
+        ),
+        "progress": 58,
+        "pending_tasks": 2,
+        "latest": "Python lab resources uploaded",
+        "upcoming_tasks": [],
+        "updates": [],
+        "tasks": [],
+    },
+
+    "HIST-10": {
+        "name": "History",
+        "code": "HIST-10",
+        "teacher": "Mr. Mateo Santos",
+        "section": "Section 10-A",
+        "description": (
+            "Modern world history through evidence, inquiry, "
+            "and historical interpretation."
+        ),
+        "progress": 76,
+        "pending_tasks": 0,
+        "latest": "Primary source guide available",
+        "upcoming_tasks": [],
+        "updates": [],
+        "tasks": [],
+    },
+}
+
+
+def _get_subject_or_404(subject_code):
+    subject = SUBJECTS.get(subject_code.upper())
+
+    if subject is None:
+        raise Http404("Subject not found")
+
+    return subject
+
+
+def subject_list(request):
+    return render(request, "subjects/list.html", {
+        "page_title": "Subjects",
+        "subjects": SUBJECTS.values(),
+    })
+
+
+def subject_detail(request, subject_code):
+    subject = _get_subject_or_404(subject_code)
+
+    return render(request, "subjects/overview.html", {
+        "page_title": "Subject Overview",
+        "subject": subject,
+    })
+
+
+def subject_tasks(request, subject_code):
+    subject = _get_subject_or_404(subject_code)
+    tasks = subject.get("tasks", [])
+
+    counts = {
+        # "To do" = not yet submitted and not overdue.
+        "todo": sum(t["status"] in ("Not Started", "In Progress") for t in tasks),
+        "in_progress": sum(t["status"] == "In Progress" for t in tasks),
+        "submitted": sum(t["status"] == "Submitted" for t in tasks),
+        "overdue": sum(t["status"] == "Overdue" for t in tasks),
+    }
+
+    return render(request, "subjects/tasks.html", {
+        "page_title": "Subject Tasks",
+        "subject": subject,
+        "tasks": tasks,
+        "counts": counts,
+    })
+
+
+def subject_task_detail(request, subject_code, task_id):
+    subject = _get_subject_or_404(subject_code)
+
+    task = next(
+        (t for t in subject.get("tasks", []) if t["id"] == task_id),
+        None,
+    )
+
+    if task is None:
+        raise Http404("Task not found")
+
+    return render(request, "subjects/task_detail.html", {
+        "page_title": "Task Details",
+        "subject": subject,
+        "task": task,
+    })

@@ -1,31 +1,55 @@
-<header class="top-header">
+<header class="relative w-full h-[76px] bg-white border-b border-slate-100 flex items-center justify-between px-[30px]">
 
-    <h1 class="page-title">
-        {% block page_title %}Home{% endblock %}
+    <!-- PAGE TITLE -->
+    <h1 class="text-[20px] font-semibold text-[#1E293B]">
+        {{ page_title|default:"Home" }}
     </h1>
 
-    <div class="header-right">
+    <!-- CENTER SEARCH -->
+    <div class="absolute left-1/2 -translate-x-1/2 w-[280px] h-[40px] flex items-center gap-[10px] px-[13px] bg-[#F7F8FA] border border-[#E8ECF2] rounded-[8px]">
 
-        <div class="search-box">
-            <i data-lucide="search"></i>
-            <input type="text" placeholder="Search classroom">
-        </div>
+        <i data-lucide="search" class="w-[17px] h-[17px] text-slate-400 shrink-0"></i>
 
-        <button class="notification-button" type="button" aria-label="Notifications">
-            <i data-lucide="bell"></i>
-            <span class="notification-dot"></span>
+        <input
+            type="text"
+            placeholder="Search classroom"
+            class="w-full bg-transparent outline-none border-none text-[12px] text-[#1E293B] placeholder:text-slate-400"
+        >
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="flex items-center gap-[22px]">
+
+        <!-- NOTIFICATIONS -->
+        <button
+            class="relative flex items-center justify-center text-slate-500 hover:text-[#2864F0] transition-colors"
+            type="button"
+            aria-label="Notifications"
+        >
+            <i data-lucide="bell" class="w-[20px] h-[20px]"></i>
+
+            <span class="absolute top-0 right-0 w-[7px] h-[7px] bg-red-500 border border-white rounded-full"></span>
         </button>
 
-        <div class="header-profile">
+        <!-- USER PROFILE -->
+        <div class="flex items-center gap-[10px]">
 
-            <div class="profile-avatar">AM</div>
-
-            <div class="header-profile-info">
-                <h4>Avery Morgan</h4>
-                <p>Student</p>
+            <div class="w-[36px] h-[36px] rounded-full bg-[#E8EEFF] text-[#2864F0] flex items-center justify-center text-[11px] font-bold shrink-0">
+                AM
             </div>
 
-            <i data-lucide="chevron-down" class="profile-chevron"></i>
+            <div class="flex flex-col">
+                <h4 class="text-[12px] font-semibold text-[#1E293B]">
+                    Avery Morgan
+                </h4>
+
+                <p class="text-[10px] text-slate-400 mt-[2px]">
+                    Student
+                </p>
+            </div>
+
+            <i data-lucide="chevron-down" class="w-[16px] h-[16px] text-slate-400 ml-[3px]"></i>
 
         </div>
 
