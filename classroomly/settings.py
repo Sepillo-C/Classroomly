@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
     'apps.accounts',
     'apps.dashboard',
+    'apps.subjects',
 ]
 
 MIDDLEWARE = [
