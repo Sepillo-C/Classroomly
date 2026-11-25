@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <aside class="sidebar">
@@ -11,21 +12,27 @@
 
     <nav class="sidebar-nav">
 
-        <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+        <!-- Home -->
+        <a href="{% url 'home' %}"
+           class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
             <i data-lucide="house"></i>
             <span>Home</span>
         </a>
 
-        <a href="#" class="nav-link">
+        <!-- Subjects -->
+        <a href="{% url 'subjects:list' %}"
+           class="nav-link {% if request.resolver_match.app_name == 'subjects' %}active{% endif %}">
             <i data-lucide="book-open"></i>
             <span>Subjects</span>
         </a>
 
+        <!-- Section -->
         <a href="#" class="nav-link">
             <i data-lucide="users"></i>
             <span>Section</span>
         </a>
 
+        <!-- Settings -->
         <a href="#" class="nav-link">
             <i data-lucide="settings"></i>
             <span>Settings</span>
@@ -35,11 +42,13 @@
 
     <div class="sidebar-bottom">
 
+        <!-- Log Out -->
         <a href="#" class="nav-link logout-link">
             <i data-lucide="log-out"></i>
             <span>Log Out</span>
         </a>
 
+        <!-- User Profile -->
         <div class="sidebar-profile">
             <div class="profile-avatar">AM</div>
 

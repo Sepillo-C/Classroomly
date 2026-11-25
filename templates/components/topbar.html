@@ -1,7 +1,7 @@
 <header class="top-header">
 
     <h1 class="page-title">
-        {% block page_title %}Home{% endblock %}
+        {{ page_title|default:"Home" }}
     </h1>
 
     <div class="header-right">
