@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-[#F4F7FC] flex items-center justify-center font-sans text-slate-800 relative px-6 py-6 overflow-hidden">
+
+    <!-- Background Decorations -->
+    <div class="absolute -top-20 -right-20 w-96 h-96 bg-[#EAF0FF] rounded-full opacity-70 pointer-events-none"></div>
+    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-[#EAF0FF] rounded-full opacity-50 pointer-events-none"></div>
+
+    <!-- Registration Card -->
+    <main class="relative z-10 w-full max-w-[900px] bg-white rounded-3xl shadow-[0_20px_60px_rgba(30,41,59,0.10)] border border-slate-100 px-10 py-8 lg:px-14 lg:py-9">
+
+        <!-- Logo -->
+        <div class="flex items-center justify-center gap-3 mb-3">
+            <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white shadow-md">
+                <i data-lucide="book-open" class="w-7 h-7"></i>
+            </div>
+
+            <span class="font-bold text-2xl tracking-tight">
+                Classroomly
+            </span>
+        </div>
+
+        <!-- Heading -->
+        <div class="text-center mb-7">
+            <h1 class="text-3xl font-bold tracking-tight">
+                Create an account
+            </h1>
+
+            <p class="text-sm text-slate-500 mt-2">
+                Join Classroomly and get started with your learning experience.
+            </p>
+        </div>
+
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+
+            <!-- Two Column Layout -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-9 gap-y-5">
+
+                <!-- LEFT COLUMN -->
+                <div class="space-y-5">
+
+                    <!-- Full Name -->
+                    <div>
+                        <label for="full_name" class="block text-sm font-semibold mb-2">
+                            Full Name
+                        </label>
+
+                        <div class="relative">
+                            <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+
+                            <input
+                                type="text"
+                                id="full_name"
+                                name="full_name"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required
+                                class="w-full h-[52px] pl-12 pr-4 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-sm font-semibold mb-2">
+                            Email Address
+                        </label>
+
+                        <div class="relative">
+                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                autocomplete="email"
+                                required
+                                class="w-full h-[52px] pl-12 pr-4 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- School ID -->
+                    <div>
+                        <label for="school_id" class="block text-sm font-semibold mb-2">
+                            Student ID / Faculty ID
+                        </label>
+
+                        <div class="relative">
+                            <i data-lucide="id-card" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+
+                            <input
+                                type="text"
+                                id="school_id"
+                                name="school_id"
+                                placeholder="Enter your school ID"
+                                required
+                                class="w-full h-[52px] pl-12 pr-4 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                            >
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN -->
+                <div class="space-y-5">
+
+                    <!-- Account Type -->
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">
+                            Select Account Type
+                        </label>
+
+                        <div class="grid grid-cols-2 gap-3">
+
+                            <!-- Student -->
+                            <label class="cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="role"
+                                    value="student"
+                                    class="peer sr-only"
+                                    required
+                                >
+
+                                <div class="h-[110px] border border-slate-200 rounded-xl p-3 text-center transition peer-checked:border-primary peer-checked:bg-blue-50 hover:border-blue-300 flex flex-col items-center justify-center">
+
+                                    <i data-lucide="graduation-cap" class="w-7 h-7 text-slate-500 mb-2"></i>
+
+                                    <p class="text-sm font-bold text-slate-700">
+                                        Student
+                                    </p>
+
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        Join and learn
+                                    </p>
+                                </div>
+                            </label>
+
+                            <!-- Teacher -->
+                            <label class="cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="role"
+                                    value="teacher"
+                                    class="peer sr-only"
+                                >
+
+                                <div class="h-[110px] border border-slate-200 rounded-xl p-3 text-center transition peer-checked:border-primary peer-checked:bg-blue-50 hover:border-blue-300 flex flex-col items-center justify-center">
+
+                                    <i data-lucide="presentation" class="w-7 h-7 text-slate-500 mb-2"></i>
+
+                                    <p class="text-sm font-bold text-slate-700">
+                                        Teacher / Professor
+                                    </p>
+
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        Teach and manage
+                                    </p>
+                                </div>
+                            </label>
+
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-sm font-semibold mb-2">
+                            Password
+                        </label>
+
+                        <div class="relative">
+                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a password"
+                                autocomplete="new-password"
+                                required
+                                class="w-full h-[52px] pl-12 pr-12 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                            >
+
+                            <button type="button" data-toggle-password="password" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary" aria-label="Show password">
+                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div>
+                        <label for="confirm_password" class="block text-sm font-semibold mb-2">
+                            Confirm Password
+                        </label>
+
+                        <div class="relative">
+                            <i data-lucide="lock-keyhole" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+
+                            <input
+                                type="password"
+                                id="confirm_password"
+                                name="confirm_password"
+                                placeholder="Confirm your password"
+                                autocomplete="new-password"
+                                required
+                                class="w-full h-[52px] pl-12 pr-12 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                            >
+
+                            <button type="button" data-toggle-password="confirm_password" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary" aria-label="Show password">
+                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Error Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="text-sm text-red-500">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Terms -->
+            <label class="flex items-center gap-2.5 cursor-pointer">
+                <input
+                    type="checkbox"
+                    name="agree_terms"
+                    required
+                    class="w-4 h-4 accent-primary cursor-pointer"
+                >
+
+                <span class="text-sm text-slate-500">
+                    I agree to the Terms of Service and Privacy Policy.
+                </span>
+            </label>
+
+            <!-- Submit -->
+            <button
+                type="submit"
+                class="w-full h-[52px] bg-primary hover:bg-blue-700 active:scale-[0.99] text-white text-base font-semibold rounded-xl transition shadow-md"
+            >
+                Create Account
+            </button>
+
+        </form>
+
+        <!-- Login Link -->
+        <div class="text-center mt-6">
+            <p class="text-sm text-slate-500">
+                Already have an account?
+
+                <a href="{% url 'accounts:login' %}" class="text-primary font-semibold hover:text-blue-700 transition">
+                    Log in
+                </a>
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="absolute bottom-2 text-center w-full">
+        <p class="text-xs text-slate-400 tracking-wide">
+            © 2026 Classroomly · Privacy · Accessibility
+        </p>
+    </footer>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach(button => {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(this.dataset.togglePassword);
+            const show = input.type === 'password';
+
+            input.type = show ? 'text' : 'password';
+
+            this.innerHTML = show
+                ? '<i data-lucide="eye-off" class="w-5 h-5"></i>'
+                : '<i data-lucide="eye" class="w-5 h-5"></i>';
+
+            this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+
+            lucide.createIcons();
+        });
+    });
+</script>
+{% endblock %}

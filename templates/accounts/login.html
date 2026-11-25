@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-[#F4F7FC] flex flex-col items-center justify-center font-sans text-slate-800 relative overflow-hidden px-4">
+
+    <!-- Background Decoration -->
+    <div class="absolute top-10 right-10 w-64 h-64 bg-[#EAF0FF] rounded-full opacity-70"></div>
+    <div class="absolute bottom-10 left-10 w-48 h-48 bg-[#EAF0FF] rounded-full opacity-50"></div>
+
+    <!-- Login Card -->
+    <main class="relative z-10 w-full max-w-[480px] bg-white rounded-3xl shadow-[0_15px_45px_rgba(30,41,59,0.09)] border border-slate-100 px-10 py-12 sm:px-14 sm:py-14">
+
+        <!-- Logo -->
+        <div class="flex items-center justify-center gap-3 mb-5">
+            <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white shadow-md">
+                <i data-lucide="book-open" class="w-7 h-7"></i>
+            </div>
+
+            <span class="font-bold text-2xl tracking-tight">
+                Classroomly
+            </span>
+        </div>
+
+        <!-- Heading -->
+        <div class="text-center mb-9">
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">
+                Welcome back
+            </h1>
+
+            <p class="text-sm text-slate-500 mt-3 leading-relaxed">
+                Sign in to continue to your classes, tasks, and announcements.
+            </p>
+        </div>
+
+        <!-- Form -->
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Username -->
+            <div>
+                <label for="username" class="block text-sm font-semibold mb-2">
+                    Email or Student ID
+                </label>
+
+                <div class="relative">
+                    <i data-lucide="mail"
+                       class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400">
+                    </i>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your email or student ID"
+                        autocomplete="username"
+                        required
+                        class="w-full h-14 pl-12 pr-4 text-sm border border-slate-200 rounded-xl outline-none transition focus:border-primary focus:ring-4 focus:ring-blue-100 placeholder:text-slate-400"
+                    >
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div>
+                <label for="password" class="block text-sm font-semibold mb-2">
+                    Password
+                </label>
+
+                <div class="relative">
+                    <i data-lucide="lock"
+                       class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400">
+                    </i>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                        class="w-full h-14 pl-12 pr-12 text-sm border border-slate-200 rounded-xl outline-none transition focus:border-primary focus:ring-4 focus:ring-blue-100 placeholder:text-slate-400"
+                    >
+
+                    <button
+                        type="button"
+                        id="togglePassword"
+                        class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition"
+                        aria-label="Show password"
+                    >
+                        <i data-lucide="eye" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Remember / Forgot -->
+            <div class="flex items-center justify-between">
+
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        name="remember_me"
+                        class="w-4 h-4 rounded accent-primary cursor-pointer"
+                    >
+
+                    <span class="text-sm text-slate-600">
+                        Remember me
+                    </span>
+                </label>
+
+                <a href="#"
+                   class="text-sm font-semibold text-primary hover:text-blue-700 transition">
+                    Forgot password?
+                </a>
+
+            </div>
+
+            <!-- Error -->
+            {% if form.errors %}
+                <p class="text-sm text-red-500">
+                    Invalid email/student ID or password.
+                </p>
+            {% endif %}
+
+            <!-- Login Button -->
+            <button
+                type="submit"
+                class="w-full h-14 bg-primary hover:bg-blue-700 active:scale-[0.99] text-white text-base font-semibold rounded-xl transition duration-200 shadow-md shadow-blue-200"
+            >
+                Log In
+            </button>
+
+        </form>
+
+        <!-- Register -->
+        <div class="text-center mt-8">
+            <p class="text-sm text-slate-500">
+                Don't have an account yet?
+
+                <a href="{% url 'accounts:register' %}"
+                   class="text-primary font-semibold hover:text-blue-700 transition">
+                    Create one now!
+                </a>
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 mt-8 text-center w-full">
+        <p class="text-xs text-slate-400 tracking-wide">
+            © 2026 Classroomly · Privacy · Accessibility
+        </p>
+    </footer>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+
+    togglePassword.addEventListener('click', function () {
+        const show = passwordInput.type === 'password';
+
+        passwordInput.type = show ? 'text' : 'password';
+
+        togglePassword.innerHTML = show
+            ? '<i data-lucide="eye-off" class="w-5 h-5"></i>'
+            : '<i data-lucide="eye" class="w-5 h-5"></i>';
+
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}
