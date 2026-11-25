@@ -17,7 +17,7 @@
     <nav class="flex flex-col gap-[5px]">
 
         <!-- HOME -->
-        <a href="{% url 'home' %}"
+        <a href="{% url 'dashboard:home' %}"
            class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] transition-colors
            {% if request.resolver_match.url_name == 'home' %}
            bg-[#EEF2FF] text-[#2864F0] font-medium
