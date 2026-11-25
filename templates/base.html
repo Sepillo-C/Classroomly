@@ -1,3 +1,6 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,41 +9,33 @@
 
     <title>{% block title %}Classroomly{% endblock %}</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Tailwind Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#2864F0',
-                        dark: '#1E293B',
-                        muted: '#718096'
-                    }
-                }
-            }
-        }
-    </script>
-
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-
-    <!-- Custom CSS -->
-    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/output.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
     {% block extra_css %}{% endblock %}
 </head>
 
 <body class="min-h-screen">
 
-    <!-- Main Content -->
-    {% block content %}
-    {% endblock %}
+    <div class="dashboard-layout">
 
-    <!-- Shared JavaScript -->
+        {% include 'components/sidebar.html' %}
+
+        <div class="main-area">
+
+            {% include 'components/topbar.html' %}
+
+            <main>
+                {% block content %}
+                {% endblock %}
+            </main>
+
+        </div>
+
+    </div>
+
     <script>
         function initializeIcons() {
             if (window.lucide) {

@@ -1,0 +1,158 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-content">
+
+    <!-- WELCOME SECTION -->
+    <section class="welcome-section">
+
+        <p class="welcome-date">MONDAY, SEPTEMBER 28</p>
+
+        <h2>Good morning, Avery</h2>
+
+        <p class="welcome-description">
+            3 tasks due · 5 new updates · 6 classes today
+        </p>
+
+    </section>
+
+
+    <!-- NEW ANNOUNCEMENTS -->
+    <section class="announcement-card">
+
+        <div class="card-header">
+            <h3>New announcements</h3>
+            <a href="#" class="view-link">View</a>
+        </div>
+
+        <div class="announcement-list">
+
+            <div class="announcement-item">
+
+                <span class="unread-dot"></span>
+
+                <div class="announcement-details">
+                    <h4>Science Fair groups and research topics</h4>
+
+                    <p>
+                        Ms. Priya Nair
+                        <span>·</span>
+                        Sep 28
+                        <span>·</span>
+                        Science 10-A
+                    </p>
+                </div>
+
+                <span class="announcement-status">Unread</span>
+
+            </div>
+
+            <div class="announcement-item">
+
+                <span class="unread-dot"></span>
+
+                <div class="announcement-details">
+                    <h4>Adjusted dismissal schedule this Wednesday</h4>
+
+                    <p>
+                        Mr. Daniel Reyes
+                        <span>·</span>
+                        Sep 27
+                        <span>·</span>
+                        Section 10-A
+                    </p>
+                </div>
+
+                <span class="announcement-status">Unread</span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- EARLIER ANNOUNCEMENTS -->
+    <section class="announcement-card earlier-card">
+
+        <div class="card-header">
+
+            <h3>Earlier announcements</h3>
+
+            <div class="announcement-actions">
+                <button type="button">Search</button>
+                <span>·</span>
+                <button type="button">Filter</button>
+                <span>·</span>
+                <a href="#" class="view-link">View all</a>
+            </div>
+
+        </div>
+
+        <div class="announcement-list">
+
+            <div class="announcement-item">
+
+                <span class="read-dot"></span>
+
+                <div class="announcement-details">
+                    <h4>Library hours during exam week</h4>
+
+                    <p>
+                        Mrs. Elena Cruz
+                        <span>·</span>
+                        Sep 24
+                        <span>·</span>
+                        School
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="announcement-item">
+
+                <span class="read-dot"></span>
+
+                <div class="announcement-details">
+                    <h4>Essay outline feedback posted</h4>
+
+                    <p>
+                        Mr. Lucas Bennett
+                        <span>·</span>
+                        Sep 23
+                        <span>·</span>
+                        English
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="announcement-item">
+
+                <span class="read-dot"></span>
+
+                <div class="announcement-details">
+                    <h4>Quarterly assessment coverage</h4>
+
+                    <p>
+                        Dr. Sofia Chen
+                        <span>·</span>
+                        Sep 21
+                        <span>·</span>
+                        Mathematics
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
