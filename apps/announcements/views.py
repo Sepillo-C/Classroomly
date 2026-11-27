@@ -92,6 +92,7 @@ def subject_announcements(request, subject_code):
     context = {
         "subject": subject,
         "announcements": announcements,
+        "page_title": "Announcements",
     }
 
     return render(request, "announcements/list_student.html", context)
@@ -100,7 +101,6 @@ def subject_announcements(request, subject_code):
 # ==========================================================
 # STUDENT ANNOUNCEMENT DETAILS VIEW
 # ==========================================================
-
 
 def announcement_detail(request, subject_code, announcement_id):
     subject = _get_subject_or_404(subject_code)
@@ -125,6 +125,7 @@ def announcement_detail(request, subject_code, announcement_id):
     context = {
         "subject": subject,
         "announcement": announcement,
+        "page_title": "Announcement Details",
     }
 
     return render(
