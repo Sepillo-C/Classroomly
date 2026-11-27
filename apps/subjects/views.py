@@ -2,6 +2,10 @@ from django.http import Http404
 from django.shortcuts import render
 
 
+# ==========================================================
+# STUDENT SUBJECT DATA
+# ==========================================================
+
 # Temporary subject data (illustrative records from the Figma design).
 # Replace with models when they exist.
 SUBJECTS = {
@@ -63,7 +67,6 @@ SUBJECTS = {
             },
         ],
 
-        # Full task list for the Subject Tasks page.
         "tasks": [
             {
                 "id": "genetics-problem-set",
@@ -157,6 +160,10 @@ SUBJECTS = {
 }
 
 
+# ==========================================================
+# STUDENT SUBJECT VIEWS
+# ==========================================================
+
 def _get_subject_or_404(subject_code):
     subject = SUBJECTS.get(subject_code.upper())
 
@@ -187,11 +194,22 @@ def subject_tasks(request, subject_code):
     tasks = subject.get("tasks", [])
 
     counts = {
-        # "To do" = not yet submitted and not overdue.
-        "todo": sum(t["status"] in ("Not Started", "In Progress") for t in tasks),
-        "in_progress": sum(t["status"] == "In Progress" for t in tasks),
-        "submitted": sum(t["status"] == "Submitted" for t in tasks),
-        "overdue": sum(t["status"] == "Overdue" for t in tasks),
+        "todo": sum(
+            t["status"] in ("Not Started", "In Progress")
+            for t in tasks
+        ),
+        "in_progress": sum(
+            t["status"] == "In Progress"
+            for t in tasks
+        ),
+        "submitted": sum(
+            t["status"] == "Submitted"
+            for t in tasks
+        ),
+        "overdue": sum(
+            t["status"] == "Overdue"
+            for t in tasks
+        ),
     }
 
     return render(request, "subjects/tasks.html", {
@@ -220,9 +238,8 @@ def subject_task_detail(request, subject_code, task_id):
     })
 
 
-
 # ==========================================================
-# TEACHER SUBJECTS
+# TEACHER SUBJECT DATA
 # ==========================================================
 
 TEACHER_SUBJECTS = [
@@ -261,8 +278,11 @@ TEACHER_SUBJECTS = [
 ]
 
 
-def overview_teacher(request):
+# ==========================================================
+# TEACHER SUBJECT VIEW
+# ==========================================================
 
+def list_teacher(request):
     search_query = request.GET.get("q", "").strip()
     selected_term = request.GET.get("term", "").strip()
 
@@ -280,17 +300,16 @@ def overview_teacher(request):
             )
         ]
 
-    # FILTER BY ACADEMIC YEAR
+    # FILTER BY ACADEMIC TERM
     if selected_term:
         subjects = [
             subject for subject in subjects
             if subject["term"] == selected_term
         ]
 
-    # AVAILABLE ACADEMIC YEARS
+    # AVAILABLE TERMS
     terms = sorted({
-        subject["term"]
-        for subject in TEACHER_SUBJECTS
+        subject["term"] for subject in TEACHER_SUBJECTS
     })
 
     context = {
@@ -303,6 +322,6 @@ def overview_teacher(request):
 
     return render(
         request,
-        "subjects/overview_teacher.html",
+        "subjects/list_teacher.html",
         context
     )
