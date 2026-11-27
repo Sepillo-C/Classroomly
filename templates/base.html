@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -13,23 +14,23 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{% static 'css/output.css' %}">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
     {% block extra_css %}{% endblock %}
 </head>
 
-<body class="min-h-screen">
-
+<body class="min-h-screen bg-[#F5F7FB] font-sans text-[#1E293B]">
 
     {% block layout %}
-        <div class="dashboard-layout">
+        <div class="flex min-h-screen">
+
             {% block navbar %}
                 {% include 'components/navbar.html' %}
             {% endblock %}
 
-            <div class="main-area">
+            <div class="min-w-0 flex-1">
+
                 {% block topbar %}
                     {% include 'components/topbar.html' %}
                 {% endblock %}
@@ -37,10 +38,10 @@
                 <main>
                     {% block content %}{% endblock %}
                 </main>
+
             </div>
         </div>
     {% endblock %}
-
 
     <script>
         function initializeIcons() {
