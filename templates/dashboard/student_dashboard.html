@@ -5,16 +5,20 @@
 
 {% block content %}
 
-<div class="dashboard-content">
+<div class="mx-auto max-w-[1250px] p-[38px] max-[900px]:px-[22px] max-[900px]:py-[28px] max-[650px]:px-[15px] max-[650px]:py-[24px]">
 
     <!-- WELCOME SECTION -->
-    <section class="welcome-section">
+    <section class="mb-[30px]">
 
-        <p class="welcome-date">MONDAY, SEPTEMBER 28</p>
+        <p class="mb-3 text-[11px] font-semibold tracking-[1px] text-[#8A94A6]">
+            MONDAY, SEPTEMBER 28
+        </p>
 
-        <h2>Good morning, Avery</h2>
+        <h2 class="mb-[9px] text-[27px] font-bold text-[#1E293B] max-[650px]:text-[22px]">
+            Good morning, Avery
+        </h2>
 
-        <p class="welcome-description">
+        <p class="text-[13px] text-[#718096]">
             3 tasks due · 5 new updates · 6 classes today
         </p>
 
@@ -22,52 +26,74 @@
 
 
     <!-- NEW ANNOUNCEMENTS -->
-    <section class="announcement-card">
+    <section class="mb-[22px] rounded-[11px] border border-[#E8ECF2] bg-white px-6 py-[22px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:px-[14px] max-[650px]:py-[17px]">
 
-        <div class="card-header">
-            <h3>New announcements</h3>
-            <a href="#" class="view-link">View</a>
+        <div class="mb-[18px] flex items-center justify-between">
+
+            <h3 class="text-[15px] font-[650] text-[#1E293B]">
+                New announcements
+            </h3>
+
+            <a href="#" class="text-xs font-semibold text-primary no-underline">
+                View
+            </a>
+
         </div>
 
-        <div class="announcement-list">
+        <div class="flex flex-col">
 
-            <div class="announcement-item">
+            <!-- ANNOUNCEMENT 1 -->
+            <div class="flex items-center gap-[14px] border-t border-[#F0F2F5] py-[17px] max-[650px]:gap-[9px]">
 
-                <span class="unread-dot"></span>
+                <span class="h-2 w-2 min-w-2 rounded-full bg-primary"></span>
 
-                <div class="announcement-details">
-                    <h4>Science Fair groups and research topics</h4>
+                <div class="min-w-0 flex-1">
 
-                    <p>
+                    <h4 class="mb-[7px] text-[13px] font-semibold text-[#334155] max-[650px]:text-xs">
+                        Science Fair groups and research topics
+                    </h4>
+
+                    <p class="text-[11px] text-[#8A94A6] max-[650px]:text-[10px]">
                         Ms. Priya Nair
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Sep 28
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Science 10-A
                     </p>
+
                 </div>
 
-                <span class="announcement-status">Unread</span>
+                <span class="shrink-0 rounded-[20px] bg-[#EEF4FF] px-[9px] py-[5px] text-[10px] font-semibold text-primary max-[650px]:text-[9px]">
+                    Unread
+                </span>
 
             </div>
 
-            <div class="announcement-item">
 
-                <span class="unread-dot"></span>
+            <!-- ANNOUNCEMENT 2 -->
+            <div class="flex items-center gap-[14px] border-t border-[#F0F2F5] py-[17px] max-[650px]:gap-[9px]">
 
-                <div class="announcement-details">
-                    <h4>Adjusted dismissal schedule this Wednesday</h4>
+                <span class="h-2 w-2 min-w-2 rounded-full bg-primary"></span>
 
-                    <p>
+                <div class="min-w-0 flex-1">
+
+                    <h4 class="mb-[7px] text-[13px] font-semibold text-[#334155] max-[650px]:text-xs">
+                        Adjusted dismissal schedule this Wednesday
+                    </h4>
+
+                    <p class="text-[11px] text-[#8A94A6] max-[650px]:text-[10px]">
                         Mr. Daniel Reyes
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Sep 27
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Section 10-A
                     </p>
+
                 </div>
 
-                <span class="announcement-status">Unread</span>
+                <span class="shrink-0 rounded-[20px] bg-[#EEF4FF] px-[9px] py-[5px] text-[10px] font-semibold text-primary max-[650px]:text-[9px]">
+                    Unread
+                </span>
 
             </div>
 
@@ -77,74 +103,105 @@
 
 
     <!-- EARLIER ANNOUNCEMENTS -->
-    <section class="announcement-card earlier-card">
+    <section class="mb-[22px] rounded-[11px] border border-[#E8ECF2] bg-white px-6 py-[22px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:px-[14px] max-[650px]:py-[17px]">
 
-        <div class="card-header">
+        <div class="mb-[18px] flex items-center justify-between">
 
-            <h3>Earlier announcements</h3>
+            <h3 class="text-[15px] font-[650] text-[#1E293B]">
+                Earlier announcements
+            </h3>
 
-            <div class="announcement-actions">
-                <button type="button">Search</button>
+            <div class="flex items-center gap-[9px] text-xs text-[#CBD5E1] max-[650px]:gap-[5px]">
+
+                <button type="button" class="cursor-pointer border-0 bg-transparent text-xs text-[#718096] hover:text-primary">
+                    Search
+                </button>
+
                 <span>·</span>
-                <button type="button">Filter</button>
+
+                <button type="button" class="cursor-pointer border-0 bg-transparent text-xs text-[#718096] hover:text-primary">
+                    Filter
+                </button>
+
                 <span>·</span>
-                <a href="#" class="view-link">View all</a>
+
+                <a href="#" class="text-xs font-semibold text-primary no-underline">
+                    View all
+                </a>
+
             </div>
 
         </div>
 
-        <div class="announcement-list">
+        <div class="flex flex-col">
 
-            <div class="announcement-item">
+            <!-- ANNOUNCEMENT 1 -->
+            <div class="flex items-center gap-[14px] border-t border-[#F0F2F5] py-[17px] max-[650px]:gap-[9px]">
 
-                <span class="read-dot"></span>
+                <span class="h-2 w-2 min-w-2 rounded-full bg-[#CBD5E1]"></span>
 
-                <div class="announcement-details">
-                    <h4>Library hours during exam week</h4>
+                <div class="min-w-0 flex-1">
 
-                    <p>
+                    <h4 class="mb-[7px] text-[13px] font-semibold text-[#334155] max-[650px]:text-xs">
+                        Library hours during exam week
+                    </h4>
+
+                    <p class="text-[11px] text-[#8A94A6] max-[650px]:text-[10px]">
                         Mrs. Elena Cruz
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Sep 24
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         School
                     </p>
+
                 </div>
 
             </div>
 
-            <div class="announcement-item">
 
-                <span class="read-dot"></span>
+            <!-- ANNOUNCEMENT 2 -->
+            <div class="flex items-center gap-[14px] border-t border-[#F0F2F5] py-[17px] max-[650px]:gap-[9px]">
 
-                <div class="announcement-details">
-                    <h4>Essay outline feedback posted</h4>
+                <span class="h-2 w-2 min-w-2 rounded-full bg-[#CBD5E1]"></span>
 
-                    <p>
+                <div class="min-w-0 flex-1">
+
+                    <h4 class="mb-[7px] text-[13px] font-semibold text-[#334155] max-[650px]:text-xs">
+                        Essay outline feedback posted
+                    </h4>
+
+                    <p class="text-[11px] text-[#8A94A6] max-[650px]:text-[10px]">
                         Mr. Lucas Bennett
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Sep 23
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         English
                     </p>
+
                 </div>
 
             </div>
 
-            <div class="announcement-item">
 
-                <span class="read-dot"></span>
+            <!-- ANNOUNCEMENT 3 -->
+            <div class="flex items-center gap-[14px] border-t border-[#F0F2F5] py-[17px] max-[650px]:gap-[9px]">
 
-                <div class="announcement-details">
-                    <h4>Quarterly assessment coverage</h4>
+                <span class="h-2 w-2 min-w-2 rounded-full bg-[#CBD5E1]"></span>
 
-                    <p>
+                <div class="min-w-0 flex-1">
+
+                    <h4 class="mb-[7px] text-[13px] font-semibold text-[#334155] max-[650px]:text-xs">
+                        Quarterly assessment coverage
+                    </h4>
+
+                    <p class="text-[11px] text-[#8A94A6] max-[650px]:text-[10px]">
                         Dr. Sofia Chen
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Sep 21
-                        <span>·</span>
+                        <span class="mx-[5px]">·</span>
                         Mathematics
                     </p>
+
                 </div>
 
             </div>
