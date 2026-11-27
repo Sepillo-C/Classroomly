@@ -7,42 +7,28 @@
 
 <div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
 
-    <!-- PAGE HEADER -->
     <section class="flex items-center justify-between mb-[20px]">
-
         <div>
             <h1 class="text-[25px] font-bold text-[#1E293B] mb-[5px]">
                 My Subjects
             </h1>
-
             <p class="text-[13px] text-[#718096]">
                 Your subjects, sections, and teaching resources in one place.
             </p>
         </div>
 
-        <!-- ADD SUBJECT BUTTON -->
         <a href="#"
            class="h-[40px] px-[16px] flex items-center gap-[8px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors shadow-sm shrink-0">
-
             <i data-lucide="plus" class="w-[16px] h-[16px]"></i>
-
             Add Subject
-
         </a>
-
     </section>
 
-
-    <!-- SEARCH AND FILTER -->
     <form method="GET"
           class="w-full h-[42px] bg-white border border-[#E2E8F0] rounded-[10px] flex items-center mb-[20px] shadow-sm">
 
-        <!-- SEARCH -->
         <div class="flex items-center gap-[10px] px-[14px] flex-1 min-w-0">
-
-            <i data-lucide="search"
-               class="w-[16px] h-[16px] text-[#718096] shrink-0"></i>
-
+            <i data-lucide="search" class="w-[16px] h-[16px] text-[#718096] shrink-0"></i>
             <input
                 type="text"
                 name="q"
@@ -50,123 +36,79 @@
                 placeholder="Search subjects"
                 class="w-full bg-transparent outline-none text-[13px] text-[#1E293B] placeholder:text-[#718096]"
             >
-
         </div>
 
         <div class="h-[23px] w-px bg-[#E2E8F0]"></div>
 
-        <!-- ACADEMIC YEAR FILTER -->
         <div class="px-[14px] flex items-center gap-[8px]">
-
-            <i data-lucide="calendar"
-               class="w-[15px] h-[15px] text-[#718096]"></i>
-
+            <i data-lucide="calendar" class="w-[15px] h-[15px] text-[#718096]"></i>
             <select
                 name="term"
                 onchange="this.form.submit()"
                 class="bg-transparent outline-none text-[12px] text-[#718096] cursor-pointer"
             >
                 <option value="">All terms</option>
-
                 {% for term in terms %}
-                    <option value="{{ term }}"
-                        {% if selected_term == term %}selected{% endif %}>
+                    <option value="{{ term }}" {% if selected_term == term %}selected{% endif %}>
                         {{ term }}
                     </option>
                 {% endfor %}
-
             </select>
-
         </div>
 
-        <button type="submit" class="sr-only">
-            Search
-        </button>
-
+        <button type="submit" class="sr-only">Search</button>
     </form>
 
-
-    <!-- SUBJECT CARDS -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-[16px]">
 
         {% for subject in subjects %}
 
-            <article class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm hover:shadow-md transition-shadow">
+            <a href="{% url 'subjects:teacher_overview' subject.code %}"
+               class="block bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm hover:shadow-md hover:border-[#2864F0] transition-all cursor-pointer">
 
-                <!-- SUBJECT CODE AND ACADEMIC YEAR -->
                 <div class="bg-[#EEF2FF] rounded-[7px] px-[11px] py-[9px] mb-[15px]">
-
                     <p class="text-[11px] font-medium text-[#2864F0]">
                         {{ subject.code }}
-
                         <span class="mx-[4px]">·</span>
-
                         Academic year {{ subject.term }}
                     </p>
-
                 </div>
 
-
-                <!-- SUBJECT NAME -->
                 <h2 class="text-[20px] font-bold text-[#1E293B] mb-[10px]">
                     {{ subject.name }}
                 </h2>
 
-
-                <!-- ASSIGNED SECTIONS -->
                 <div class="flex items-center gap-[8px] mb-[11px]">
-
-                    <i data-lucide="users"
-                       class="w-[15px] h-[15px] text-[#718096]"></i>
-
+                    <i data-lucide="users" class="w-[15px] h-[15px] text-[#718096]"></i>
                     <p class="text-[13px] text-[#718096]">
                         Assigned sections:
-                        {{ subject.sections|join:", " }}
+                        {% for section in subject.sections %}
+                            {{ section.name }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
                     </p>
-
                 </div>
 
-
-                <!-- STUDENT AND TASK COUNT -->
                 <div class="flex items-center gap-[8px] mb-[17px]">
-
-                    <i data-lucide="graduation-cap"
-                       class="w-[15px] h-[15px] text-[#718096]"></i>
-
+                    <i data-lucide="graduation-cap" class="w-[15px] h-[15px] text-[#718096]"></i>
                     <p class="text-[13px] text-[#718096]">
                         {{ subject.students }} students
-
                         <span class="mx-[5px]">·</span>
-
                         {{ subject.active_tasks }} active tasks
                     </p>
-
                 </div>
 
-
-                <!-- OPEN SUBJECT -->
-                <a href="#"
-                   class="w-full h-[39px] flex items-center justify-between px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0] hover:bg-[#F5F7FF] hover:border-[#2864F0] transition-colors">
-
+                <div class="w-full h-[39px] flex items-center justify-between px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0]">
                     <span>Open & manage subject</span>
+                    <i data-lucide="arrow-right" class="w-[16px] h-[16px]"></i>
+                </div>
 
-                    <i data-lucide="arrow-right"
-                       class="w-[16px] h-[16px]"></i>
-
-                </a>
-
-            </article>
+            </a>
 
         {% empty %}
 
-            <!-- EMPTY STATE -->
             <div class="col-span-full bg-white border border-[#E2E8F0] rounded-[12px] py-[60px] px-[20px] text-center">
-
                 <div class="w-[50px] h-[50px] rounded-full bg-[#EEF2FF] flex items-center justify-center mx-auto mb-[14px]">
-
-                    <i data-lucide="book-open"
-                       class="w-[23px] h-[23px] text-[#2864F0]"></i>
-
+                    <i data-lucide="book-open" class="w-[23px] h-[23px] text-[#2864F0]"></i>
                 </div>
 
                 <h3 class="text-[17px] font-semibold text-[#1E293B] mb-[6px]">
@@ -176,7 +118,6 @@
                 <p class="text-[13px] text-[#718096]">
                     Try another search term or academic year.
                 </p>
-
             </div>
 
         {% endfor %}

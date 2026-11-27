@@ -6,8 +6,6 @@ from django.shortcuts import render
 # STUDENT SUBJECT DATA
 # ==========================================================
 
-# Temporary subject data (illustrative records from the Figma design).
-# Replace with models when they exist.
 SUBJECTS = {
     "MATH-10": {
         "name": "Mathematics",
@@ -247,39 +245,112 @@ TEACHER_SUBJECTS = [
         "code": "SCI-10",
         "name": "Science",
         "term": "2026-27",
-        "sections": ["10-A", "10-B"],
+        "description": (
+            "Biology, chemistry, laboratory inquiry, "
+            "and scientific research methods."
+        ),
         "students": 64,
         "active_tasks": 4,
+        "awaiting_review": 8,
+
+        "sections": [
+            {
+                "name": "Section 10-A",
+                "students": 32,
+                "schedule": "Mon / Wed · 10:30 AM",
+            },
+            {
+                "name": "Section 10-B",
+                "students": 32,
+                "schedule": "Tue / Thu · 9:00 AM",
+            },
+        ],
+
+        "latest_activity": [
+            {
+                "title": "Cell structure lab report",
+                "description": (
+                    "Due tomorrow · Sections 10-A and 10-B"
+                ),
+                "action": "View submissions",
+            },
+            {
+                "title": "Science fair: research topics",
+                "description": "Announcement published today",
+                "action": "Edit announcement",
+            },
+        ],
     },
+
     {
         "code": "BIO-11",
         "name": "Biology",
         "term": "2026-27",
-        "sections": ["11-A", "11-B"],
+        "description": "Advanced biology and life sciences.",
         "students": 60,
         "active_tasks": 3,
+        "awaiting_review": 5,
+
+        "sections": [
+            {
+                "name": "Section 11-A",
+                "students": 30,
+                "schedule": "Mon / Wed · 1:00 PM",
+            },
+            {
+                "name": "Section 11-B",
+                "students": 30,
+                "schedule": "Tue / Thu · 1:00 PM",
+            },
+        ],
+
+        "latest_activity": [],
     },
+
     {
         "code": "CHEM-12",
         "name": "Chemistry",
         "term": "2026-27",
-        "sections": ["12-A"],
+        "description": "Chemical principles and laboratory studies.",
         "students": 30,
         "active_tasks": 3,
+        "awaiting_review": 4,
+
+        "sections": [
+            {
+                "name": "Section 12-A",
+                "students": 30,
+                "schedule": "Mon / Fri · 9:00 AM",
+            },
+        ],
+
+        "latest_activity": [],
     },
+
     {
         "code": "RES-12",
         "name": "Research Methods",
         "term": "2026-27",
-        "sections": ["12-B"],
+        "description": "Research methods and academic investigation.",
         "students": 30,
         "active_tasks": 2,
+        "awaiting_review": 3,
+
+        "sections": [
+            {
+                "name": "Section 12-B",
+                "students": 30,
+                "schedule": "Wed / Fri · 2:00 PM",
+            },
+        ],
+
+        "latest_activity": [],
     },
 ]
 
 
 # ==========================================================
-# TEACHER SUBJECT VIEW
+# TEACHER SUBJECT LIST VIEW
 # ==========================================================
 
 def list_teacher(request):
@@ -288,26 +359,23 @@ def list_teacher(request):
 
     subjects = TEACHER_SUBJECTS.copy()
 
-    # SEARCH SUBJECTS
     if search_query:
         subjects = [
             subject for subject in subjects
             if search_query.lower() in subject["name"].lower()
             or search_query.lower() in subject["code"].lower()
             or any(
-                search_query.lower() in section.lower()
+                search_query.lower() in section["name"].lower()
                 for section in subject["sections"]
             )
         ]
 
-    # FILTER BY ACADEMIC TERM
     if selected_term:
         subjects = [
             subject for subject in subjects
             if subject["term"] == selected_term
         ]
 
-    # AVAILABLE TERMS
     terms = sorted({
         subject["term"] for subject in TEACHER_SUBJECTS
     })
@@ -323,5 +391,33 @@ def list_teacher(request):
     return render(
         request,
         "subjects/list_teacher.html",
+        context
+    )
+
+
+# ==========================================================
+# INDIVIDUAL TEACHER SUBJECT OVERVIEW
+# ==========================================================
+
+def overview_teacher(request, subject_code):
+    subject = next(
+        (
+            subject for subject in TEACHER_SUBJECTS
+            if subject["code"].upper() == subject_code.upper()
+        ),
+        None,
+    )
+
+    if subject is None:
+        raise Http404("Subject not found")
+
+    context = {
+        "page_title": f"{subject['name']} Overview",
+        "subject": subject,
+    }
+
+    return render(
+        request,
+        "subjects/overview_teacher.html",
         context
     )
