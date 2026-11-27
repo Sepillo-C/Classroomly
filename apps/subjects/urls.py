@@ -4,6 +4,15 @@ from . import views
 app_name = "subjects"
 
 urlpatterns = [
+
+    # TEACHER
+    path(
+        "teacher/",
+        views.overview_teacher,
+        name="teacher_subjects",
+    ),
+
+    # STUDENT
     path("", views.subject_list, name="list"),
 
     path(
@@ -23,4 +32,5 @@ urlpatterns = [
         views.subject_task_detail,
         name="task_detail",
     ),
+
 ]

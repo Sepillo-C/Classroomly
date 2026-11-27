@@ -218,3 +218,91 @@ def subject_task_detail(request, subject_code, task_id):
         "subject": subject,
         "task": task,
     })
+
+
+
+# ==========================================================
+# TEACHER SUBJECTS
+# ==========================================================
+
+TEACHER_SUBJECTS = [
+    {
+        "code": "SCI-10",
+        "name": "Science",
+        "term": "2026-27",
+        "sections": ["10-A", "10-B"],
+        "students": 64,
+        "active_tasks": 4,
+    },
+    {
+        "code": "BIO-11",
+        "name": "Biology",
+        "term": "2026-27",
+        "sections": ["11-A", "11-B"],
+        "students": 60,
+        "active_tasks": 3,
+    },
+    {
+        "code": "CHEM-12",
+        "name": "Chemistry",
+        "term": "2026-27",
+        "sections": ["12-A"],
+        "students": 30,
+        "active_tasks": 3,
+    },
+    {
+        "code": "RES-12",
+        "name": "Research Methods",
+        "term": "2026-27",
+        "sections": ["12-B"],
+        "students": 30,
+        "active_tasks": 2,
+    },
+]
+
+
+def overview_teacher(request):
+
+    search_query = request.GET.get("q", "").strip()
+    selected_term = request.GET.get("term", "").strip()
+
+    subjects = TEACHER_SUBJECTS.copy()
+
+    # SEARCH SUBJECTS
+    if search_query:
+        subjects = [
+            subject for subject in subjects
+            if search_query.lower() in subject["name"].lower()
+            or search_query.lower() in subject["code"].lower()
+            or any(
+                search_query.lower() in section.lower()
+                for section in subject["sections"]
+            )
+        ]
+
+    # FILTER BY ACADEMIC YEAR
+    if selected_term:
+        subjects = [
+            subject for subject in subjects
+            if subject["term"] == selected_term
+        ]
+
+    # AVAILABLE ACADEMIC YEARS
+    terms = sorted({
+        subject["term"]
+        for subject in TEACHER_SUBJECTS
+    })
+
+    context = {
+        "page_title": "My Subjects",
+        "subjects": subjects,
+        "terms": terms,
+        "search_query": search_query,
+        "selected_term": selected_term,
+    }
+
+    return render(
+        request,
+        "subjects/overview_teacher.html",
+        context
+    )
