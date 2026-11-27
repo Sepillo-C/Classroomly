@@ -1,3 +1,4 @@
+
 {# Shared blue subject header. Expects `subject`; optional `active` = 'overview' | 'tasks' | 'announcements' #}
 <section class="rounded-xl bg-blue-700 p-5 text-white shadow-sm">
 
@@ -21,8 +22,7 @@
         <span aria-hidden="true">·</span>
         <a href="{% url 'subjects:tasks' subject.code %}" {% if active == 'tasks' %}aria-current="page"{% endif %}>Tasks</a>
         <span aria-hidden="true">·</span>
-        {# TODO: point to the Announcements route once it exists #}
-        <a href="#" {% if active == 'announcements' %}aria-current="page"{% endif %}>Announcements</a>
+        <a href="{% url 'announcements:subject_announcements' subject.code %}" {% if active == 'announcements' %}aria-current="page"{% endif %}>Announcements</a>
     </nav>
 
 </section>

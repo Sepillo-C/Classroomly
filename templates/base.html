@@ -20,22 +20,26 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body class="min-h-screen bg-[#F5F7FB] font-sans text-[#1E293B]">
+<body class="h-screen overflow-hidden bg-[#F5F7FB] font-sans text-[#1E293B]">
 
     {% block layout %}
-        <div class="flex min-h-screen">
+        <div class="flex h-screen overflow-hidden">
 
+            <!-- FIXED NAVBAR -->
             {% block navbar %}
                 {% include 'components/navbar.html' %}
             {% endblock %}
 
-            <div class="min-w-0 flex-1">
+            <!-- MAIN APPLICATION AREA -->
+            <div class="ml-[205px] flex h-screen min-w-0 flex-1 flex-col">
 
+                <!-- FIXED TOPBAR -->
                 {% block topbar %}
                     {% include 'components/topbar.html' %}
                 {% endblock %}
 
-                <main>
+                <!-- SCROLLABLE PAGE CONTENT -->
+                <main class="min-h-0 flex-1 overflow-y-auto">
                     {% block content %}{% endblock %}
                 </main>
 
