@@ -172,7 +172,7 @@ def _get_subject_or_404(subject_code):
 
 
 def subject_list(request):
-    return render(request, "subjects/list.html", {
+    return render(request, "subjects/list_student.html", {
         "page_title": "Subjects",
         "subjects": SUBJECTS.values(),
     })
@@ -181,7 +181,7 @@ def subject_list(request):
 def subject_detail(request, subject_code):
     subject = _get_subject_or_404(subject_code)
 
-    return render(request, "subjects/overview.html", {
+    return render(request, "subjects/overview_student.html", {
         "page_title": "Subject Overview",
         "subject": subject,
     })
@@ -210,7 +210,7 @@ def subject_tasks(request, subject_code):
         ),
     }
 
-    return render(request, "subjects/tasks.html", {
+    return render(request, "subjects/tasks_student.html", {
         "page_title": "Subject Tasks",
         "subject": subject,
         "tasks": tasks,
@@ -229,7 +229,7 @@ def subject_task_detail(request, subject_code, task_id):
     if task is None:
         raise Http404("Task not found")
 
-    return render(request, "subjects/task_detail.html", {
+    return render(request, "subjects/task_detail_student.html", {
         "page_title": "Task Details",
         "subject": subject,
         "task": task,
