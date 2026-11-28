@@ -1,6 +1,6 @@
 {% load static %}
 
-<aside class="w-[205px] min-w-[205px] h-screen bg-white border-r border-slate-100 px-[16px] py-[17px] flex flex-col">
+<aside class="fixed left-0 top-0 z-30 w-[205px] min-w-[205px] h-screen bg-white border-r border-slate-100 px-[16px] py-[17px] flex flex-col">
 
     <!-- BRAND -->
     <div class="flex items-center gap-[9px] mb-7 px-0">
@@ -17,9 +17,17 @@
     <nav class="flex flex-col gap-[5px]">
 
         <!-- HOME -->
+<<<<<<< Updated upstream
+        <a href="{% url 'dashboard:home' %}"
+=======
+<<<<<<< Updated upstream
         <a href="{% url 'home' %}"
+=======
+        <a href="{% if request.user.profile.role == 'teacher' %}{% url 'dashboard:teacher_dashboard' %}{% else %}{% url 'dashboard:home' %}{% endif %}"
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
            class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] transition-colors
-           {% if request.resolver_match.url_name == 'home' %}
+           {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'teacher_dashboard' %}
            bg-[#EEF2FF] text-[#2864F0] font-medium
            {% else %}
            text-slate-500 hover:bg-slate-50
@@ -29,8 +37,9 @@
             <span>Home</span>
         </a>
 
+
         <!-- SUBJECTS -->
-        <a href="{% url 'subjects:list' %}"
+        <a href="{% if request.user.profile.role == 'teacher' %}{% url 'subjects:teacher_subjects' %}{% else %}{% url 'subjects:list' %}{% endif %}"
            class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] transition-colors
            {% if request.resolver_match.app_name == 'subjects' %}
            bg-[#EEF2FF] text-[#2864F0] font-medium
@@ -42,6 +51,7 @@
             <span>Subjects</span>
         </a>
 
+
         <!-- SECTION -->
         <a href="#"
            class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] text-slate-500 hover:bg-slate-50 transition-colors">
@@ -49,6 +59,7 @@
             <i data-lucide="users" class="w-[16px] h-[16px]"></i>
             <span>Section</span>
         </a>
+
 
         <!-- SETTINGS -->
         <a href="#"
@@ -60,31 +71,42 @@
 
     </nav>
 
+
     <!-- BOTTOM SECTION -->
     <div class="mt-auto">
 
         <!-- LOG OUT -->
-        <a href="#"
-           class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] text-slate-500 hover:bg-slate-50 transition-colors mb-6">
+        <form method="POST" action="{% url 'accounts:logout' %}" class="mb-6">
+            {% csrf_token %}
 
-            <i data-lucide="log-out" class="w-[16px] h-[16px]"></i>
-            <span>Log Out</span>
-        </a>
+            <button
+                type="submit"
+                class="w-full flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] text-slate-500 hover:bg-slate-50 transition-colors"
+            >
+                <i data-lucide="log-out" class="w-[16px] h-[16px]"></i>
+                <span>Log Out</span>
+            </button>
+        </form>
+
 
         <!-- USER PROFILE -->
         <div class="flex items-center gap-[9px] bg-[#F8FAFC] rounded-[12px] p-[9px]">
 
             <div class="w-[34px] h-[34px] rounded-full bg-[#E8EEFF] text-[#2864F0] flex items-center justify-center text-[11px] font-semibold shrink-0">
-                AM
+                {{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}
             </div>
 
             <div class="min-w-0">
                 <h4 class="text-[11px] font-semibold text-[#1E293B] truncate">
-                    Avery Morgan
+                    {{ request.user.get_full_name|default:request.user.email }}
                 </h4>
 
                 <p class="text-[10px] text-slate-400 truncate">
-                    Grade 10 Student
+                    {% if request.user.profile.role == 'teacher' %}
+                        Teacher / Professor
+                    {% else %}
+                        Student
+                    {% endif %}
                 </p>
             </div>
 
