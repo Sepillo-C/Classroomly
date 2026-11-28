@@ -1,3 +1,4 @@
+
 from django.http import Http404
 from django.shortcuts import render
 
@@ -6,7 +7,7 @@ from django.shortcuts import render
 # STUDENT SUBJECT DATA
 # ==========================================================
 
-SUBJECTS = {
+STUDENT_SUBJECTS = {
     "MATH-10": {
         "name": "Mathematics",
         "code": "MATH-10",
@@ -36,7 +37,6 @@ SUBJECTS = {
         "progress": 64,
         "pending_tasks": 3,
         "latest": "Science Fair groups announced",
-
         "upcoming_tasks": [
             {
                 "title": "Genetics problem set",
@@ -49,7 +49,6 @@ SUBJECTS = {
                 "status": "Not Started",
             },
         ],
-
         "updates": [
             {
                 "title": "Ms. Priya Nair",
@@ -60,11 +59,13 @@ SUBJECTS = {
                 "description": "",
             },
             {
-                "title": "Materials: Unit 3 study guide.pdf · DNA extraction demo.mp4",
+                "title": (
+                    "Materials: Unit 3 study guide.pdf · "
+                    "DNA extraction demo.mp4"
+                ),
                 "description": "",
             },
         ],
-
         "tasks": [
             {
                 "id": "genetics-problem-set",
@@ -159,84 +160,6 @@ SUBJECTS = {
 
 
 # ==========================================================
-# STUDENT SUBJECT VIEWS
-# ==========================================================
-
-def _get_subject_or_404(subject_code):
-    subject = SUBJECTS.get(subject_code.upper())
-
-    if subject is None:
-        raise Http404("Subject not found")
-
-    return subject
-
-
-def subject_list(request):
-    return render(request, "subjects/list_student.html", {
-        "page_title": "Subjects",
-        "subjects": SUBJECTS.values(),
-    })
-
-
-def subject_detail(request, subject_code):
-    subject = _get_subject_or_404(subject_code)
-
-    return render(request, "subjects/overview_student.html", {
-        "page_title": "Subject Overview",
-        "subject": subject,
-    })
-
-
-def subject_tasks(request, subject_code):
-    subject = _get_subject_or_404(subject_code)
-    tasks = subject.get("tasks", [])
-
-    counts = {
-        "todo": sum(
-            t["status"] in ("Not Started", "In Progress")
-            for t in tasks
-        ),
-        "in_progress": sum(
-            t["status"] == "In Progress"
-            for t in tasks
-        ),
-        "submitted": sum(
-            t["status"] == "Submitted"
-            for t in tasks
-        ),
-        "overdue": sum(
-            t["status"] == "Overdue"
-            for t in tasks
-        ),
-    }
-
-    return render(request, "subjects/tasks_student.html", {
-        "page_title": "Subject Tasks",
-        "subject": subject,
-        "tasks": tasks,
-        "counts": counts,
-    })
-
-
-def subject_task_detail(request, subject_code, task_id):
-    subject = _get_subject_or_404(subject_code)
-
-    task = next(
-        (t for t in subject.get("tasks", []) if t["id"] == task_id),
-        None,
-    )
-
-    if task is None:
-        raise Http404("Task not found")
-
-    return render(request, "subjects/task_detail_student.html", {
-        "page_title": "Task Details",
-        "subject": subject,
-        "task": task,
-    })
-
-
-# ==========================================================
 # TEACHER SUBJECT DATA
 # ==========================================================
 
@@ -252,7 +175,6 @@ TEACHER_SUBJECTS = [
         "students": 64,
         "active_tasks": 4,
         "awaiting_review": 8,
-
         "sections": [
             {
                 "name": "Section 10-A",
@@ -265,7 +187,6 @@ TEACHER_SUBJECTS = [
                 "schedule": "Tue / Thu · 9:00 AM",
             },
         ],
-
         "latest_activity": [
             {
                 "title": "Cell structure lab report",
@@ -290,7 +211,6 @@ TEACHER_SUBJECTS = [
         "students": 60,
         "active_tasks": 3,
         "awaiting_review": 5,
-
         "sections": [
             {
                 "name": "Section 11-A",
@@ -303,7 +223,6 @@ TEACHER_SUBJECTS = [
                 "schedule": "Tue / Thu · 1:00 PM",
             },
         ],
-
         "latest_activity": [],
     },
 
@@ -315,7 +234,6 @@ TEACHER_SUBJECTS = [
         "students": 30,
         "active_tasks": 3,
         "awaiting_review": 4,
-
         "sections": [
             {
                 "name": "Section 12-A",
@@ -323,7 +241,6 @@ TEACHER_SUBJECTS = [
                 "schedule": "Mon / Fri · 9:00 AM",
             },
         ],
-
         "latest_activity": [],
     },
 
@@ -335,7 +252,6 @@ TEACHER_SUBJECTS = [
         "students": 30,
         "active_tasks": 2,
         "awaiting_review": 3,
-
         "sections": [
             {
                 "name": "Section 12-B",
@@ -343,41 +259,167 @@ TEACHER_SUBJECTS = [
                 "schedule": "Wed / Fri · 2:00 PM",
             },
         ],
-
         "latest_activity": [],
     },
 ]
 
 
 # ==========================================================
-# TEACHER SUBJECT LIST VIEW
+# STUDENT SUBJECT HELPERS
 # ==========================================================
 
-def list_teacher(request):
+def _get_student_subject_or_404(subject_code):
+    subject = STUDENT_SUBJECTS.get(subject_code.upper())
+
+    if subject is None:
+        raise Http404("Subject not found")
+
+    return subject
+
+
+# ==========================================================
+# TEACHER SUBJECT HELPERS
+# ==========================================================
+
+def _get_teacher_subject_or_404(subject_code):
+    subject = next(
+        (
+            subject
+            for subject in TEACHER_SUBJECTS
+            if subject["code"].upper() == subject_code.upper()
+        ),
+        None,
+    )
+
+    if subject is None:
+        raise Http404("Subject not found")
+
+    return subject
+
+
+# ==========================================================
+# STUDENT SUBJECT VIEWS
+# ==========================================================
+
+def subject_list(request):
+    return render(
+        request,
+        "subjects/list_student.html",
+        {
+            "page_title": "Subjects",
+            "subjects": STUDENT_SUBJECTS.values(),
+        },
+    )
+
+
+def subject_detail(request, subject_code):
+    subject = _get_student_subject_or_404(subject_code)
+
+    return render(
+        request,
+        "subjects/overview_student.html",
+        {
+            "page_title": "Subject Overview",
+            "subject": subject,
+        },
+    )
+
+
+def subject_tasks(request, subject_code):
+    subject = _get_student_subject_or_404(subject_code)
+    tasks = subject.get("tasks", [])
+
+    counts = {
+        "todo": sum(
+            task["status"] in ("Not Started", "In Progress")
+            for task in tasks
+        ),
+        "in_progress": sum(
+            task["status"] == "In Progress"
+            for task in tasks
+        ),
+        "submitted": sum(
+            task["status"] == "Submitted"
+            for task in tasks
+        ),
+        "overdue": sum(
+            task["status"] == "Overdue"
+            for task in tasks
+        ),
+    }
+
+    return render(
+        request,
+        "subjects/tasks_student.html",
+        {
+            "page_title": "Subject Tasks",
+            "subject": subject,
+            "tasks": tasks,
+            "counts": counts,
+        },
+    )
+
+
+def subject_task_detail(request, subject_code, task_id):
+    subject = _get_student_subject_or_404(subject_code)
+
+    task = next(
+        (
+            task
+            for task in subject.get("tasks", [])
+            if task["id"] == task_id
+        ),
+        None,
+    )
+
+    if task is None:
+        raise Http404("Task not found")
+
+    return render(
+        request,
+        "subjects/task_detail_student.html",
+        {
+            "page_title": "Task Details",
+            "subject": subject,
+            "task": task,
+        },
+    )
+
+
+# ==========================================================
+# TEACHER SUBJECT VIEWS
+# ==========================================================
+
+def teacher_subject_list(request):
     search_query = request.GET.get("q", "").strip()
     selected_term = request.GET.get("term", "").strip()
 
     subjects = TEACHER_SUBJECTS.copy()
 
     if search_query:
+        query = search_query.casefold()
+
         subjects = [
-            subject for subject in subjects
-            if search_query.lower() in subject["name"].lower()
-            or search_query.lower() in subject["code"].lower()
+            subject
+            for subject in subjects
+            if query in subject["name"].casefold()
+            or query in subject["code"].casefold()
             or any(
-                search_query.lower() in section["name"].lower()
+                query in section["name"].casefold()
                 for section in subject["sections"]
             )
         ]
 
     if selected_term:
         subjects = [
-            subject for subject in subjects
+            subject
+            for subject in subjects
             if subject["term"] == selected_term
         ]
 
     terms = sorted({
-        subject["term"] for subject in TEACHER_SUBJECTS
+        subject["term"]
+        for subject in TEACHER_SUBJECTS
     })
 
     context = {
@@ -390,26 +432,13 @@ def list_teacher(request):
 
     return render(
         request,
-        "subjects/list_teacher.html",
-        context
+        "subjects/subjects_teacher.html",
+        context,
     )
 
 
-# ==========================================================
-# INDIVIDUAL TEACHER SUBJECT OVERVIEW
-# ==========================================================
-
-def overview_teacher(request, subject_code):
-    subject = next(
-        (
-            subject for subject in TEACHER_SUBJECTS
-            if subject["code"].upper() == subject_code.upper()
-        ),
-        None,
-    )
-
-    if subject is None:
-        raise Http404("Subject not found")
+def teacher_subject_overview(request, subject_code):
+    subject = _get_teacher_subject_or_404(subject_code)
 
     context = {
         "page_title": f"{subject['name']} Overview",
@@ -418,6 +447,6 @@ def overview_teacher(request, subject_code):
 
     return render(
         request,
-        "subjects/overview_teacher.html",
-        context
+        "subjects/subjects_overview_teacher.html",
+        context,
     )
