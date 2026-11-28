@@ -8,66 +8,72 @@
 <div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
 
     <!-- PAGE HEADER -->
-    <section class="flex items-center justify-between gap-4 mb-[22px]">
+    <section class="flex items-center justify-between mb-[20px]">
+
         <div>
             <h1 class="text-[25px] font-bold text-[#1E293B] mb-[5px]">
                 My Subjects
             </h1>
+
             <p class="text-[13px] text-[#718096]">
                 Your subjects, sections, and teaching resources in one place.
             </p>
         </div>
 
+        <!-- ADD SUBJECT BUTTON -->
         <button
             type="button"
             onclick="openSubjectModal()"
-            class="h-[40px] px-[16px] inline-flex items-center gap-[8px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors shadow-sm shrink-0"
+            class="h-[40px] px-[16px] flex items-center gap-[8px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors shadow-sm shrink-0 cursor-pointer"
         >
             <i data-lucide="plus" class="w-[16px] h-[16px]"></i>
             Add Subject
         </button>
+
     </section>
 
-    <!-- SUCCESS MESSAGES -->
-    {% if messages %}
-        {% for message in messages %}
-            <div class="mb-[16px] px-[15px] py-[12px] rounded-[8px] bg-green-50 border border-green-200 text-green-700 text-[13px]">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endif %}
 
     <!-- SEARCH AND FILTER -->
     <form
-        method="GET"
         id="subjectSearchForm"
-        class="w-full flex flex-col sm:flex-row sm:items-center bg-white border border-[#E2E8F0] rounded-[10px] mb-[20px] shadow-sm overflow-hidden"
+        method="GET"
+        action="{% url 'subjects:teacher_subjects' %}"
+        class="w-full h-[42px] bg-white border border-[#E2E8F0] rounded-[10px] flex items-center mb-[20px] shadow-sm"
     >
-        <div class="flex flex-1 min-w-0 items-center gap-[11px] px-[14px]">
-            <i data-lucide="search" class="w-[17px] h-[17px] text-[#718096] shrink-0"></i>
+
+        <div class="flex items-center gap-[10px] px-[14px] flex-1 min-w-0">
+
+            <i
+                data-lucide="search"
+                class="w-[16px] h-[16px] text-[#718096] shrink-0"
+            ></i>
 
             <input
-                type="search"
-                id="subjectSearchInput"
+                type="text"
                 name="q"
                 value="{{ search_query }}"
-                placeholder="Search by subject name or code..."
+                placeholder="Search subjects"
                 autocomplete="off"
-                class="w-full h-[46px] bg-transparent border-0 outline-none ring-0 focus:ring-0 text-[13px] text-[#1E293B] placeholder:text-[#A0AEC0]"
-            />
+                class="w-full bg-transparent outline-none text-[13px] text-[#1E293B] placeholder:text-[#718096]"
+            >
+
         </div>
 
-        <div class="hidden sm:block w-px h-[24px] bg-[#E2E8F0]"></div>
-        <div class="sm:hidden h-px w-full bg-[#E2E8F0]"></div>
+        <div class="h-[23px] w-px bg-[#E2E8F0]"></div>
 
-        <div class="flex items-center gap-[9px] px-[14px] h-[46px] shrink-0">
-            <i data-lucide="calendar" class="w-[16px] h-[16px] text-[#718096]"></i>
+        <div class="px-[14px] flex items-center gap-[8px]">
+
+            <i
+                data-lucide="calendar"
+                class="w-[15px] h-[15px] text-[#718096]"
+            ></i>
 
             <select
                 name="term"
-                id="subjectTermFilter"
-                class="min-w-[110px] bg-transparent outline-none text-[12px] text-[#475569] cursor-pointer"
+                onchange="this.form.submit()"
+                class="bg-transparent outline-none text-[12px] text-[#718096] cursor-pointer"
             >
+
                 <option value="">All terms</option>
 
                 {% for term in terms %}
@@ -78,12 +84,15 @@
                         {{ term }}
                     </option>
                 {% endfor %}
+
             </select>
+
         </div>
 
         <button type="submit" class="sr-only">
             Search
         </button>
+
     </form>
 
 
@@ -92,66 +101,75 @@
         id="subjectResults"
         class="grid grid-cols-1 md:grid-cols-2 gap-[16px]"
     >
+
         {% for subject in subjects %}
 
             <a
                 href="{% url 'subjects:teacher_overview' subject.code %}"
                 class="group block min-w-0 bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm hover:shadow-md hover:border-[#2864F0] transition-all"
             >
+
                 <div class="bg-[#EEF2FF] rounded-[7px] px-[11px] py-[9px] mb-[15px]">
+
                     <p class="text-[11px] font-medium text-[#2864F0]">
                         {{ subject.code }}
                         <span class="mx-[4px]">·</span>
                         Academic year {{ subject.term }}
                     </p>
+
                 </div>
 
-                <h2 class="text-[20px] font-bold text-[#1E293B] mb-[8px] group-hover:text-[#2864F0] transition-colors break-words">
+                <h2 class="text-[20px] font-bold text-[#1E293B] mb-[10px] group-hover:text-[#2864F0] transition-colors">
                     {{ subject.name }}
                 </h2>
 
-                <p class="text-[12px] text-[#718096] leading-[1.7] mb-[18px] min-h-[40px] break-words">
+                <p class="text-[13px] text-[#718096] mb-[17px]">
                     {% if subject.description %}
-                        {{ subject.description|truncatechars:110 }}
+                        {{ subject.description }}
                     {% else %}
                         No description provided.
                     {% endif %}
                 </p>
 
-                <div class="w-full min-h-[39px] flex items-center justify-between gap-3 px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0] group-hover:bg-[#EEF4FF] transition-colors">
-                    <span>Open & manage subject</span>
-                    <i data-lucide="arrow-right" class="w-[16px] h-[16px] shrink-0"></i>
+                <div class="w-full h-[39px] flex items-center justify-between px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0] group-hover:bg-[#EEF4FF] group-hover:border-[#2864F0] transition-colors">
+
+                    <span>Open &amp; manage subject</span>
+
+                    <i
+                        data-lucide="arrow-right"
+                        class="w-[16px] h-[16px]"
+                    ></i>
+
                 </div>
+
             </a>
 
         {% empty %}
 
             <div class="col-span-full bg-white border border-[#E2E8F0] rounded-[12px] py-[60px] px-[20px] text-center">
+
                 <div class="w-[50px] h-[50px] rounded-full bg-[#EEF2FF] flex items-center justify-center mx-auto mb-[14px]">
-                    <i data-lucide="book-open" class="w-[23px] h-[23px] text-[#2864F0]"></i>
+
+                    <i
+                        data-lucide="book-open"
+                        class="w-[23px] h-[23px] text-[#2864F0]"
+                    ></i>
+
                 </div>
 
                 <h3 class="text-[17px] font-semibold text-[#1E293B] mb-[6px]">
                     No subjects found
                 </h3>
 
-                <p class="text-[13px] text-[#718096] mb-[17px]">
-                    Try another search or create a new subject.
+                <p class="text-[13px] text-[#718096]">
+                    Try another search term or academic year.
                 </p>
 
-                <button
-                    type="button"
-                    onclick="openSubjectModal()"
-                    class="h-[38px] px-[15px] inline-flex items-center gap-[7px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors"
-                >
-                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
-                    Create a subject
-                </button>
             </div>
 
         {% endfor %}
-    </section>
 
+    </section>
 
 </div>
 
@@ -162,53 +180,48 @@
 
 <div
     id="subjectModal"
-    class="{% if show_subject_modal %}flex{% else %}hidden{% endif %} fixed inset-0 z-[100] items-center justify-center bg-[#0F172A]/50 px-[20px] py-[25px]"
-    onclick="if(event.target === this) closeSubjectModal()"
+    data-show="{% if show_subject_modal %}true{% else %}false{% endif %}"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-[20px]"
 >
 
-    <div class="w-full max-w-[560px] max-h-[90vh] overflow-y-auto bg-white rounded-[14px] shadow-xl">
+    <div class="w-full max-w-[520px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
 
         <!-- MODAL HEADER -->
-        <div class="sticky top-0 z-10 flex items-center justify-between px-[24px] py-[20px] bg-white border-b border-[#E2E8F0]">
+        <div class="px-[22px] py-[18px] border-b border-[#E2E8F0]">
 
-            <div>
-                <h2 class="text-[19px] font-bold text-[#1E293B]">
-                    Create New Subject
-                </h2>
-                <p class="text-[12px] text-[#718096] mt-[4px]">
-                    Enter the details for your new subject.
-                </p>
-            </div>
+            <h2 class="text-[18px] font-bold text-[#1E293B]">
+                Add Subject
+            </h2>
 
-            <button
-                type="button"
-                onclick="closeSubjectModal()"
-                class="w-[34px] h-[34px] flex items-center justify-center rounded-[7px] text-[#718096] hover:bg-[#F5F7FB] transition-colors"
-            >
-                <i data-lucide="x" class="w-[19px] h-[19px]"></i>
-            </button>
+            <p class="text-[12px] text-[#718096] mt-[3px]">
+                Create a new subject for your classes.
+            </p>
 
         </div>
 
-        <!-- MODAL FORM -->
+
+        <!-- ADD SUBJECT FORM -->
         <form
             method="POST"
             action="{% url 'subjects:teacher_subject_create' %}"
-            class="p-[24px]"
+            class="p-[22px]"
         >
+
             {% csrf_token %}
 
             {% if form.non_field_errors %}
-                <div class="mb-[18px] px-[12px] py-[10px] bg-red-50 border border-red-200 rounded-[8px] text-[12px] text-red-600">
+                <div class="mb-[15px] p-[11px] rounded-[7px] bg-red-50 text-red-600 text-[13px]">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
 
+
             <!-- SUBJECT NAME -->
-            <div class="mb-[18px]">
+            <div class="mb-[17px]">
+
                 <label
                     for="{{ form.name.id_for_label }}"
-                    class="block text-[12px] font-semibold text-[#1E293B] mb-[8px]"
+                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
                 >
                     Subject Name
                 </label>
@@ -216,17 +229,20 @@
                 {{ form.name }}
 
                 {% for error in form.name.errors %}
-                    <p class="text-[11px] text-red-500 mt-[5px]">
+                    <p class="text-[12px] text-red-500 mt-[5px]">
                         {{ error }}
                     </p>
                 {% endfor %}
+
             </div>
 
+
             <!-- SUBJECT CODE -->
-            <div class="mb-[18px]">
+            <div class="mb-[17px]">
+
                 <label
                     for="{{ form.code.id_for_label }}"
-                    class="block text-[12px] font-semibold text-[#1E293B] mb-[8px]"
+                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
                 >
                     Subject Code
                 </label>
@@ -234,193 +250,86 @@
                 {{ form.code }}
 
                 {% for error in form.code.errors %}
-                    <p class="text-[11px] text-red-500 mt-[5px]">
+                    <p class="text-[12px] text-red-500 mt-[5px]">
                         {{ error }}
                     </p>
                 {% endfor %}
+
             </div>
 
-            <!-- ACADEMIC YEAR -->
-            <div class="mb-[18px]">
+
+            <!-- ACADEMIC TERM -->
+            <div class="mb-[17px]">
+
                 <label
                     for="{{ form.term.id_for_label }}"
-                    class="block text-[12px] font-semibold text-[#1E293B] mb-[8px]"
+                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
                 >
-                    Academic Year
+                    Academic Term
                 </label>
 
                 {{ form.term }}
 
                 {% for error in form.term.errors %}
-                    <p class="text-[11px] text-red-500 mt-[5px]">
+                    <p class="text-[12px] text-red-500 mt-[5px]">
                         {{ error }}
                     </p>
                 {% endfor %}
+
             </div>
+
 
             <!-- DESCRIPTION -->
             <div class="mb-[22px]">
+
                 <label
                     for="{{ form.description.id_for_label }}"
-                    class="block text-[12px] font-semibold text-[#1E293B] mb-[8px]"
+                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
                 >
                     Description
-                    <span class="font-normal text-[#718096]">(Optional)</span>
+                    <span class="font-normal text-[#A0AEC0]">(Optional)</span>
                 </label>
 
                 {{ form.description }}
 
                 {% for error in form.description.errors %}
-                    <p class="text-[11px] text-red-500 mt-[5px]">
+                    <p class="text-[12px] text-red-500 mt-[5px]">
                         {{ error }}
                     </p>
                 {% endfor %}
+
             </div>
 
+
             <!-- MODAL ACTIONS -->
-            <div class="flex flex-col-reverse sm:flex-row items-center justify-end gap-[10px] pt-[18px] border-t border-[#E2E8F0]">
+            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
 
                 <button
                     type="button"
                     onclick="closeSubjectModal()"
-                    class="w-full sm:w-auto h-[40px] px-[16px] border border-[#E2E8F0] rounded-[8px] text-[12px] font-semibold text-[#718096] hover:bg-[#F5F7FB] transition-colors"
+                    class="px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] hover:bg-[#F5F7FB] rounded-[7px] transition cursor-pointer"
                 >
                     Cancel
                 </button>
 
                 <button
                     type="submit"
-                    class="w-full sm:w-auto h-[40px] px-[18px] flex items-center justify-center gap-[8px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors shadow-sm"
+                    class="inline-flex items-center gap-[7px] px-[17px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[13px] font-semibold rounded-[7px] transition"
                 >
                     <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
                     Create Subject
                 </button>
 
             </div>
+
         </form>
 
     </div>
+
 </div>
 
+{% endblock %}
 
-<!-- MODAL AND LIVE SEARCH SCRIPT -->
-
-<script>
-    // ==========================================
-    // SUBJECT MODAL
-    // ==========================================
-
-    function openSubjectModal() {
-        const modal = document.getElementById("subjectModal");
-
-        if (!modal) return;
-
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
-
-        document.body.style.overflow = "hidden";
-    }
-
-    function closeSubjectModal() {
-        const modal = document.getElementById("subjectModal");
-
-        if (!modal) return;
-
-        modal.classList.add("hidden");
-        modal.classList.remove("flex");
-
-        document.body.style.overflow = "";
-    }
-
-    document.addEventListener("keydown", function(event) {
-        if (event.key === "Escape") {
-            closeSubjectModal();
-        }
-    });
-
-    const shouldOpenModal = "{{ show_subject_modal|yesno:'true,false' }}";
-
-    if (shouldOpenModal === "true") {
-        document.body.style.overflow = "hidden";
-    }
-
-
-    // ==========================================
-    // AJAX LIVE SEARCH
-    // ==========================================
-
-    const searchForm = document.getElementById("subjectSearchForm");
-    const searchInput = document.getElementById("subjectSearchInput");
-    const termFilter = document.getElementById("subjectTermFilter");
-    const resultsContainer = document.getElementById("subjectResults");
-
-    let searchController = null;
-
-    async function updateSubjectResults() {
-        if (!searchForm || !resultsContainer) return;
-
-        if (searchController) {
-            searchController.abort();
-        }
-
-        searchController = new AbortController();
-
-        const params = new URLSearchParams(new FormData(searchForm));
-        const queryString = params.toString();
-
-        const url = queryString
-            ? `${window.location.pathname}?${queryString}`
-            : window.location.pathname;
-
-        try {
-            const response = await fetch(url, {
-                method: "GET",
-                headers: {
-                    "X-Requested-With": "XMLHttpRequest"
-                },
-                signal: searchController.signal
-            });
-
-            if (!response.ok) {
-                throw new Error("Unable to load subjects.");
-            }
-
-            const data = await response.json();
-
-            resultsContainer.innerHTML = data.html;
-
-            if (window.lucide) {
-                window.lucide.createIcons();
-            }
-
-            const newUrl = queryString
-                ? `${window.location.pathname}?${queryString}`
-                : window.location.pathname;
-
-            window.history.replaceState({}, "", newUrl);
-
-        } catch (error) {
-            if (error.name !== "AbortError") {
-                console.error("Subject search error:", error);
-            }
-        }
-    }
-
-    if (searchInput) {
-        searchInput.addEventListener("input", updateSubjectResults);
-    }
-
-    if (termFilter) {
-        termFilter.addEventListener("change", updateSubjectResults);
-    }
-
-    if (searchForm) {
-        searchForm.addEventListener("submit", function(event) {
-            event.preventDefault();
-            updateSubjectResults();
-        });
-    }
-</script>
-
-
+{% block extra_js %}
+<script src="{% static 'js/subjects/subjects_teacher.js' %}?v=11"></script>
 {% endblock %}
