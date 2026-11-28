@@ -1,48 +1,57 @@
+
 from django.urls import path
 from . import views
 
 app_name = "subjects"
 
 urlpatterns = [
-    # TEACHER SUBJECT LIST
+
+    # ======================================================
+    # TEACHER SUBJECT URLS
+    # ======================================================
+
     path(
         "teacher/",
-        views.list_teacher,
-        name="teacher_subjects"
+        views.teacher_subject_list,
+        name="teacher_subjects",
     ),
 
-    # INDIVIDUAL TEACHER SUBJECT OVERVIEW
     path(
         "teacher/<slug:subject_code>/",
-        views.overview_teacher,
-        name="teacher_overview"
+        views.teacher_subject_overview,
+        name="teacher_overview",
     ),
 
-    # STUDENT SUBJECT LIST
+    # ======================================================
+    # STUDENT SUBJECT URLS
+    # ======================================================
+
     path(
         "",
         views.subject_list,
-        name="list"
+        name="list",
     ),
 
-    # STUDENT SUBJECT OVERVIEW
     path(
         "<slug:subject_code>/",
         views.subject_detail,
-        name="detail"
+        name="detail",
     ),
 
-    # STUDENT TASKS
+    # ======================================================
+    # STUDENT TASK URLS
+    # ======================================================
+
     path(
         "<slug:subject_code>/tasks/",
         views.subject_tasks,
-        name="tasks"
+        name="tasks",
     ),
 
-    # STUDENT TASK DETAILS
     path(
         "<slug:subject_code>/tasks/<slug:task_id>/",
         views.subject_task_detail,
-        name="task_detail"
+        name="task_detail",
     ),
+
 ]

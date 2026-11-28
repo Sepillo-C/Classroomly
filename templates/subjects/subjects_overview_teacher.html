@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ subject.name }} | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+
+    <!-- PAGE HEADER -->
+    <section class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-[16px] mb-[25px]">
+
+        <div>
+            <div class="flex items-center gap-[7px] text-[12px] text-[#718096] mb-[10px]">
+                <a href="{% url 'subjects:teacher_subjects' %}"
+                   class="hover:text-[#2864F0] transition-colors">
+                    My Subjects
+                </a>
+
+                <i data-lucide="chevron-right" class="w-[13px] h-[13px]"></i>
+
+                <span class="text-[#2864F0] font-medium">
+                    {{ subject.code }}
+                </span>
+            </div>
+
+            <h1 class="text-[27px] font-bold text-[#1E293B] mb-[6px]">
+                {{ subject.name }}
+            </h1>
+
+            <p class="text-[13px] text-[#718096] max-w-[650px] leading-[1.7]">
+                {{ subject.description }}
+            </p>
+        </div>
+
+        <!-- ADD TASK BUTTON -->
+        <a href="#"
+           class="h-[40px] px-[16px] flex items-center justify-center gap-[8px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors shadow-sm shrink-0">
+
+            <i data-lucide="plus" class="w-[16px] h-[16px]"></i>
+            Add Task
+
+        </a>
+
+    </section>
+
+
+    <!-- SUBJECT INFORMATION -->
+    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[18px] mb-[20px] shadow-sm">
+
+        <div class="flex flex-wrap items-center gap-[9px]">
+
+            <span class="inline-flex items-center gap-[6px] bg-[#EEF2FF] text-[#2864F0] px-[11px] py-[7px] rounded-[7px] text-[11px] font-semibold">
+                <i data-lucide="book-open" class="w-[14px] h-[14px]"></i>
+                {{ subject.code }}
+            </span>
+
+            <span class="inline-flex items-center gap-[6px] bg-[#F5F7FB] text-[#718096] px-[11px] py-[7px] rounded-[7px] text-[11px] font-medium">
+                <i data-lucide="calendar" class="w-[14px] h-[14px]"></i>
+                Academic year {{ subject.term }}
+            </span>
+
+            <span class="inline-flex items-center gap-[6px] bg-[#F5F7FB] text-[#718096] px-[11px] py-[7px] rounded-[7px] text-[11px] font-medium">
+                <i data-lucide="layers" class="w-[14px] h-[14px]"></i>
+                {{ subject.sections|length }} Sections
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- SUMMARY CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-[14px] mb-[22px]">
+
+        <!-- STUDENTS -->
+        <article class="bg-white border border-[#E2E8F0] rounded-[11px] p-[18px] shadow-sm">
+
+            <div class="flex items-center justify-between mb-[13px]">
+
+                <p class="text-[12px] font-medium text-[#718096]">
+                    Total Students
+                </p>
+
+                <div class="w-[34px] h-[34px] rounded-[8px] bg-[#EEF2FF] flex items-center justify-center">
+                    <i data-lucide="users" class="w-[17px] h-[17px] text-[#2864F0]"></i>
+                </div>
+
+            </div>
+
+            <h2 class="text-[27px] font-bold text-[#1E293B]">
+                {{ subject.students }}
+            </h2>
+
+            <p class="text-[11px] text-[#718096] mt-[4px]">
+                Across all assigned sections
+            </p>
+
+        </article>
+
+
+        <!-- ACTIVE TASKS -->
+        <article class="bg-white border border-[#E2E8F0] rounded-[11px] p-[18px] shadow-sm">
+
+            <div class="flex items-center justify-between mb-[13px]">
+
+                <p class="text-[12px] font-medium text-[#718096]">
+                    Active Tasks
+                </p>
+
+                <div class="w-[34px] h-[34px] rounded-[8px] bg-[#FFF7E8] flex items-center justify-center">
+                    <i data-lucide="clipboard-list" class="w-[17px] h-[17px] text-[#D99A28]"></i>
+                </div>
+
+            </div>
+
+            <h2 class="text-[27px] font-bold text-[#1E293B]">
+                {{ subject.active_tasks }}
+            </h2>
+
+            <p class="text-[11px] text-[#718096] mt-[4px]">
+                Tasks currently assigned
+            </p>
+
+        </article>
+
+
+        <!-- AWAITING REVIEW -->
+        <article class="bg-white border border-[#E2E8F0] rounded-[11px] p-[18px] shadow-sm">
+
+            <div class="flex items-center justify-between mb-[13px]">
+
+                <p class="text-[12px] font-medium text-[#718096]">
+                    Awaiting Review
+                </p>
+
+                <div class="w-[34px] h-[34px] rounded-[8px] bg-[#FFF1F0] flex items-center justify-center">
+                    <i data-lucide="file-check" class="w-[17px] h-[17px] text-[#E16B62]"></i>
+                </div>
+
+            </div>
+
+            <h2 class="text-[27px] font-bold text-[#1E293B]">
+                {{ subject.awaiting_review }}
+            </h2>
+
+            <p class="text-[11px] text-[#718096] mt-[4px]">
+                Submissions needing attention
+            </p>
+
+        </article>
+
+    </section>
+
+
+    <!-- MAIN CONTENT -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-[18px]">
+
+
+        <!-- ASSIGNED SECTIONS -->
+        <div class="lg:col-span-1 bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm">
+
+            <div class="flex items-center justify-between mb-[17px]">
+
+                <div>
+                    <h2 class="text-[15px] font-bold text-[#1E293B]">
+                        Assigned Sections
+                    </h2>
+
+                    <p class="text-[11px] text-[#718096] mt-[4px]">
+                        Your subject classes
+                    </p>
+                </div>
+
+                <span class="text-[11px] font-semibold text-[#2864F0] bg-[#EEF2FF] px-[9px] py-[5px] rounded-[6px]">
+                    {{ subject.sections|length }}
+                </span>
+
+            </div>
+
+
+            <div class="flex flex-col gap-[11px]">
+
+                {% for section in subject.sections %}
+
+                    <article class="border border-[#E2E8F0] rounded-[9px] p-[13px] hover:border-[#B9CCFF] transition-colors">
+
+                        <div class="flex items-center justify-between mb-[11px]">
+
+                            <h3 class="text-[13px] font-semibold text-[#1E293B]">
+                                {{ section.name }}
+                            </h3>
+
+                            <i data-lucide="users" class="w-[15px] h-[15px] text-[#2864F0]"></i>
+
+                        </div>
+
+                        <div class="flex items-center gap-[7px] text-[11px] text-[#718096] mb-[8px]">
+
+                            <i data-lucide="graduation-cap" class="w-[14px] h-[14px]"></i>
+
+                            {{ section.students }} students
+
+                        </div>
+
+                        <div class="flex items-center gap-[7px] text-[11px] text-[#718096]">
+
+                            <i data-lucide="clock" class="w-[14px] h-[14px]"></i>
+
+                            {{ section.schedule }}
+
+                        </div>
+
+                    </article>
+
+                {% empty %}
+
+                    <p class="text-[12px] text-[#718096] text-center py-[25px]">
+                        No sections assigned yet.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- LATEST ACTIVITY -->
+        <div class="lg:col-span-2 bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm">
+
+            <div class="flex items-center justify-between mb-[17px]">
+
+                <div>
+                    <h2 class="text-[15px] font-bold text-[#1E293B]">
+                        Recent Activity
+                    </h2>
+
+                    <p class="text-[11px] text-[#718096] mt-[4px]">
+                        Latest updates in this subject
+                    </p>
+                </div>
+
+                <i data-lucide="activity" class="w-[18px] h-[18px] text-[#2864F0]"></i>
+
+            </div>
+
+
+            <div class="flex flex-col">
+
+                {% for activity in subject.latest_activity %}
+
+                    <article class="flex flex-col sm:flex-row sm:items-center justify-between gap-[12px] py-[15px] border-b border-[#EDF0F5] last:border-b-0">
+
+                        <div class="flex items-start gap-[11px] min-w-0">
+
+                            <div class="w-[34px] h-[34px] shrink-0 rounded-[8px] bg-[#EEF2FF] flex items-center justify-center">
+
+                                <i data-lucide="file-text" class="w-[16px] h-[16px] text-[#2864F0]"></i>
+
+                            </div>
+
+                            <div class="min-w-0">
+
+                                <h3 class="text-[13px] font-semibold text-[#1E293B] mb-[5px]">
+                                    {{ activity.title }}
+                                </h3>
+
+                                <p class="text-[11px] text-[#718096] leading-[1.6]">
+                                    {{ activity.description }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <a href="#"
+                           class="text-[11px] font-semibold text-[#2864F0] hover:text-blue-800 transition-colors whitespace-nowrap shrink-0">
+
+                            {{ activity.action }}
+
+                            <i data-lucide="arrow-up-right" class="w-[13px] h-[13px] inline-block ml-[3px]"></i>
+
+                        </a>
+
+                    </article>
+
+                {% empty %}
+
+                    <div class="text-center py-[45px]">
+
+                        <div class="w-[45px] h-[45px] bg-[#EEF2FF] rounded-full flex items-center justify-center mx-auto mb-[12px]">
+
+                            <i data-lucide="activity" class="w-[20px] h-[20px] text-[#2864F0]"></i>
+
+                        </div>
+
+                        <h3 class="text-[13px] font-semibold text-[#1E293B] mb-[5px]">
+                            No recent activity
+                        </h3>
+
+                        <p class="text-[11px] text-[#718096]">
+                            Activity will appear here as your subject progresses.
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
