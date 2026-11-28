@@ -17,15 +17,7 @@
     <nav class="flex flex-col gap-[5px]">
 
         <!-- HOME -->
-<<<<<<< Updated upstream
-        <a href="{% url 'dashboard:home' %}"
-=======
-<<<<<<< Updated upstream
-        <a href="{% url 'home' %}"
-=======
         <a href="{% if request.user.profile.role == 'teacher' %}{% url 'dashboard:teacher_dashboard' %}{% else %}{% url 'dashboard:home' %}{% endif %}"
->>>>>>> Stashed changes
->>>>>>> Stashed changes
            class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] transition-colors
            {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'teacher_dashboard' %}
            bg-[#EEF2FF] text-[#2864F0] font-medium
@@ -36,7 +28,6 @@
             <i data-lucide="house" class="w-[16px] h-[16px]"></i>
             <span>Home</span>
         </a>
-
 
         <!-- SUBJECTS -->
         <a href="{% if request.user.profile.role == 'teacher' %}{% url 'subjects:teacher_subjects' %}{% else %}{% url 'subjects:list' %}{% endif %}"
@@ -51,7 +42,6 @@
             <span>Subjects</span>
         </a>
 
-
         <!-- SECTION -->
         <a href="#"
            class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] text-slate-500 hover:bg-slate-50 transition-colors">
@@ -59,7 +49,6 @@
             <i data-lucide="users" class="w-[16px] h-[16px]"></i>
             <span>Section</span>
         </a>
-
 
         <!-- SETTINGS -->
         <a href="#"
@@ -70,7 +59,6 @@
         </a>
 
     </nav>
-
 
     <!-- BOTTOM SECTION -->
     <div class="mt-auto">
@@ -87,7 +75,6 @@
                 <span>Log Out</span>
             </button>
         </form>
-
 
         <!-- USER PROFILE -->
         <div class="flex items-center gap-[9px] bg-[#F8FAFC] rounded-[12px] p-[9px]">
