@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'apps.accounts',
     'apps.dashboard',
     'apps.subjects',
+    'apps.announcements',
 ]
 
 MIDDLEWARE = [
