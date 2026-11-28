@@ -1,10 +1,26 @@
+from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, LogoutView
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.urls import reverse
+
+from .forms import RegisterForm
+
+    
+def get_role_dashboard(user):
+    profile = getattr(user, 'profile', None)
+
+    if profile and profile.role == 'teacher':
+        return 'dashboard:teacher_dashboard'
+
+    return 'dashboard:home'
 
 
 class ClassroomlyLoginView(LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
+
+    def get_success_url(self):
+        return reverse(get_role_dashboard(self.request.user))
 
 
 class ClassroomlyLogoutView(LogoutView):
@@ -12,4 +28,24 @@ class ClassroomlyLogoutView(LogoutView):
 
 
 def register_view(request):
-    return render(request, 'accounts/register.html')
+
+    if request.user.is_authenticated:
+        return redirect(get_role_dashboard(request.user))
+
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+
+            return redirect(get_role_dashboard(user))
+
+    else:
+        form = RegisterForm()
+
+    return render(
+        request,
+        'accounts/register.html',
+        {'form': form}
+    )
