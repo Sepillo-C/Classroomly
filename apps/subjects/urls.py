@@ -1,4 +1,3 @@
-
 from django.urls import path
 from . import views
 
@@ -14,6 +13,12 @@ urlpatterns = [
         "teacher/",
         views.teacher_subject_list,
         name="teacher_subjects",
+    ),
+
+    path(
+        "teacher/add/",
+        views.teacher_subject_create,
+        name="teacher_subject_create",
     ),
 
     path(
