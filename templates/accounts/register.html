@@ -7,179 +7,231 @@
 
 {% block layout %}
 
-<div class="min-h-screen bg-[#F4F7FC] flex items-center justify-center font-sans text-slate-800 relative px-6 py-6 overflow-hidden">
+<div class="min-h-screen bg-[#F4F7FC] flex items-center justify-center px-5 py-10 font-sans text-slate-800 relative overflow-hidden">
 
-    <!-- Background Decorations -->
-    <div class="absolute -top-20 -right-20 w-96 h-96 bg-[#EAF0FF] rounded-full opacity-70 pointer-events-none"></div>
-    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-[#EAF0FF] rounded-full opacity-50 pointer-events-none"></div>
+    <!-- BACKGROUND DECORATIONS -->
+    <div class="absolute -top-32 -right-20 w-[420px] h-[420px] bg-[#EAF0FF] rounded-full opacity-70 pointer-events-none"></div>
+    <div class="absolute -bottom-32 -left-20 w-[380px] h-[380px] bg-[#EAF0FF] rounded-full opacity-60 pointer-events-none"></div>
 
-    <!-- Registration Card -->
-    <main class="relative z-10 w-full max-w-[900px] bg-white rounded-3xl shadow-[0_20px_60px_rgba(30,41,59,0.10)] border border-slate-100 px-10 py-8 lg:px-14 lg:py-9">
+    <!-- REGISTRATION CARD -->
+    <main class="relative z-10 w-full max-w-[850px] bg-white rounded-[24px] border border-slate-100 shadow-[0_20px_60px_rgba(30,41,59,0.09)] px-7 py-8 sm:px-10 sm:py-9 lg:px-12">
 
-        <!-- Logo -->
-        <div class="flex items-center justify-center gap-3 mb-3">
-            <div class="w-12 h-12 bg-primary rounded-xl flex items-center justify-center text-white shadow-md">
-                <i data-lucide="book-open" class="w-7 h-7"></i>
+        <!-- HEADER -->
+        <div class="flex flex-col items-center text-center mb-8">
+
+            <div class="flex items-center justify-center gap-3 mb-5">
+                <div class="w-11 h-11 bg-primary rounded-xl flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                </div>
+
+                <span class="text-[23px] font-bold tracking-tight text-slate-800">
+                    Classroomly
+                </span>
             </div>
 
-            <span class="font-bold text-2xl tracking-tight">
-                Classroomly
-            </span>
-        </div>
-
-        <!-- Heading -->
-        <div class="text-center mb-7">
-            <h1 class="text-3xl font-bold tracking-tight">
+            <h1 class="text-[28px] sm:text-[30px] font-bold tracking-tight text-slate-800">
                 Create an account
             </h1>
 
             <p class="text-sm text-slate-500 mt-2">
                 Join Classroomly and get started with your learning experience.
             </p>
+
         </div>
 
-        <form method="POST" class="space-y-5">
+
+        <!-- REGISTRATION FORM -->
+        <form method="POST" class="space-y-7">
             {% csrf_token %}
 
-            <!-- Two Column Layout -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-9 gap-y-5">
+            <!-- ACCOUNT TYPE -->
+            <section>
 
-                <!-- LEFT COLUMN -->
-                <div class="space-y-5">
+                <div class="flex items-center justify-between mb-3">
+                    <label class="text-sm font-semibold text-slate-700">
+                        Account Type
+                    </label>
 
-                    <!-- Full Name -->
+                    <span class="text-xs text-slate-400">
+                        Select your role
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                    <!-- STUDENT -->
+                    <label class="group cursor-pointer">
+
+                        <input
+                            type="radio"
+                            name="role"
+                            value="student"
+                            class="peer sr-only"
+                            {% if form.role.value == 'student' %}checked{% endif %}
+                            required
+                        >
+
+                        <div class="flex items-center gap-4 min-h-[100px] px-5 py-4 rounded-xl border border-slate-200 bg-white transition-all duration-200 hover:border-blue-300 peer-checked:border-primary peer-checked:bg-blue-50">
+
+                            <div class="w-12 h-12 shrink-0 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center transition-colors group-has-[:checked]:bg-blue-100 group-has-[:checked]:text-primary">
+                                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                            </div>
+
+                            <div class="flex-1">
+                                <h3 class="text-sm font-bold text-slate-800">
+                                    Student
+                                </h3>
+
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Join classes and access learning materials.
+                                </p>
+                            </div>
+
+                        </div>
+                    </label>
+
+
+                    <!-- TEACHER / PROFESSOR -->
+                    <label class="group cursor-pointer">
+
+                        <input
+                            type="radio"
+                            name="role"
+                            value="teacher"
+                            class="peer sr-only"
+                            {% if form.role.value == 'teacher' %}checked{% endif %}
+                        >
+
+                        <div class="flex items-center gap-4 min-h-[100px] px-5 py-4 rounded-xl border border-slate-200 bg-white transition-all duration-200 hover:border-blue-300 peer-checked:border-primary peer-checked:bg-blue-50">
+
+                            <div class="w-12 h-12 shrink-0 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center transition-colors group-has-[:checked]:bg-blue-100 group-has-[:checked]:text-primary">
+                                <i data-lucide="presentation" class="w-6 h-6"></i>
+                            </div>
+
+                            <div class="flex-1">
+                                <h3 class="text-sm font-bold text-slate-800">
+                                    Teacher / Professor
+                                </h3>
+
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Manage subjects, students, and classes.
+                                </p>
+                            </div>
+
+                        </div>
+                    </label>
+
+                </div>
+
+                {% for error in form.role.errors %}
+                    <p class="text-xs text-red-500 mt-2">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+            </section>
+
+
+            <!-- PERSONAL INFORMATION -->
+            <section>
+
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-7 h-7 rounded-lg bg-blue-50 text-primary flex items-center justify-center">
+                        <i data-lucide="user-round" class="w-4 h-4"></i>
+                    </div>
+
+                    <h2 class="text-sm font-bold text-slate-800">
+                        Personal Information
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
+
+                    <!-- FULL NAME -->
                     <div>
-                        <label for="full_name" class="block text-sm font-semibold mb-2">
+                        <label for="full_name" class="block text-sm font-semibold text-slate-700 mb-2">
                             Full Name
                         </label>
 
                         <div class="relative">
-                            <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400"></i>
 
                             <input
                                 type="text"
                                 id="full_name"
                                 name="full_name"
+                                value="{{ form.full_name.value|default:'' }}"
                                 placeholder="Enter your full name"
                                 autocomplete="name"
                                 required
-                                class="w-full h-[52px] pl-12 pr-4 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                                class="w-full h-[50px] pl-11 pr-4 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-primary focus:ring-4 focus:ring-blue-50"
                             >
                         </div>
+
+                        {% for error in form.full_name.errors %}
+                            <p class="text-xs text-red-500 mt-1.5">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
                     </div>
 
-                    <!-- Email -->
+
+                    <!-- EMAIL -->
                     <div>
-                        <label for="email" class="block text-sm font-semibold mb-2">
+                        <label for="email" class="block text-sm font-semibold text-slate-700 mb-2">
                             Email Address
                         </label>
 
                         <div class="relative">
-                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <i data-lucide="mail" class="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400"></i>
 
                             <input
                                 type="email"
                                 id="email"
                                 name="email"
+                                value="{{ form.email.value|default:'' }}"
                                 placeholder="Enter your email address"
                                 autocomplete="email"
                                 required
-                                class="w-full h-[52px] pl-12 pr-4 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                                class="w-full h-[50px] pl-11 pr-4 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-primary focus:ring-4 focus:ring-blue-50"
                             >
                         </div>
-                    </div>
 
-                    <!-- School ID -->
-                    <div>
-                        <label for="school_id" class="block text-sm font-semibold mb-2">
-                            Student ID / Faculty ID
-                        </label>
-
-                        <div class="relative">
-                            <i data-lucide="id-card" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
-
-                            <input
-                                type="text"
-                                id="school_id"
-                                name="school_id"
-                                placeholder="Enter your school ID"
-                                required
-                                class="w-full h-[52px] pl-12 pr-4 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
-                            >
-                        </div>
+                        {% for error in form.email.errors %}
+                            <p class="text-xs text-red-500 mt-1.5">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
                     </div>
 
                 </div>
 
-                <!-- RIGHT COLUMN -->
-                <div class="space-y-5">
+            </section>
 
-                    <!-- Account Type -->
-                    <div>
-                        <label class="block text-sm font-semibold mb-2">
-                            Select Account Type
-                        </label>
 
-                        <div class="grid grid-cols-2 gap-3">
+            <!-- ACCOUNT SECURITY -->
+            <section>
 
-                            <!-- Student -->
-                            <label class="cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="role"
-                                    value="student"
-                                    class="peer sr-only"
-                                    required
-                                >
-
-                                <div class="h-[110px] border border-slate-200 rounded-xl p-3 text-center transition peer-checked:border-primary peer-checked:bg-blue-50 hover:border-blue-300 flex flex-col items-center justify-center">
-
-                                    <i data-lucide="graduation-cap" class="w-7 h-7 text-slate-500 mb-2"></i>
-
-                                    <p class="text-sm font-bold text-slate-700">
-                                        Student
-                                    </p>
-
-                                    <p class="text-xs text-slate-500 mt-1">
-                                        Join and learn
-                                    </p>
-                                </div>
-                            </label>
-
-                            <!-- Teacher -->
-                            <label class="cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="role"
-                                    value="teacher"
-                                    class="peer sr-only"
-                                >
-
-                                <div class="h-[110px] border border-slate-200 rounded-xl p-3 text-center transition peer-checked:border-primary peer-checked:bg-blue-50 hover:border-blue-300 flex flex-col items-center justify-center">
-
-                                    <i data-lucide="presentation" class="w-7 h-7 text-slate-500 mb-2"></i>
-
-                                    <p class="text-sm font-bold text-slate-700">
-                                        Teacher / Professor
-                                    </p>
-
-                                    <p class="text-xs text-slate-500 mt-1">
-                                        Teach and manage
-                                    </p>
-                                </div>
-                            </label>
-
-                        </div>
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-7 h-7 rounded-lg bg-blue-50 text-primary flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
                     </div>
 
-                    <!-- Password -->
+                    <h2 class="text-sm font-bold text-slate-800">
+                        Account Security
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
+
+                    <!-- PASSWORD -->
                     <div>
-                        <label for="password" class="block text-sm font-semibold mb-2">
+                        <label for="password" class="block text-sm font-semibold text-slate-700 mb-2">
                             Password
                         </label>
 
                         <div class="relative">
-                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400"></i>
 
                             <input
                                 type="password"
@@ -188,23 +240,35 @@
                                 placeholder="Create a password"
                                 autocomplete="new-password"
                                 required
-                                class="w-full h-[52px] pl-12 pr-12 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                                class="w-full h-[50px] pl-11 pr-12 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-primary focus:ring-4 focus:ring-blue-50"
                             >
 
-                            <button type="button" data-toggle-password="password" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary" aria-label="Show password">
-                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            <button
+                                type="button"
+                                data-toggle-password="password"
+                                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition"
+                                aria-label="Show password"
+                            >
+                                <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                             </button>
                         </div>
+
+                        {% for error in form.password.errors %}
+                            <p class="text-xs text-red-500 mt-1.5">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
                     </div>
 
-                    <!-- Confirm Password -->
+
+                    <!-- CONFIRM PASSWORD -->
                     <div>
-                        <label for="confirm_password" class="block text-sm font-semibold mb-2">
+                        <label for="confirm_password" class="block text-sm font-semibold text-slate-700 mb-2">
                             Confirm Password
                         </label>
 
                         <div class="relative">
-                            <i data-lucide="lock-keyhole" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400"></i>
+                            <i data-lucide="lock-keyhole" class="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-400"></i>
 
                             <input
                                 type="password"
@@ -213,52 +277,88 @@
                                 placeholder="Confirm your password"
                                 autocomplete="new-password"
                                 required
-                                class="w-full h-[52px] pl-12 pr-12 text-sm border border-slate-200 rounded-xl outline-none focus:border-primary focus:ring-2 focus:ring-blue-100 transition"
+                                class="w-full h-[50px] pl-11 pr-12 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-primary focus:ring-4 focus:ring-blue-50"
                             >
 
-                            <button type="button" data-toggle-password="confirm_password" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary" aria-label="Show password">
-                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            <button
+                                type="button"
+                                data-toggle-password="confirm_password"
+                                class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition"
+                                aria-label="Show password"
+                            >
+                                <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                             </button>
                         </div>
+
+                        {% for error in form.confirm_password.errors %}
+                            <p class="text-xs text-red-500 mt-1.5">
+                                {{ error }}
+                            </p>
+                        {% endfor %}
                     </div>
 
                 </div>
 
-            </div>
+            </section>
 
-            <!-- Error Messages -->
-            {% if messages %}
-                {% for message in messages %}
-                    <p class="text-sm text-red-500">{{ message }}</p>
-                {% endfor %}
+
+            <!-- GENERAL FORM ERRORS -->
+            {% if form.non_field_errors %}
+                <div class="rounded-xl bg-red-50 border border-red-100 px-4 py-3 space-y-1">
+                    {% for error in form.non_field_errors %}
+                        <p class="text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
             {% endif %}
 
-            <!-- Terms -->
-            <label class="flex items-center gap-2.5 cursor-pointer">
-                <input
-                    type="checkbox"
-                    name="agree_terms"
-                    required
-                    class="w-4 h-4 accent-primary cursor-pointer"
-                >
 
-                <span class="text-sm text-slate-500">
-                    I agree to the Terms of Service and Privacy Policy.
-                </span>
-            </label>
+            <!-- TERMS AND CONDITIONS -->
+            <section class="pt-1">
 
-            <!-- Submit -->
+                <label class="flex items-start gap-3 cursor-pointer">
+
+                    <input
+                        type="checkbox"
+                        name="agree_terms"
+                        {% if form.agree_terms.value %}checked{% endif %}
+                        required
+                        class="w-4 h-4 mt-0.5 shrink-0 accent-primary cursor-pointer"
+                    >
+
+                    <span class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                        I agree to the
+                        <a href="#" class="text-primary font-semibold hover:underline">Terms of Service</a>
+                        and
+                        <a href="#" class="text-primary font-semibold hover:underline">Privacy Policy</a>.
+                    </span>
+
+                </label>
+
+                {% for error in form.agree_terms.errors %}
+                    <p class="text-xs text-red-500 mt-1.5">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+            </section>
+
+
+            <!-- SUBMIT BUTTON -->
             <button
                 type="submit"
-                class="w-full h-[52px] bg-primary hover:bg-blue-700 active:scale-[0.99] text-white text-base font-semibold rounded-xl transition shadow-md"
+                class="w-full h-[52px] flex items-center justify-center gap-2 bg-primary hover:bg-blue-700 active:scale-[0.99] text-white text-sm font-semibold rounded-xl transition shadow-[0_5px_14px_rgba(40,100,240,0.20)]"
             >
                 Create Account
+                <i data-lucide="arrow-right" class="w-[18px] h-[18px]"></i>
             </button>
 
         </form>
 
-        <!-- Login Link -->
-        <div class="text-center mt-6">
+
+        <!-- LOGIN LINK -->
+        <div class="text-center mt-6 pt-5 border-t border-slate-100">
             <p class="text-sm text-slate-500">
                 Already have an account?
 
@@ -270,9 +370,10 @@
 
     </main>
 
-    <!-- Footer -->
-    <footer class="absolute bottom-2 text-center w-full">
-        <p class="text-xs text-slate-400 tracking-wide">
+
+    <!-- FOOTER -->
+    <footer class="absolute bottom-3 left-0 right-0 text-center pointer-events-none">
+        <p class="text-[11px] text-slate-400 tracking-wide">
             © 2026 Classroomly · Privacy · Accessibility
         </p>
     </footer>
@@ -281,23 +382,31 @@
 
 {% endblock %}
 
+
 {% block extra_js %}
 <script>
     document.querySelectorAll('[data-toggle-password]').forEach(button => {
+
         button.addEventListener('click', function () {
+
             const input = document.getElementById(this.dataset.togglePassword);
             const show = input.type === 'password';
 
             input.type = show ? 'text' : 'password';
 
             this.innerHTML = show
-                ? '<i data-lucide="eye-off" class="w-5 h-5"></i>'
-                : '<i data-lucide="eye" class="w-5 h-5"></i>';
+                ? '<i data-lucide="eye-off" class="w-[18px] h-[18px]"></i>'
+                : '<i data-lucide="eye" class="w-[18px] h-[18px]"></i>';
 
-            this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            this.setAttribute(
+                'aria-label',
+                show ? 'Hide password' : 'Show password'
+            );
 
             lucide.createIcons();
+
         });
+
     });
 </script>
 {% endblock %}

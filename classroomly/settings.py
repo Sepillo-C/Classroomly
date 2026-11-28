@@ -137,6 +137,6 @@ MAILERS = {
 
 # Authentication Settings
 
-LOGIN_URL = 'accounts:login'
+LOGIN_URL = '/'
 LOGIN_REDIRECT_URL = '/dashboard/'
-LOGOUT_REDIRECT_URL = 'accounts:login'
+LOGOUT_REDIRECT_URL = '/'
