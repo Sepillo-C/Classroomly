@@ -1,6 +1,13 @@
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.db.models import Q
+from django.http import Http404, JsonResponse
+from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.html import escape
+from django.urls import reverse
 
-from django.http import Http404
-from django.shortcuts import render
+from .models import Subject
+from .forms import SubjectForm
 
 
 # ==========================================================
@@ -13,422 +20,238 @@ STUDENT_SUBJECTS = {
         "code": "MATH-10",
         "teacher": "Dr. Sofia Chen",
         "section": "Section 10-A",
-        "description": (
-            "Quadratic functions, geometry, statistics, "
-            "and real-world problem solving."
-        ),
         "progress": 72,
         "pending_tasks": 2,
-        "latest": "Review sheet for Unit 3 posted",
-        "upcoming_tasks": [],
-        "updates": [],
-        "tasks": [],
+        "latest_update": "Review sheet for Unit 3 posted",
     },
-
     "SCI-10": {
         "name": "Science",
         "code": "SCI-10",
         "teacher": "Ms. Priya Nair",
         "section": "Section 10-A",
-        "description": (
-            "Biology, chemistry, laboratory inquiry, "
-            "and scientific research methods."
-        ),
         "progress": 64,
         "pending_tasks": 3,
-        "latest": "Science Fair groups announced",
-        "upcoming_tasks": [
-            {
-                "title": "Genetics problem set",
-                "due": "Due Sep 30",
-                "status": "In Progress",
-            },
-            {
-                "title": "Lab report: DNA extraction",
-                "due": "Due Oct 3",
-                "status": "Not Started",
-            },
-        ],
-        "updates": [
-            {
-                "title": "Ms. Priya Nair",
-                "description": "Room 204 · Tue & Thu office hours",
-            },
-            {
-                "title": "Unread: Science Fair groups and topics",
-                "description": "",
-            },
-            {
-                "title": (
-                    "Materials: Unit 3 study guide.pdf · "
-                    "DNA extraction demo.mp4"
-                ),
-                "description": "",
-            },
-        ],
-        "tasks": [
-            {
-                "id": "genetics-problem-set",
-                "title": "Genetics problem set",
-                "status": "In Progress",
-                "due": "Sep 30, 2026 · 11:59 PM",
-                "detail": "12 questions",
-                "points": 20,
-                "attachment": "problem-set.pdf",
-            },
-            {
-                "id": "lab-report-dna-extraction",
-                "title": "Lab report: DNA extraction",
-                "status": "Not Started",
-                "due": "Oct 3, 2026 · 11:59 PM",
-                "detail": "Report template",
-                "points": 40,
-                "attachment": "lab-template.docx",
-            },
-            {
-                "id": "cell-division-reflection",
-                "title": "Cell division reflection",
-                "status": "Submitted",
-                "due": "Sep 26, 2026 · 6:00 PM",
-                "detail": "Written response",
-                "points": 10,
-                "attachment": "submission-receipt.pdf",
-            },
-            {
-                "id": "microscope-diagram",
-                "title": "Microscope diagram",
-                "status": "Overdue",
-                "due": "Sep 22, 2026 · 11:59 PM",
-                "detail": "Labelled diagram",
-                "points": 15,
-                "attachment": "diagram-guide.pdf",
-            },
-        ],
+        "latest_update": "New activity posted",
     },
-
     "ENG-10": {
         "name": "English",
         "code": "ENG-10",
-        "teacher": "Mr. Lucas Bennett",
+        "teacher": "Mr. James Lee",
         "section": "Section 10-A",
-        "description": (
-            "World literature, academic writing, speaking, "
-            "and critical reading."
-        ),
-        "progress": 81,
+        "progress": 80,
         "pending_tasks": 1,
-        "latest": "Essay outline feedback posted",
-        "upcoming_tasks": [],
-        "updates": [],
-        "tasks": [],
+        "latest_update": "Reading assignment posted",
     },
-
     "CS-10": {
         "name": "Computer Science",
         "code": "CS-10",
-        "teacher": "Ms. Amara Okafor",
+        "teacher": "Ms. Angela Cruz",
         "section": "Section 10-A",
-        "description": (
-            "Programming fundamentals, web systems, data, "
-            "and responsible technology."
-        ),
-        "progress": 58,
-        "pending_tasks": 2,
-        "latest": "Python lab resources uploaded",
-        "upcoming_tasks": [],
-        "updates": [],
-        "tasks": [],
+        "progress": 90,
+        "pending_tasks": 0,
+        "latest_update": "No new updates",
     },
-
     "HIST-10": {
         "name": "History",
         "code": "HIST-10",
-        "teacher": "Mr. Mateo Santos",
+        "teacher": "Mr. David Kim",
         "section": "Section 10-A",
-        "description": (
-            "Modern world history through evidence, inquiry, "
-            "and historical interpretation."
-        ),
-        "progress": 76,
-        "pending_tasks": 0,
-        "latest": "Primary source guide available",
-        "upcoming_tasks": [],
-        "updates": [],
-        "tasks": [],
+        "progress": 58,
+        "pending_tasks": 2,
+        "latest_update": "Chapter 4 materials posted",
     },
 }
 
 
 # ==========================================================
-# TEACHER SUBJECT DATA
-# ==========================================================
-
-TEACHER_SUBJECTS = [
-    {
-        "code": "SCI-10",
-        "name": "Science",
-        "term": "2026-27",
-        "description": (
-            "Biology, chemistry, laboratory inquiry, "
-            "and scientific research methods."
-        ),
-        "students": 64,
-        "active_tasks": 4,
-        "awaiting_review": 8,
-        "sections": [
-            {
-                "name": "Section 10-A",
-                "students": 32,
-                "schedule": "Mon / Wed · 10:30 AM",
-            },
-            {
-                "name": "Section 10-B",
-                "students": 32,
-                "schedule": "Tue / Thu · 9:00 AM",
-            },
-        ],
-        "latest_activity": [
-            {
-                "title": "Cell structure lab report",
-                "description": (
-                    "Due tomorrow · Sections 10-A and 10-B"
-                ),
-                "action": "View submissions",
-            },
-            {
-                "title": "Science fair: research topics",
-                "description": "Announcement published today",
-                "action": "Edit announcement",
-            },
-        ],
-    },
-
-    {
-        "code": "BIO-11",
-        "name": "Biology",
-        "term": "2026-27",
-        "description": "Advanced biology and life sciences.",
-        "students": 60,
-        "active_tasks": 3,
-        "awaiting_review": 5,
-        "sections": [
-            {
-                "name": "Section 11-A",
-                "students": 30,
-                "schedule": "Mon / Wed · 1:00 PM",
-            },
-            {
-                "name": "Section 11-B",
-                "students": 30,
-                "schedule": "Tue / Thu · 1:00 PM",
-            },
-        ],
-        "latest_activity": [],
-    },
-
-    {
-        "code": "CHEM-12",
-        "name": "Chemistry",
-        "term": "2026-27",
-        "description": "Chemical principles and laboratory studies.",
-        "students": 30,
-        "active_tasks": 3,
-        "awaiting_review": 4,
-        "sections": [
-            {
-                "name": "Section 12-A",
-                "students": 30,
-                "schedule": "Mon / Fri · 9:00 AM",
-            },
-        ],
-        "latest_activity": [],
-    },
-
-    {
-        "code": "RES-12",
-        "name": "Research Methods",
-        "term": "2026-27",
-        "description": "Research methods and academic investigation.",
-        "students": 30,
-        "active_tasks": 2,
-        "awaiting_review": 3,
-        "sections": [
-            {
-                "name": "Section 12-B",
-                "students": 30,
-                "schedule": "Wed / Fri · 2:00 PM",
-            },
-        ],
-        "latest_activity": [],
-    },
-]
-
-
-# ==========================================================
-# STUDENT SUBJECT HELPERS
+# STUDENT SUBJECT HELPER
 # ==========================================================
 
 def _get_student_subject_or_404(subject_code):
-    subject = STUDENT_SUBJECTS.get(subject_code.upper())
+    subject = STUDENT_SUBJECTS.get(subject_code)
 
-    if subject is None:
+    if not subject:
         raise Http404("Subject not found")
 
     return subject
 
 
 # ==========================================================
-# TEACHER SUBJECT HELPERS
-# ==========================================================
-
-def _get_teacher_subject_or_404(subject_code):
-    subject = next(
-        (
-            subject
-            for subject in TEACHER_SUBJECTS
-            if subject["code"].upper() == subject_code.upper()
-        ),
-        None,
-    )
-
-    if subject is None:
-        raise Http404("Subject not found")
-
-    return subject
-
-
-# ==========================================================
-# STUDENT SUBJECT VIEWS
+# STUDENT VIEWS
 # ==========================================================
 
 def subject_list(request):
-    return render(
-        request,
-        "subjects/list_student.html",
-        {
-            "page_title": "Subjects",
-            "subjects": STUDENT_SUBJECTS.values(),
-        },
-    )
+    return render(request, "subjects/subjects.html", {
+        "subjects": STUDENT_SUBJECTS.values(),
+    })
 
 
 def subject_detail(request, subject_code):
     subject = _get_student_subject_or_404(subject_code)
 
-    return render(
-        request,
-        "subjects/overview_student.html",
-        {
-            "page_title": "Subject Overview",
-            "subject": subject,
-        },
-    )
+    return render(request, "subjects/subject_detail.html", {
+        "subject": subject,
+    })
 
 
 def subject_tasks(request, subject_code):
     subject = _get_student_subject_or_404(subject_code)
-    tasks = subject.get("tasks", [])
 
-    counts = {
-        "todo": sum(
-            task["status"] in ("Not Started", "In Progress")
-            for task in tasks
-        ),
-        "in_progress": sum(
-            task["status"] == "In Progress"
-            for task in tasks
-        ),
-        "submitted": sum(
-            task["status"] == "Submitted"
-            for task in tasks
-        ),
-        "overdue": sum(
-            task["status"] == "Overdue"
-            for task in tasks
-        ),
-    }
-
-    return render(
-        request,
-        "subjects/tasks_student.html",
-        {
-            "page_title": "Subject Tasks",
-            "subject": subject,
-            "tasks": tasks,
-            "counts": counts,
-        },
-    )
+    return render(request, "subjects/subject_tasks.html", {
+        "subject": subject,
+    })
 
 
 def subject_task_detail(request, subject_code, task_id):
     subject = _get_student_subject_or_404(subject_code)
 
-    task = next(
-        (
-            task
-            for task in subject.get("tasks", [])
-            if task["id"] == task_id
-        ),
-        None,
-    )
-
-    if task is None:
-        raise Http404("Task not found")
-
-    return render(
-        request,
-        "subjects/task_detail_student.html",
-        {
-            "page_title": "Task Details",
-            "subject": subject,
-            "task": task,
-        },
-    )
+    return render(request, "subjects/task_detail.html", {
+        "subject": subject,
+        "task_id": task_id,
+    })
 
 
 # ==========================================================
-# TEACHER SUBJECT VIEWS
+# TEACHER SUBJECT HELPER
 # ==========================================================
 
-def teacher_subject_list(request):
+def _get_teacher_subject_or_404(request, subject_code):
+    return get_object_or_404(
+        Subject,
+        teacher=request.user,
+        code__iexact=subject_code,
+    )
+
+
+def _get_teacher_subject_context(request, form=None):
     search_query = request.GET.get("q", "").strip()
     selected_term = request.GET.get("term", "").strip()
 
-    subjects = TEACHER_SUBJECTS.copy()
+    subjects = Subject.objects.filter(
+        teacher=request.user
+    )
 
     if search_query:
-        query = search_query.casefold()
-
-        subjects = [
-            subject
-            for subject in subjects
-            if query in subject["name"].casefold()
-            or query in subject["code"].casefold()
-            or any(
-                query in section["name"].casefold()
-                for section in subject["sections"]
-            )
-        ]
+        subjects = subjects.filter(
+            Q(name__istartswith=search_query)
+            | Q(code__istartswith=search_query)
+        )
 
     if selected_term:
-        subjects = [
-            subject
-            for subject in subjects
-            if subject["term"] == selected_term
-        ]
+        subjects = subjects.filter(term=selected_term)
 
-    terms = sorted({
-        subject["term"]
-        for subject in TEACHER_SUBJECTS
-    })
+    all_subjects = Subject.objects.filter(
+        teacher=request.user
+    )
 
-    context = {
-        "page_title": "My Subjects",
+    terms = (
+        all_subjects
+        .values_list("term", flat=True)
+        .distinct()
+        .order_by("term")
+    )
+
+    return {
         "subjects": subjects,
-        "terms": terms,
         "search_query": search_query,
         "selected_term": selected_term,
+        "terms": terms,
+        "form": form if form is not None else SubjectForm(
+            teacher=request.user
+        ),
     }
+
+
+# ==========================================================
+# AJAX SUBJECT CARD HTML
+# ==========================================================
+
+def _render_teacher_subject_cards(subjects):
+    if not subjects:
+        return """
+            <div class="col-span-full bg-white border border-[#E2E8F0] rounded-[12px] py-[60px] px-[20px] text-center">
+                <div class="w-[50px] h-[50px] rounded-full bg-[#EEF2FF] flex items-center justify-center mx-auto mb-[14px]">
+                    <i data-lucide="book-open" class="w-[23px] h-[23px] text-[#2864F0]"></i>
+                </div>
+                <h3 class="text-[17px] font-semibold text-[#1E293B] mb-[6px]">
+                    No subjects found
+                </h3>
+                <p class="text-[13px] text-[#718096] mb-[17px]">
+                    No subjects match your search. Try another name or code.
+                </p>
+                <button
+                    type="button"
+                    onclick="openSubjectModal()"
+                    class="h-[38px] px-[15px] inline-flex items-center gap-[7px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors"
+                >
+                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
+                    Create a subject
+                </button>
+            </div>
+        """
+
+    cards = []
+
+    for subject in subjects:
+        code = escape(subject.code)
+        name = escape(subject.name)
+        term = escape(subject.term)
+        description = escape(
+            subject.description[:107] + "..."
+            if len(subject.description) > 110
+            else subject.description
+        ) if subject.description else "No description provided."
+
+        overview_url = reverse(
+            "subjects:teacher_overview",
+            kwargs={"subject_code": subject.code},
+        )
+
+        cards.append(f"""
+            <a
+                href="{escape(overview_url)}"
+                class="group block min-w-0 bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm hover:shadow-md hover:border-[#2864F0] transition-all"
+            >
+                <div class="bg-[#EEF2FF] rounded-[7px] px-[11px] py-[9px] mb-[15px]">
+                    <p class="text-[11px] font-medium text-[#2864F0]">
+                        {code}
+                        <span class="mx-[4px]">·</span>
+                        Academic year {term}
+                    </p>
+                </div>
+
+                <h2 class="text-[20px] font-bold text-[#1E293B] mb-[8px] group-hover:text-[#2864F0] transition-colors break-words">
+                    {name}
+                </h2>
+
+                <p class="text-[12px] text-[#718096] leading-[1.7] mb-[18px] min-h-[40px] break-words">
+                    {description}
+                </p>
+
+                <div class="w-full min-h-[39px] flex items-center justify-between gap-3 px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0] group-hover:bg-[#EEF4FF] transition-colors">
+                    <span>Open &amp; manage subject</span>
+                    <i data-lucide="arrow-right" class="w-[16px] h-[16px] shrink-0"></i>
+                </div>
+            </a>
+        """)
+
+    return "\n".join(cards)
+
+
+# ==========================================================
+# TEACHER SUBJECT LIST + AJAX SEARCH
+# ==========================================================
+
+@login_required
+def teacher_subject_list(request):
+    context = _get_teacher_subject_context(request)
+
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+        return JsonResponse({
+            "html": _render_teacher_subject_cards(
+                context["subjects"]
+            )
+        })
 
     return render(
         request,
@@ -437,16 +260,64 @@ def teacher_subject_list(request):
     )
 
 
-def teacher_subject_overview(request, subject_code):
-    subject = _get_teacher_subject_or_404(subject_code)
+# ==========================================================
+# TEACHER CREATE SUBJECT
+# ==========================================================
 
-    context = {
-        "page_title": f"{subject['name']} Overview",
-        "subject": subject,
-    }
+@login_required
+def teacher_subject_create(request):
+    if request.method != "POST":
+        return redirect("subjects:teacher_subjects")
+
+    form = SubjectForm(
+        request.POST,
+        teacher=request.user,
+    )
+
+    if form.is_valid():
+        subject = form.save(commit=False)
+        subject.teacher = request.user
+        subject.save()
+
+        messages.success(
+            request,
+            f"{subject.name} was successfully created."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_subject_context(
+        request,
+        form=form,
+    )
+
+    context["show_subject_modal"] = True
+
+    return render(
+        request,
+        "subjects/subjects_teacher.html",
+        context,
+    )
+
+
+# ==========================================================
+# TEACHER SUBJECT OVERVIEW
+# ==========================================================
+
+@login_required
+def teacher_subject_overview(request, subject_code):
+    subject = _get_teacher_subject_or_404(
+        request,
+        subject_code,
+    )
 
     return render(
         request,
         "subjects/subjects_overview_teacher.html",
-        context,
+        {
+            "subject": subject,
+        },
     )
