@@ -22,10 +22,36 @@ urlpatterns = [
     ),
 
     path(
+        "teacher/<slug:subject_code>/delete/",
+        views.teacher_subject_delete,
+        name="teacher_subject_delete",
+    ),
+
+    # ======================================================
+    # TEACHER TASK URLS
+    # ======================================================
+
+    path(
         "teacher/<slug:subject_code>/tasks/add/",
         views.teacher_task_create,
         name="teacher_task_create",
     ),
+
+    path(
+        "teacher/<slug:subject_code>/tasks/<int:task_id>/edit/",
+        views.teacher_task_edit,
+        name="teacher_task_edit",
+    ),
+
+    path(
+        "teacher/<slug:subject_code>/tasks/<int:task_id>/delete/",
+        views.teacher_task_delete,
+        name="teacher_task_delete",
+    ),
+
+    # ======================================================
+    # TEACHER SUBJECT OVERVIEW
+    # ======================================================
 
     path(
         "teacher/<slug:subject_code>/",
