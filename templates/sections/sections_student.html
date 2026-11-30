@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Section | Classroomly{% endblock %}
@@ -71,11 +70,12 @@
         </p>
     </div>
 
+    <!-- SECTION RESOURCES GRID -->
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
 
         <!-- ANNOUNCEMENTS -->
         <a href="{% url 'announcements:section_announcements' %}"
-           class="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
+            class="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
 
             <div class="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center mb-4">
                 <i data-lucide="megaphone" class="w-5 h-5 text-[#2864F0]"></i>
@@ -91,19 +91,21 @@
 
             <div class="flex items-center justify-between mt-5">
                 <span class="text-[11px] text-slate-400">Section updates</span>
-                <i data-lucide="arrow-right" class="w-4 h-4 text-[#2864F0] transition-transform group-hover:translate-x-1"></i>
+                <i data-lucide="arrow-right"
+                    class="w-4 h-4 text-[#2864F0] transition-transform group-hover:translate-x-1"></i>
             </div>
 
         </a>
 
         <!-- CLASS SCHEDULE -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
+        <a href="{% url 'sections:class_schedule' %}"
+            class="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
 
             <div class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center mb-4">
                 <i data-lucide="calendar-clock" class="w-5 h-5 text-emerald-600"></i>
             </div>
 
-            <h4 class="text-[14px] font-semibold text-[#1E293B]">
+            <h4 class="text-[14px] font-semibold text-[#1E293B] group-hover:text-[#2864F0] transition-colors">
                 Class Schedule
             </h4>
 
@@ -113,13 +115,15 @@
 
             <div class="flex items-center justify-between mt-5">
                 <span class="text-[11px] text-slate-400">Weekly timetable</span>
-                <i data-lucide="arrow-right" class="w-4 h-4 text-[#2864F0]"></i>
+                <i data-lucide="arrow-right"
+                    class="w-4 h-4 text-[#2864F0] transition-transform group-hover:translate-x-1"></i>
             </div>
 
-        </div>
+        </a>
 
         <!-- STUDENT DIRECTORY -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
+        <a href="{% url 'sections:student_directory' %}"
+            class="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
 
             <div class="w-11 h-11 rounded-xl bg-violet-50 flex items-center justify-center mb-4">
                 <i data-lucide="contact-round" class="w-5 h-5 text-violet-600"></i>
@@ -137,11 +141,11 @@
                 <span class="text-[11px] text-slate-400">Section members</span>
                 <i data-lucide="arrow-right" class="w-4 h-4 text-[#2864F0]"></i>
             </div>
-
-        </div>
+        </a>
 
         <!-- IMPORTANT DATES -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
+        <a href="{% url 'sections:important_dates' %}"
+            class="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
 
             <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center mb-4">
                 <i data-lucide="calendar-days" class="w-5 h-5 text-amber-600"></i>
@@ -160,10 +164,11 @@
                 <i data-lucide="arrow-right" class="w-4 h-4 text-[#2864F0]"></i>
             </div>
 
-        </div>
+        </a>
 
         <!-- DOCUMENTS AND FILES -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
+        <a href="{% url 'sections:student_documents' %}"
+            class="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
 
             <div class="w-11 h-11 rounded-xl bg-rose-50 flex items-center justify-center mb-4">
                 <i data-lucide="folder-open" class="w-5 h-5 text-rose-600"></i>
@@ -182,10 +187,11 @@
                 <i data-lucide="arrow-right" class="w-4 h-4 text-[#2864F0]"></i>
             </div>
 
-        </div>
+        </a>
 
         <!-- ACTIVITIES AND EVENTS -->
-        <div class="bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
+        <a href="{% url 'sections:student_activities' %}"
+            class="group block bg-white border border-slate-200 rounded-xl p-5 hover:border-[#2864F0]/40 hover:shadow-sm transition-all">
 
             <div class="w-11 h-11 rounded-xl bg-cyan-50 flex items-center justify-center mb-4">
                 <i data-lucide="calendar-check" class="w-5 h-5 text-cyan-600"></i>
@@ -204,7 +210,7 @@
                 <i data-lucide="arrow-right" class="w-4 h-4 text-[#2864F0]"></i>
             </div>
 
-        </div>
+        </a>
 
     </div>
 

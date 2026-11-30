@@ -12,6 +12,41 @@ urlpatterns = [
         name="student_section",
     ),
 
+    # Student class schedule
+    path(
+        "schedule/",
+        views.class_schedule,
+        name="class_schedule",
+    ),
+
+    # Student directory
+    path(
+        "students/",
+        views.student_directory,
+        name="student_directory",
+    ),
+    
+    # Student important dates
+    path(
+        "important-dates/",
+        views.important_dates,
+        name="important_dates",
+    ),
+    
+    # Student documents and files
+    path(
+        "documents/",
+        views.student_documents,
+        name="student_documents"
+    ),
+
+    # Student activities
+    path(
+        "activities/", 
+        views.student_activities, 
+        name="student_activities"
+    ),
+    
     # Teacher section
     path(
         "teacher/",

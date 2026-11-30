@@ -1,3 +1,5 @@
+
+from datetime import date
 from functools import wraps
 
 from django.contrib import messages
@@ -53,6 +55,277 @@ def student_section(request):
         }
     )
 
+
+# ==========================================================
+# STUDENT CLASS SCHEDULE
+# ==========================================================
+
+@login_required
+def class_schedule(request):
+
+    section = {
+        "grade_level": "Grade 10",
+        "section_name": "Section A",
+        "school_year": "2026–2027",
+    }
+
+    return render(
+        request,
+        "sections/class_schedule_student.html",
+        {
+            "page_title": "Class Schedule",
+            "section": section,
+        }
+    )
+
+
+# ==========================================================
+# STUDENT DIRECTORY
+# ==========================================================
+
+@login_required
+def student_directory(request):
+
+    section = {
+        "grade_level": "Grade 10",
+        "section_name": "Section A",
+        "school_year": "2026–2027",
+        "adviser": "Ms. Priya Nair",
+    }
+
+    students = [
+        {
+            "student_id": "2026-1001",
+            "first_name": "Avery",
+            "last_name": "Morgan",
+        },
+        {
+            "student_id": "2026-1002",
+            "first_name": "Ethan",
+            "last_name": "Carter",
+        },
+        {
+            "student_id": "2026-1003",
+            "first_name": "Sophia",
+            "last_name": "Reyes",
+        },
+        {
+            "student_id": "2026-1004",
+            "first_name": "Liam",
+            "last_name": "Anderson",
+        },
+        {
+            "student_id": "2026-1005",
+            "first_name": "Isabella",
+            "last_name": "Garcia",
+        },
+        {
+            "student_id": "2026-1006",
+            "first_name": "Noah",
+            "last_name": "Williams",
+        },
+        {
+            "student_id": "2026-1007",
+            "first_name": "Mia",
+            "last_name": "Santos",
+        },
+        {
+            "student_id": "2026-1008",
+            "first_name": "Lucas",
+            "last_name": "Brown",
+        },
+    ]
+
+    return render(
+        request,
+        "sections/student_directory_student.html",
+        {
+            "page_title": "Student Directory",
+            "section": section,
+            "students": students,
+            "student_count": len(students),
+        }
+    )
+
+
+# ==========================================================
+# STUDENT IMPORTANT DATES
+# ==========================================================
+
+@login_required
+def important_dates(request):
+
+    section = {
+        "grade_level": "Grade 10",
+        "section_name": "Section A",
+        "school_year": "2026–2027",
+        "adviser": "Ms. Priya Nair",
+    }
+
+    events = [
+        {
+            "title": "First Quarter Examination",
+            "date": date(2026, 12, 7),
+            "day": "Monday",
+            "category": "Examination",
+            "description": "First quarter assessment for all subjects.",
+        },
+        {
+            "title": "Science Project Submission",
+            "date": date(2026, 12, 10),
+            "day": "Thursday",
+            "category": "Deadline",
+            "description": "Submission of the Science project.",
+        },
+        {
+            "title": "Classroom Cleaning",
+            "date": date(2026, 12, 14),
+            "day": "Monday",
+            "category": "Activity",
+            "description": "Scheduled classroom cleaning activity.",
+        },
+        {
+            "title": "School Christmas Program",
+            "date": date(2026, 12, 18),
+            "day": "Friday",
+            "category": "School Event",
+            "description": "Annual school Christmas celebration.",
+        },
+    ]
+
+    return render(
+        request,
+        "sections/important_dates_student.html",
+        {
+            "page_title": "Important Dates",
+            "section": section,
+            "events": events,
+        }
+    )
+
+
+# ==========================================================
+# STUDENT DOCUMENTS & FILES
+# ==========================================================
+
+@login_required
+def student_documents(request):
+
+    section = {
+        "grade_level": "Grade 10",
+        "section_name": "Section A",
+        "school_year": "2026–2027",
+        "adviser": "Ms. Priya Nair",
+    }
+
+    documents = [
+        {
+            "title": "Class Schedule",
+            "file_name": "class_schedule.pdf",
+            "category": "Academic",
+            "file_type": "PDF",
+            "uploaded_by": "Ms. Priya Nair",
+            "date": "2026-11-20",
+        },
+        {
+            "title": "Student Handbook",
+            "file_name": "student_handbook.pdf",
+            "category": "Reference",
+            "file_type": "PDF",
+            "uploaded_by": "Ms. Priya Nair",
+            "date": "2026-11-18",
+        },
+        {
+            "title": "Science Project Guidelines",
+            "file_name": "science_project_guidelines.pdf",
+            "category": "Academic",
+            "file_type": "PDF",
+            "uploaded_by": "Mr. Daniel Cruz",
+            "date": "2026-11-15",
+        },
+        {
+            "title": "Class Officers List",
+            "file_name": "class_officers_list.docx",
+            "category": "Reference",
+            "file_type": "DOCX",
+            "uploaded_by": "Ms. Priya Nair",
+            "date": "2026-11-12",
+        },
+    ]
+
+    return render(
+        request,
+        "sections/student_documents_student.html",
+        {
+            "page_title": "Documents & Files",
+            "section": section,
+            "documents": documents,
+        }
+    )
+
+
+# ==========================================================
+# STUDENT ACTIVITIES & EVENTS
+# ==========================================================
+
+@login_required
+def student_activities(request):
+
+    section = {
+        "grade_level": "Grade 10",
+        "section_name": "Section A",
+        "school_year": "2026–2027",
+        "adviser": "Ms. Priya Nair",
+    }
+
+    activities = [
+        {
+            "title": "Classroom Team Building",
+            "date": date(2026, 12, 5),
+            "day": "Saturday",
+            "category": "Class Activity",
+            "description": "A team-building activity for all students in the section.",
+            "location": "School Grounds",
+            "status": "Upcoming",
+        },
+        {
+            "title": "Science Quiz Bee",
+            "date": date(2026, 12, 11),
+            "day": "Friday",
+            "category": "Academic",
+            "description": "A friendly science competition among students.",
+            "location": "Science Laboratory",
+            "status": "Upcoming",
+        },
+        {
+            "title": "Christmas Party",
+            "date": date(2026, 12, 19),
+            "day": "Saturday",
+            "category": "Celebration",
+            "description": "Year-end Christmas celebration with classmates.",
+            "location": "Classroom",
+            "status": "Upcoming",
+        },
+        {
+            "title": "Sports Fest",
+            "date": date(2027, 1, 15),
+            "day": "Friday",
+            "category": "School Event",
+            "description": "Annual school sports festival.",
+            "location": "School Gymnasium",
+            "status": "Upcoming",
+        },
+    ]
+
+    return render(
+        request,
+        "sections/student_activities_student.html",
+        {
+            "page_title": "Activities & Events",
+            "section": section,
+            "activities": activities,
+        }
+    )
 
 # ==========================================================
 # TEACHER SECTION HELPERS

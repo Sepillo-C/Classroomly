@@ -1,0 +1,224 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Documents & Files | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-[#F5F7FB] px-8 py-7">
+
+    <!-- BREADCRUMB -->
+    <div class="flex items-center gap-2 text-[12px] text-slate-400 mb-5">
+        <a href="{% url 'sections:student_section' %}" class="hover:text-[#2864F0]">
+            Section
+        </a>
+        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+        <span class="text-[#2864F0] font-medium">Documents & Files</span>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="mb-7">
+        <h2 class="text-[24px] font-bold text-[#1E293B]">
+            Documents & Files
+        </h2>
+
+        <p class="text-[13px] text-slate-500 mt-1">
+            Access important class documents, learning materials, and reference files.
+        </p>
+    </div>
+
+    <!-- SECTION INFORMATION -->
+    <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6">
+
+        <div class="flex items-center gap-4">
+
+            <div class="w-12 h-12 rounded-xl bg-[#EEF2FF] flex items-center justify-center">
+                <i data-lucide="folder-open" class="w-6 h-6 text-[#2864F0]"></i>
+            </div>
+
+            <div>
+                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
+                    {{ section.grade_level }} · {{ section.section_name }}
+                </p>
+
+                <h3 class="text-[15px] font-semibold text-[#1E293B] mt-1">
+                    School Year {{ section.school_year }}
+                </h3>
+
+                <p class="text-[12px] text-slate-500 mt-1">
+                    Class Adviser: {{ section.adviser }}
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <div class="flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+                    <i data-lucide="files" class="w-5 h-5 text-[#2864F0]"></i>
+                </div>
+
+                <div>
+                    <p class="text-[11px] text-slate-400">Total Documents</p>
+                    <h3 class="text-[20px] font-bold text-[#1E293B]">
+                        {{ documents|length }}
+                    </h3>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <div class="flex items-center gap-3">
+
+                <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
+                    <i data-lucide="folder-check" class="w-5 h-5 text-emerald-600"></i>
+                </div>
+
+                <div>
+                    <p class="text-[11px] text-slate-400">Available Resources</p>
+                    <h3 class="text-[14px] font-semibold text-[#1E293B]">
+                        Class Materials
+                    </h3>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DOCUMENT LIST -->
+    <div class="bg-white border border-slate-200 rounded-xl">
+
+        <!-- HEADER -->
+        <div class="p-5 border-b border-slate-100">
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+
+                <div>
+                    <h3 class="text-[15px] font-semibold text-[#1E293B]">
+                        Available Documents
+                    </h3>
+
+                    <p class="text-[12px] text-slate-400 mt-1">
+                        Files shared with your section.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <i data-lucide="info" class="w-4 h-4"></i>
+                    <span>Sample files for frontend development</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DOCUMENT ITEMS -->
+        <div class="divide-y divide-slate-100">
+
+            {% for document in documents %}
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-5 hover:bg-slate-50 transition-colors">
+
+                <!-- FILE ICON -->
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-50 flex items-center justify-center">
+                    {% if document.file_type == "PDF" %}
+                        <i data-lucide="file-text" class="w-5 h-5 text-red-500"></i>
+                    {% elif document.file_type == "DOCX" %}
+                        <i data-lucide="file-type" class="w-5 h-5 text-blue-600"></i>
+                    {% else %}
+                        <i data-lucide="file" class="w-5 h-5 text-slate-500"></i>
+                    {% endif %}
+                </div>
+
+                <!-- FILE DETAILS -->
+                <div class="flex-1 min-w-0">
+
+                    <h4 class="text-[13px] font-semibold text-[#1E293B]">
+                        {{ document.title }}
+                    </h4>
+
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        {{ document.file_name }}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+
+                        <span class="text-[10px] text-slate-500">
+                            Uploaded by {{ document.uploaded_by }}
+                        </span>
+
+                        <span class="text-slate-300">·</span>
+
+                        <span class="text-[10px] text-slate-500">
+                            {{ document.date }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- CATEGORY AND FILE TYPE -->
+                <div class="flex items-center gap-2 shrink-0">
+
+                    <span class="px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-medium">
+                        {{ document.category }}
+                    </span>
+
+                    <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-medium">
+                        {{ document.file_type }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="px-5 py-12 text-center">
+
+                <i data-lucide="folder-x" class="w-9 h-9 text-slate-300 mx-auto mb-3"></i>
+
+                <p class="text-[13px] font-medium text-slate-500">
+                    No documents available.
+                </p>
+
+                <p class="text-[11px] text-slate-400 mt-1">
+                    Documents shared with your section will appear here.
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="px-5 py-4 border-t border-slate-100">
+
+            <p class="text-[11px] text-slate-400">
+                Showing {{ documents|length }} documents
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- NOTICE -->
+    <div class="flex items-start gap-2 mt-5 text-[11px] text-slate-400">
+        <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+        <p>
+            These are sample document records. Actual file uploads and downloads are not implemented yet.
+        </p>
+    </div>
+
+</div>
+
+{% endblock %}

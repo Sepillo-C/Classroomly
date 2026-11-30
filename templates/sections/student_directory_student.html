@@ -1,0 +1,233 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Student Directory | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen bg-[#F5F7FB] px-8 py-7">
+
+    <!-- BREADCRUMB -->
+    <div class="flex items-center gap-2 text-[12px] text-slate-400 mb-5">
+        <a href="{% url 'sections:student_section' %}" class="hover:text-[#2864F0]">
+            Section
+        </a>
+        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+        <span class="text-[#2864F0] font-medium">Student Directory</span>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+
+        <div>
+            <h2 class="text-[24px] font-bold text-[#1E293B]">
+                Student Directory
+            </h2>
+
+            <p class="text-[13px] text-slate-500 mt-1">
+                Browse the students in your section.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-lg">
+            <i data-lucide="users-round" class="w-4 h-4 text-[#2864F0]"></i>
+            <span class="text-[12px] font-semibold text-slate-600">
+                {{ student_count }} Students
+            </span>
+        </div>
+
+    </div>
+
+    <!-- SECTION INFORMATION -->
+    <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6">
+
+        <div class="flex items-center gap-4">
+
+            <div class="w-12 h-12 rounded-xl bg-[#EEF2FF] flex items-center justify-center">
+                <i data-lucide="graduation-cap" class="w-6 h-6 text-[#2864F0]"></i>
+            </div>
+
+            <div>
+                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
+                    {{ section.grade_level }} · {{ section.section_name }}
+                </p>
+
+                <h3 class="text-[15px] font-semibold text-[#1E293B] mt-1">
+                    School Year {{ section.school_year }}
+                </h3>
+
+                <p class="text-[12px] text-slate-500 mt-1">
+                    Class Adviser: {{ section.adviser }}
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- DIRECTORY CONTENT -->
+    <div class="bg-white border border-slate-200 rounded-xl">
+
+        <!-- DIRECTORY HEADER -->
+        <div class="p-5 border-b border-slate-100">
+
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+                <div>
+                    <h3 class="text-[15px] font-semibold text-[#1E293B]">
+                        Section Members
+                    </h3>
+
+                    <p class="text-[12px] text-slate-400 mt-1">
+                        List of students enrolled in this section.
+                    </p>
+                </div>
+
+                <!-- SEARCH -->
+                <div class="relative w-full md:w-72">
+
+                    <i data-lucide="search"
+                       class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+
+                    <input
+                        type="text"
+                        id="studentSearch"
+                        placeholder="Search name or student ID..."
+                        class="w-full pl-10 pr-4 py-2.5 text-[12px] bg-[#F8FAFC] border border-slate-200 rounded-lg outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-[#2864F0]/10 transition-all"
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- STUDENT LIST -->
+        <div class="divide-y divide-slate-100" id="studentList">
+
+            {% for student in students %}
+
+            <div
+                class="student-row flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50 transition-colors"
+                data-name="{{ student.first_name }} {{ student.last_name }}"
+                data-id="{{ student.student_id }}"
+            >
+
+                <div class="flex items-center gap-4 min-w-0">
+
+                    <!-- STUDENT AVATAR -->
+                    <div class="w-11 h-11 shrink-0 rounded-full bg-[#EEF2FF] flex items-center justify-center">
+
+                        <span class="text-[13px] font-semibold text-[#2864F0]">
+                            {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+                        </span>
+
+                    </div>
+
+                    <!-- STUDENT DETAILS -->
+                    <div class="min-w-0">
+
+                        <h4 class="text-[13px] font-semibold text-[#1E293B] truncate">
+                            {{ student.first_name }} {{ student.last_name }}
+                        </h4>
+
+                        <p class="text-[11px] text-slate-400 mt-1">
+                            Student ID: {{ student.student_id }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="shrink-0">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-medium">
+                        Student
+                    </span>
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="px-5 py-12 text-center">
+                <i data-lucide="users" class="w-8 h-8 text-slate-300 mx-auto mb-3"></i>
+
+                <p class="text-[13px] font-medium text-slate-500">
+                    No students found.
+                </p>
+            </div>
+
+            {% endfor %}
+
+            <!-- NO SEARCH RESULTS -->
+            <div id="noSearchResults" class="hidden px-5 py-12 text-center">
+
+                <i data-lucide="search-x" class="w-8 h-8 text-slate-300 mx-auto mb-3"></i>
+
+                <p class="text-[13px] font-medium text-slate-500">
+                    No matching students found.
+                </p>
+
+                <p class="text-[11px] text-slate-400 mt-1">
+                    Try searching with another name or student ID.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- DIRECTORY FOOTER -->
+        <div class="px-5 py-4 border-t border-slate-100">
+            <p class="text-[11px] text-slate-400" id="studentCount">
+                Showing {{ student_count }} students
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- STUDENT SEARCH SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("studentSearch");
+    const studentRows = document.querySelectorAll(".student-row");
+    const noResults = document.getElementById("noSearchResults");
+    const studentCount = document.getElementById("studentCount");
+
+    searchInput.addEventListener("input", function () {
+
+        const searchValue = this.value.toLowerCase().trim();
+
+        let visibleCount = 0;
+
+        studentRows.forEach(function (row) {
+
+            const studentName = row.dataset.name.toLowerCase();
+            const studentId = row.dataset.id.toLowerCase();
+
+            const matches =
+                studentName.includes(searchValue) ||
+                studentId.includes(searchValue);
+
+            if (matches) {
+                row.classList.remove("hidden");
+                visibleCount++;
+            } else {
+                row.classList.add("hidden");
+            }
+
+        });
+
+        noResults.classList.toggle("hidden", visibleCount !== 0);
+
+        studentCount.textContent =
+            "Showing " + visibleCount + " of " + studentRows.length + " students";
+
+    });
+
+});
+</script>
+
+{% endblock %}
