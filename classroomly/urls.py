@@ -25,4 +25,5 @@ urlpatterns = [
     path('dashboard/', include('apps.dashboard.urls')),
     path('subjects/', include('apps.subjects.urls')),
     path('announcements/', include('apps.announcements.urls')),
+    path("sections/", include("apps.sections.urls")),
 ]

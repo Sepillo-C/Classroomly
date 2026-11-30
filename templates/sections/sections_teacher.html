@@ -1,0 +1,995 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Advisory Class | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+
+    <!-- PAGE HEADER -->
+    <section class="flex items-center justify-between gap-[16px] mb-[24px]">
+        <div>
+            <h1 class="text-[25px] font-bold text-[#1E293B]">
+                My Advisory Class
+            </h1>
+            <p class="text-[13px] text-[#718096] mt-[4px]">
+                Manage your advisory classroom and communicate with your students.
+            </p>
+        </div>
+    </section>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="space-y-[8px] mb-[20px]">
+        {% for message in messages %}
+        <div class="px-[14px] py-[11px] rounded-[8px] text-[12px] border
+            {% if message.tags == 'success' %}
+                bg-green-50 border-green-200 text-green-700
+            {% else %}
+                bg-red-50 border-red-200 text-red-700
+            {% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ADVISORY CLASS OVERVIEW -->
+    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] shadow-sm mb-[20px]">
+
+        <div class="flex items-center justify-between gap-[15px] mb-[20px]">
+            <div>
+                <h2 class="text-[16px] font-bold text-[#1E293B]">
+                    Advisory Class Overview
+                </h2>
+                <p class="text-[12px] text-[#718096] mt-[3px]">
+                    Your assigned classroom and enrollment information.
+                </p>
+            </div>
+
+            {% if section %}
+            <div class="flex items-center gap-[8px]">
+
+                <button
+                    type="button"
+                    data-modal-open="editSectionModal"
+                    class="inline-flex items-center gap-[6px] px-[12px] py-[8px] rounded-[8px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold transition-colors"
+                >
+                    <i data-lucide="pencil" class="w-[13px] h-[13px]"></i>
+                    Edit Section
+                </button>
+
+                <button
+                    type="button"
+                    data-modal-open="deleteSectionModal"
+                    class="inline-flex items-center gap-[6px] px-[12px] py-[8px] rounded-[8px] border border-red-200 hover:bg-red-50 text-red-600 text-[11px] font-semibold transition-colors"
+                >
+                    <i data-lucide="trash-2" class="w-[13px] h-[13px]"></i>
+                    Delete
+                </button>
+
+            </div>
+            {% endif %}
+        </div>
+
+        {% if section %}
+
+        <!-- EXISTING ADVISORY SECTION -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-[15px]">
+
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-[16px]">
+                <p class="text-[11px] text-[#718096] mb-[6px]">Section Name</p>
+                <h3 class="text-[17px] font-bold text-[#1E293B]">
+                    {{ section.name }}
+                </h3>
+            </div>
+
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-[16px]">
+                <p class="text-[11px] text-[#718096] mb-[6px]">Grade Level</p>
+                <h3 class="text-[17px] font-bold text-[#1E293B]">
+                    {{ section.get_grade_level_display }}
+                </h3>
+            </div>
+
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-[16px]">
+                <p class="text-[11px] text-[#718096] mb-[6px]">School Year</p>
+                <h3 class="text-[17px] font-bold text-[#1E293B]">
+                    {% if section.school_year %}
+                        {{ section.school_year.name }}
+                    {% else %}
+                        Not assigned
+                    {% endif %}
+                </h3>
+            </div>
+
+        </div>
+
+        <div class="flex items-center gap-[8px] mt-[16px] text-[12px] text-[#718096]">
+            <i data-lucide="users" class="w-[15px] h-[15px]"></i>
+            <span>
+                {{ section.enrollments.count }} enrolled student{{ section.enrollments.count|pluralize }}
+            </span>
+        </div>
+
+        {% else %}
+
+        <!-- CREATE ADVISORY SECTION -->
+        <div class="border border-dashed border-[#CBD5E1] rounded-[10px] py-[32px] px-[20px] flex flex-col items-center justify-center text-center">
+
+            <div class="w-[50px] h-[50px] rounded-full bg-[#EEF4FF] flex items-center justify-center mb-[13px]">
+                <i data-lucide="graduation-cap" class="w-[23px] h-[23px] text-[#2864F0]"></i>
+            </div>
+
+            <h3 class="text-[14px] font-semibold text-[#1E293B]">
+                No advisory class assigned
+            </h3>
+
+            <p class="text-[12px] text-[#718096] mt-[5px] mb-[22px] max-w-[360px] leading-[1.7]">
+                Create your advisory class to manage your students, share announcements, and organize your classroom.
+            </p>
+
+            <form method="POST" action="{% url 'sections:teacher_sections' %}" class="w-full max-w-[440px] text-left">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create">
+
+                {% if form.non_field_errors %}
+                <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
+                    {% for error in form.non_field_errors %}
+                    <p class="text-[12px] text-red-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- SECTION NAME -->
+                <div class="mb-[15px]">
+                    <label for="{{ form.name.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Section Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="{{ form.name.html_name }}"
+                        id="{{ form.name.id_for_label }}"
+                        value="{{ form.name.value|default_if_none:'' }}"
+                        placeholder="e.g. Section A"
+                        maxlength="50"
+                        required
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >
+
+                    {% for error in form.name.errors %}
+                    <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- GRADE LEVEL -->
+                <div class="mb-[15px]">
+                    <label for="{{ form.grade_level.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Grade Level
+                    </label>
+
+                    <select
+                        name="{{ form.grade_level.html_name }}"
+                        id="{{ form.grade_level.id_for_label }}"
+                        required
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >
+                        <option value="">Select grade level</option>
+                        {% for value, label in form.grade_level.field.choices %}
+                            {% if value %}
+                            <option value="{{ value }}" {% if form.grade_level.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+
+                    {% for error in form.grade_level.errors %}
+                    <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- SCHOOL YEAR -->
+                <div class="mb-[18px]">
+                    <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        School Year
+                    </label>
+
+                    <div class="grid grid-cols-2 gap-[12px]">
+
+                        <div>
+                            <label for="{{ form.start_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">
+                                Starting Year
+                            </label>
+
+                            <select
+                                name="{{ form.start_year.html_name }}"
+                                id="{{ form.start_year.id_for_label }}"
+                                required
+                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                            >
+                                {% for value, label in form.start_year.field.choices %}
+                                <option value="{{ value }}" {% if form.start_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            {% for error in form.start_year.errors %}
+                            <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div>
+                            <label for="{{ form.end_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">
+                                Ending Year
+                            </label>
+
+                            <select
+                                name="{{ form.end_year.html_name }}"
+                                id="{{ form.end_year.id_for_label }}"
+                                required
+                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                            >
+                                {% for value, label in form.end_year.field.choices %}
+                                <option value="{{ value }}" {% if form.end_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            {% for error in form.end_year.errors %}
+                            <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full inline-flex items-center justify-center gap-[8px] px-[15px] py-[11px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold transition-colors"
+                >
+                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
+                    Create Advisory Class
+                </button>
+
+            </form>
+        </div>
+
+        {% endif %}
+    </section>
+
+    <!-- MAIN CONTENT GRID -->
+    <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-[20px]">
+
+        
+    <!-- ANNOUNCEMENTS -->
+    <section class="bg-white border border-[#E2E8F0] rounded-[12px] shadow-sm overflow-hidden">
+
+        <div class="flex items-center justify-between gap-[12px] px-[22px] py-[18px] border-b border-[#E2E8F0]">
+            <div>
+                <h2 class="text-[16px] font-bold text-[#1E293B]">
+                    Announcements & Updates
+                </h2>
+                <p class="text-[12px] text-[#718096] mt-[3px]">
+                    Important messages for your advisory students.
+                </p>
+            </div>
+
+            {% if section %}
+            <button
+                type="button"
+                data-modal-open="createAnnouncementModal"
+                class="inline-flex items-center gap-[7px] px-[13px] py-[9px] bg-[#2864F0] hover:bg-blue-700 text-white text-[13px] font-semibold rounded-[7px] transition-colors"
+            >
+                <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
+                Post Announcement
+            </button>
+            {% endif %}
+        </div>
+
+        {% if announcements %}
+        <div class="divide-y divide-[#E2E8F0]">
+
+            {% for announcement in announcements %}
+            <article class="px-[22px] py-[19px]">
+
+                <div class="flex items-start justify-between gap-[15px]">
+
+                    <div class="min-w-0">
+                        <h3 class="text-[14px] font-bold text-[#1E293B]">
+                            {{ announcement.title }}
+                        </h3>
+
+                        <p class="text-[10px] text-[#94A3B8] mt-[5px]">
+                            Posted {{ announcement.created_at|date:"M d, Y" }}
+                            at {{ announcement.created_at|date:"g:i A" }}
+
+                            {% if announcement.updated_at != announcement.created_at %}
+                                <span class="ml-[5px]">(Edited)</span>
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-[6px] shrink-0">
+
+                        <button
+                            type="button"
+                            data-modal-open="editAnnouncement{{ announcement.pk }}"
+                            class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#64748B] transition-colors"
+                            title="Edit announcement"
+                        >
+                            <i data-lucide="pencil" class="w-[14px] h-[14px]"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            data-modal-open="deleteAnnouncement{{ announcement.pk }}"
+                            class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-red-200 hover:bg-red-50 text-red-500 transition-colors"
+                            title="Delete announcement"
+                        >
+                            <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                        </button>
+
+                    </div>
+                </div>
+
+                <p class="text-[12px] text-[#475569] mt-[13px] leading-[1.8] whitespace-pre-line">{{ announcement.message }}</p>
+
+            </article>
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="py-[55px] px-[20px] flex flex-col items-center justify-center text-center">
+
+            <div class="w-[46px] h-[46px] rounded-full bg-[#F1F5F9] flex items-center justify-center mb-[12px]">
+                <i data-lucide="message-square" class="w-[21px] h-[21px] text-[#718096]"></i>
+            </div>
+
+            <h3 class="text-[13px] font-semibold text-[#1E293B]">
+                No announcements yet
+            </h3>
+
+            <p class="text-[12px] text-[#718096] mt-[5px] max-w-[320px] leading-[1.7]">
+                You haven't posted any announcements for your advisory class. Your updates will appear here.
+            </p>
+
+            {% if section %}
+            <button
+                type="button"
+                data-modal-open="createAnnouncementModal"
+                class="inline-flex items-center gap-[6px] mt-[16px] px-[13px] py-[8px] rounded-[8px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold transition-colors"
+            >
+                <i data-lucide="plus" class="w-[13px] h-[13px]"></i>
+                Create Announcement
+            </button>
+            {% endif %}
+
+        </div>
+        {% endif %}
+
+    </section>
+
+
+        <!-- RIGHT SIDEBAR -->
+        <div class="flex flex-col gap-[20px]">
+
+            <!-- ENROLLMENT INFORMATION -->
+            <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm">
+
+                <div class="flex items-center gap-[9px] mb-[15px]">
+                    <div class="w-[32px] h-[32px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-[16px] h-[16px] text-[#2864F0]"></i>
+                    </div>
+
+                    <div>
+                        <h2 class="text-[14px] font-bold text-[#1E293B]">
+                            Enrollment Code
+                        </h2>
+                        <p class="text-[10px] text-[#718096]">
+                            Let students join your class.
+                        </p>
+                    </div>
+                </div>
+
+                {% if section %}
+                <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[9px] px-[12px] py-[18px] text-center">
+                    <p class="text-[10px] text-[#94A3B8] mb-[6px]">
+                        Your section enrollment code
+                    </p>
+                    <p class="text-[22px] font-bold tracking-[3px] text-[#2864F0]">
+                        {{ section.enrollment_code }}
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    data-copy-code="{{ section.enrollment_code }}"
+                    class="w-full mt-[12px] flex items-center justify-center gap-[7px] px-[12px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[11px] font-semibold transition-colors"
+                >
+                    <i data-lucide="copy" class="w-[13px] h-[13px]"></i>
+                    Copy Enrollment Code
+                </button>
+                {% else %}
+                <div class="bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-[9px] px-[12px] py-[18px] text-center">
+                    <p class="text-[11px] text-[#94A3B8]">
+                        No enrollment code available
+                    </p>
+                </div>
+                {% endif %}
+
+            </section>
+
+            <!-- STUDENT ROSTER -->
+            <section class="bg-white border border-[#E2E8F0] rounded-[12px] shadow-sm overflow-hidden">
+
+                <div class="flex items-center justify-between px-[18px] py-[16px] border-b border-[#E2E8F0]">
+                    <div>
+                        <h2 class="text-[14px] font-bold text-[#1E293B]">
+                            Students
+                        </h2>
+                        <p class="text-[11px] text-[#718096] mt-[2px]">
+                            Your advisory class roster.
+                        </p>
+                    </div>
+                    <i data-lucide="users" class="w-[17px] h-[17px] text-[#94A3B8]"></i>
+                </div>
+
+                {% if section and section.enrollments.exists %}
+                <div class="divide-y divide-[#E2E8F0]">
+                    {% for enrollment in section.enrollments.all %}
+                    <div class="flex items-center gap-[10px] px-[18px] py-[12px]">
+                        <div class="w-[34px] h-[34px] rounded-full bg-[#EEF4FF] flex items-center justify-center shrink-0">
+                            <i data-lucide="user-round" class="w-[16px] h-[16px] text-[#2864F0]"></i>
+                        </div>
+
+                        <div class="min-w-0">
+                            <p class="text-[12px] font-semibold text-[#1E293B] truncate">
+                                {{ enrollment.student.get_full_name|default:enrollment.student.username }}
+                            </p>
+                            <p class="text-[10px] text-[#94A3B8]">
+                                {{ enrollment.student.username }}
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="px-[18px] py-[30px] flex flex-col items-center text-center">
+                    <div class="w-[40px] h-[40px] rounded-full bg-[#F1F5F9] flex items-center justify-center mb-[10px]">
+                        <i data-lucide="user-round" class="w-[19px] h-[19px] text-[#94A3B8]"></i>
+                    </div>
+                    <h3 class="text-[12px] font-semibold text-[#1E293B]">
+                        No students yet
+                    </h3>
+                    <p class="text-[11px] text-[#718096] mt-[4px] max-w-[230px] leading-[1.6]">
+                        Students who join your advisory class will appear here.
+                    </p>
+                </div>
+                {% endif %}
+            </section>
+        </div>
+    </div>
+</div>
+
+
+{% if section %}
+
+<!-- ======================================================
+     EDIT SECTION MODAL
+====================================================== -->
+
+<div
+    id="editSectionModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+    data-modal
+    {% if edit_modal_open %}data-reopen="true"{% endif %}
+>
+    <div class="w-full max-w-[480px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
+
+        <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
+            <div>
+                <h2 class="text-[17px] font-bold text-[#1E293B]">
+                    Edit Advisory Class
+                </h2>
+                <p class="text-[12px] text-[#718096] mt-[3px]">
+                    Update your section information.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                data-modal-close
+                class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569] transition-colors"
+            >
+                <i data-lucide="x" class="w-[17px] h-[17px]"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{% url 'sections:teacher_sections' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit">
+
+            <div class="px-[22px] py-[22px]">
+
+                {% if edit_form.non_field_errors %}
+                <div class="mb-[16px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
+                    {% for error in edit_form.non_field_errors %}
+                    <p class="text-[12px] text-red-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- SECTION NAME -->
+                <div class="mb-[17px]">
+                    <label for="{{ edit_form.name.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Section Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="{{ edit_form.name.html_name }}"
+                        id="{{ edit_form.name.id_for_label }}"
+                        value="{{ edit_form.name.value|default_if_none:'' }}"
+                        maxlength="50"
+                        required
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >
+
+                    {% for error in edit_form.name.errors %}
+                    <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- GRADE LEVEL -->
+                <div class="mb-[17px]">
+                    <label for="{{ edit_form.grade_level.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Grade Level
+                    </label>
+
+                    <select
+                        name="{{ edit_form.grade_level.html_name }}"
+                        id="{{ edit_form.grade_level.id_for_label }}"
+                        required
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >
+                        {% for value, label in edit_form.grade_level.field.choices %}
+                            {% if value %}
+                            <option value="{{ value }}" {% if edit_form.grade_level.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+
+                    {% for error in edit_form.grade_level.errors %}
+                    <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- SCHOOL YEAR -->
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        School Year
+                    </label>
+
+                    <div class="grid grid-cols-2 gap-[12px]">
+
+                        <div>
+                            <label for="{{ edit_form.start_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">
+                                Starting Year
+                            </label>
+
+                            <select
+                                name="{{ edit_form.start_year.html_name }}"
+                                id="{{ edit_form.start_year.id_for_label }}"
+                                required
+                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                            >
+                                {% for value, label in edit_form.start_year.field.choices %}
+                                <option value="{{ value }}" {% if edit_form.start_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            {% for error in edit_form.start_year.errors %}
+                            <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                        <div>
+                            <label for="{{ edit_form.end_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">
+                                Ending Year
+                            </label>
+
+                            <select
+                                name="{{ edit_form.end_year.html_name }}"
+                                id="{{ edit_form.end_year.id_for_label }}"
+                                required
+                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                            >
+                                {% for value, label in edit_form.end_year.field.choices %}
+                                <option value="{{ value }}" {% if edit_form.end_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            {% for error in edit_form.end_year.errors %}
+                            <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                <button
+                    type="button"
+                    data-modal-close
+                    class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold transition-colors"
+                >
+                    <i data-lucide="save" class="w-[14px] h-[14px]"></i>
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- ======================================================
+     DELETE SECTION MODAL
+====================================================== -->
+
+<div
+    id="deleteSectionModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+    data-modal
+>
+    <div class="w-full max-w-[420px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
+
+        <div class="px-[24px] pt-[25px] pb-[20px] text-center">
+            <div class="w-[52px] h-[52px] rounded-full bg-red-50 flex items-center justify-center mx-auto mb-[15px]">
+                <i data-lucide="trash-2" class="w-[23px] h-[23px] text-red-600"></i>
+            </div>
+
+            <h2 class="text-[17px] font-bold text-[#1E293B]">
+                Delete Advisory Class?
+            </h2>
+
+            <p class="text-[12px] text-[#718096] mt-[8px] leading-[1.7]">
+                Are you sure you want to delete
+                <span class="font-bold text-[#1E293B]">{{ section.name }}</span>?
+                This action cannot be undone.
+            </p>
+
+            <div class="mt-[16px] bg-red-50 border border-red-100 rounded-[9px] px-[13px] py-[11px] text-left">
+                <p class="text-[11px] text-red-700 leading-[1.6]">
+                    This section cannot be deleted while it has related protected records, such as student enrollments.
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'sections:teacher_sections' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+
+            <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                <button
+                    type="button"
+                    data-modal-close
+                    class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold transition-colors"
+                >
+                    <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                    Delete Section
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endif %}
+
+
+{% if section %}
+
+<!-- ======================================================
+     CREATE ANNOUNCEMENT MODAL
+====================================================== -->
+
+<div
+    id="createAnnouncementModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+    data-modal
+    {% if announcement_modal_open %}data-reopen="true"{% endif %}
+>
+    <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
+
+        <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
+            <div>
+                <h2 class="text-[17px] font-bold text-[#1E293B]">
+                    Post Announcement
+                </h2>
+                <p class="text-[12px] text-[#718096] mt-[3px]">
+                    Share an important update with your advisory class.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                data-modal-close
+                class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569] transition-colors"
+            >
+                <i data-lucide="x" class="w-[17px] h-[17px]"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{% url 'sections:teacher_sections' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="post_announcement">
+
+            <div class="px-[22px] py-[22px]">
+
+                {% if announcement_form.non_field_errors %}
+                <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
+                    {% for error in announcement_form.non_field_errors %}
+                    <p class="text-[12px] text-red-600">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="mb-[17px]">
+                    <label for="{{ announcement_form.title.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Announcement Title
+                    </label>
+
+                    <input
+                        type="text"
+                        name="{{ announcement_form.title.html_name }}"
+                        id="{{ announcement_form.title.id_for_label }}"
+                        value="{{ announcement_form.title.value|default_if_none:'' }}"
+                        maxlength="150"
+                        placeholder="Enter announcement title"
+                        required
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >
+
+                    {% for error in announcement_form.title.errors %}
+                    <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+                <div>
+                    <label for="{{ announcement_form.message.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Message
+                    </label>
+
+                    <textarea
+                        name="{{ announcement_form.message.html_name }}"
+                        id="{{ announcement_form.message.id_for_label }}"
+                        rows="6"
+                        placeholder="Write your announcement here..."
+                        required
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >{{ announcement_form.message.value|default_if_none:'' }}</textarea>
+
+                    {% for error in announcement_form.message.errors %}
+                    <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+
+                <button
+                    type="button"
+                    data-modal-close
+                    class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold transition-colors"
+                >
+                    <i data-lucide="send" class="w-[14px] h-[14px]"></i>
+                    Post Announcement
+                </button>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- ======================================================
+     EDIT AND DELETE ANNOUNCEMENT MODALS
+====================================================== -->
+
+{% for announcement in announcements %}
+
+<div
+    id="editAnnouncement{{ announcement.pk }}"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+    data-modal
+    {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}data-reopen="true"{% endif %}
+>
+    <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
+
+        <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
+            <div>
+                <h2 class="text-[17px] font-bold text-[#1E293B]">
+                    Edit Announcement
+                </h2>
+                <p class="text-[12px] text-[#718096] mt-[3px]">
+                    Update your announcement.
+                </p>
+            </div>
+
+            <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                <i data-lucide="x" class="w-[17px] h-[17px]"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{% url 'sections:teacher_sections' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit_announcement">
+            <input type="hidden" name="announcement_id" value="{{ announcement.pk }}">
+
+            <div class="px-[22px] py-[22px]">
+
+                {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}
+                    {% if edit_announcement_form.non_field_errors %}
+                    <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
+                        {% for error in edit_announcement_form.non_field_errors %}
+                        <p class="text-[12px] text-red-600">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                {% endif %}
+
+                <div class="mb-[17px]">
+                    <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Announcement Title
+                    </label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        maxlength="150"
+                        required
+                        value="{% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}{{ edit_announcement_form.title.value|default_if_none:'' }}{% else %}{{ announcement.title }}{% endif %}"
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >
+
+                    {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}
+                        {% for error in edit_announcement_form.title.errors %}
+                        <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">
+                        Message
+                    </label>
+
+                    <textarea
+                        name="message"
+                        rows="6"
+                        required
+                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100"
+                    >{% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}{{ edit_announcement_form.message.value|default_if_none:'' }}{% else %}{{ announcement.message }}{% endif %}</textarea>
+
+                    {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}
+                        {% for error in edit_announcement_form.message.errors %}
+                        <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">
+                    Cancel
+                </button>
+
+                <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
+                    <i data-lucide="save" class="w-[14px] h-[14px]"></i>
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div
+    id="deleteAnnouncement{{ announcement.pk }}"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+    data-modal
+>
+    <div class="w-full max-w-[420px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
+
+        <div class="px-[24px] pt-[25px] pb-[20px] text-center">
+
+            <div class="w-[52px] h-[52px] rounded-full bg-red-50 flex items-center justify-center mx-auto mb-[15px]">
+                <i data-lucide="trash-2" class="w-[23px] h-[23px] text-red-600"></i>
+            </div>
+
+            <h2 class="text-[17px] font-bold text-[#1E293B]">
+                Delete Announcement?
+            </h2>
+
+            <p class="text-[12px] text-[#718096] mt-[8px] leading-[1.7]">
+                Are you sure you want to delete
+                <span class="font-bold text-[#1E293B]">{{ announcement.title }}</span>?
+                This action cannot be undone.
+            </p>
+
+        </div>
+
+        <form method="POST" action="{% url 'sections:teacher_sections' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_announcement">
+            <input type="hidden" name="announcement_id" value="{{ announcement.pk }}">
+
+            <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+
+                <button
+                    type="button"
+                    data-modal-close
+                    class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold"
+                >
+                    <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                    Delete
+                </button>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endfor %}
+
+{% endif %}
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{% static 'js/sections/sections_teacher.js' %}"></script>
+{% endblock %}
