@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Subjects | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+
+    <!-- PAGE HEADER -->
+    <section class="flex items-center justify-between mb-[20px]">
+
+        <div>
+            <h1 class="text-[25px] font-bold text-[#1E293B] mb-[5px]">
+                My Subjects
+            </h1>
+
+            <p class="text-[13px] text-[#718096]">
+                Your subjects, sections, and teaching resources in one place.
+            </p>
+        </div>
+
+        <!-- ADD SUBJECT BUTTON -->
+        <button
+            type="button"
+            onclick="openSubjectModal()"
+            class="h-[40px] px-[16px] flex items-center gap-[8px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors shadow-sm shrink-0 cursor-pointer"
+        >
+            <i data-lucide="plus" class="w-[16px] h-[16px]"></i>
+            Add Subject
+        </button>
+
+    </section>
+
+
+    <!-- SEARCH AND FILTER -->
+    <form
+        id="subjectSearchForm"
+        method="GET"
+        action="{% url 'subjects:teacher_subjects' %}"
+        class="w-full h-[42px] bg-white border border-[#E2E8F0] rounded-[10px] flex items-center mb-[20px] shadow-sm"
+    >
+
+        <div class="flex items-center gap-[10px] px-[14px] flex-1 min-w-0">
+
+            <i
+                data-lucide="search"
+                class="w-[16px] h-[16px] text-[#718096] shrink-0"
+            ></i>
+
+            <input
+                type="text"
+                name="q"
+                value="{{ search_query }}"
+                placeholder="Search subjects"
+                autocomplete="off"
+                class="w-full bg-transparent outline-none text-[13px] text-[#1E293B] placeholder:text-[#718096]"
+            >
+
+        </div>
+
+        <div class="h-[23px] w-px bg-[#E2E8F0]"></div>
+
+        <div class="px-[14px] flex items-center gap-[8px]">
+
+            <i
+                data-lucide="calendar"
+                class="w-[15px] h-[15px] text-[#718096]"
+            ></i>
+
+            <select
+                name="term"
+                onchange="this.form.submit()"
+                class="bg-transparent outline-none text-[12px] text-[#718096] cursor-pointer"
+            >
+
+                <option value="">All terms</option>
+
+                {% for term in terms %}
+                    <option
+                        value="{{ term }}"
+                        {% if selected_term == term %}selected{% endif %}
+                    >
+                        {{ term }}
+                    </option>
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <button type="submit" class="sr-only">
+            Search
+        </button>
+
+    </form>
+
+
+    <!-- SUBJECT CARDS -->
+    <section
+        id="subjectResults"
+        class="grid grid-cols-1 md:grid-cols-2 gap-[16px]"
+    >
+
+        {% for subject in subjects %}
+
+            <a
+                href="{% url 'subjects:teacher_overview' subject.code %}"
+                class="group block min-w-0 bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm hover:shadow-md hover:border-[#2864F0] transition-all"
+            >
+
+                <div class="bg-[#EEF2FF] rounded-[7px] px-[11px] py-[9px] mb-[15px]">
+
+                    <p class="text-[11px] font-medium text-[#2864F0]">
+                        {{ subject.code }}
+                        <span class="mx-[4px]">·</span>
+                        Academic year {{ subject.term }}
+                    </p>
+
+                </div>
+
+                <h2 class="text-[20px] font-bold text-[#1E293B] mb-[10px] group-hover:text-[#2864F0] transition-colors">
+                    {{ subject.name }}
+                </h2>
+
+                <p class="text-[13px] text-[#718096] mb-[17px]">
+                    {% if subject.description %}
+                        {{ subject.description }}
+                    {% else %}
+                        No description provided.
+                    {% endif %}
+                </p>
+
+                <div class="w-full h-[39px] flex items-center justify-between px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0] group-hover:bg-[#EEF4FF] group-hover:border-[#2864F0] transition-colors">
+
+                    <span>Open &amp; manage subject</span>
+
+                    <i
+                        data-lucide="arrow-right"
+                        class="w-[16px] h-[16px]"
+                    ></i>
+
+                </div>
+
+            </a>
+
+        {% empty %}
+
+            <div class="col-span-full bg-white border border-[#E2E8F0] rounded-[12px] py-[60px] px-[20px] text-center">
+
+                <div class="w-[50px] h-[50px] rounded-full bg-[#EEF2FF] flex items-center justify-center mx-auto mb-[14px]">
+
+                    <i
+                        data-lucide="book-open"
+                        class="w-[23px] h-[23px] text-[#2864F0]"
+                    ></i>
+
+                </div>
+
+                <h3 class="text-[17px] font-semibold text-[#1E293B] mb-[6px]">
+                    No subjects found
+                </h3>
+
+                <p class="text-[13px] text-[#718096]">
+                    Try another search term or academic year.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+
+<!-- ======================================================
+     ADD SUBJECT MODAL
+====================================================== -->
+
+<div
+    id="subjectModal"
+    data-show="{% if show_subject_modal %}true{% else %}false{% endif %}"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-[20px]"
+>
+
+    <div class="w-full max-w-[520px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
+
+        <!-- MODAL HEADER -->
+        <div class="px-[22px] py-[18px] border-b border-[#E2E8F0]">
+
+            <h2 class="text-[18px] font-bold text-[#1E293B]">
+                Add Subject
+            </h2>
+
+            <p class="text-[12px] text-[#718096] mt-[3px]">
+                Create a new subject for your classes.
+            </p>
+
+        </div>
+
+
+        <!-- ADD SUBJECT FORM -->
+        <form
+            method="POST"
+            action="{% url 'subjects:teacher_subject_create' %}"
+            class="p-[22px]"
+        >
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="mb-[15px] p-[11px] rounded-[7px] bg-red-50 text-red-600 text-[13px]">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+
+            <!-- SUBJECT NAME -->
+            <div class="mb-[17px]">
+
+                <label
+                    for="{{ form.name.id_for_label }}"
+                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
+                >
+                    Subject Name
+                </label>
+
+                {{ form.name }}
+
+                {% for error in form.name.errors %}
+                    <p class="text-[12px] text-red-500 mt-[5px]">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- ACADEMIC TERM -->
+            <div class="mb-[17px]">
+
+                <label
+                    for="{{ form.term.id_for_label }}"
+                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
+                >
+                    Academic Term
+                </label>
+
+                {{ form.term }}
+
+                {% for error in form.term.errors %}
+                    <p class="text-[12px] text-red-500 mt-[5px]">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+            <div class="mb-[22px]">
+
+                <label
+                    for="{{ form.description.id_for_label }}"
+                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
+                >
+                    Description
+                    <span class="font-normal text-[#A0AEC0]">(Optional)</span>
+                </label>
+
+                {{ form.description }}
+
+                {% for error in form.description.errors %}
+                    <p class="text-[12px] text-red-500 mt-[5px]">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+            </div>
+
+
+            <!-- MODAL ACTIONS -->
+            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
+
+                <button
+                    type="button"
+                    onclick="closeSubjectModal()"
+                    class="px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] hover:bg-[#F5F7FB] rounded-[7px] transition cursor-pointer"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="inline-flex items-center gap-[7px] px-[17px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[13px] font-semibold rounded-[7px] transition"
+                >
+                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
+                    Create Subject
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/subjects/subjects_teacher.js' %}?v=12"></script>
+{% endblock %}

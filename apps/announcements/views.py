@@ -1,7 +1,6 @@
-
 from django.http import Http404
 from django.shortcuts import render
-from apps.subjects.views import _get_subject_or_404
+from apps.subjects.views import _get_student_subject_or_404
 
 
 # ==========================================================
@@ -22,14 +21,8 @@ ANNOUNCEMENTS = {
                 "previous activity is also completed."
             ),
             "attachments": [
-                {
-                    "name": "Laboratory_Guide.pdf",
-                    "size": "285 KB",
-                },
-                {
-                    "name": "Experiment_Instructions.docx",
-                    "size": "94 KB",
-                },
+                {"name": "Laboratory_Guide.pdf", "size": "285 KB"},
+                {"name": "Experiment_Instructions.docx", "size": "94 KB"},
             ],
             "is_read": False,
         },
@@ -58,10 +51,7 @@ ANNOUNCEMENTS = {
                 "additional references."
             ),
             "attachments": [
-                {
-                    "name": "Science_Review_Notes.pdf",
-                    "size": "150 KB",
-                },
+                {"name": "Science_Review_Notes.pdf", "size": "150 KB"},
             ],
             "is_read": True,
         },
@@ -74,17 +64,15 @@ ANNOUNCEMENTS = {
 # ==========================================================
 
 def subject_announcements(request, subject_code):
-    subject = _get_subject_or_404(subject_code)
+    subject = _get_student_subject_or_404(subject_code)
 
     announcements = list(ANNOUNCEMENTS.get(subject["code"], []))
 
-    # Sort newest announcements first.
     announcements.sort(
         key=lambda announcement: announcement["sort_date"],
         reverse=True,
     )
 
-    # Move unread announcements before read announcements.
     announcements.sort(
         key=lambda announcement: announcement["is_read"]
     )
@@ -103,7 +91,7 @@ def subject_announcements(request, subject_code):
 # ==========================================================
 
 def announcement_detail(request, subject_code, announcement_id):
-    subject = _get_subject_or_404(subject_code)
+    subject = _get_student_subject_or_404(subject_code)
 
     announcements = ANNOUNCEMENTS.get(subject["code"], [])
 
@@ -119,7 +107,6 @@ def announcement_detail(request, subject_code, announcement_id):
     if announcement is None:
         raise Http404("Announcement not found.")
 
-    # Mark the announcement as read when opened.
     announcement["is_read"] = True
 
     context = {
