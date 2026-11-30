@@ -1,9 +1,9 @@
 from django import forms
-
-from .models import Subject
+from .models import Subject, Task
 
 
 class SubjectForm(forms.ModelForm):
+
     def __init__(self, *args, teacher=None, **kwargs):
         self.teacher = teacher
         super().__init__(*args, **kwargs)
@@ -56,3 +56,34 @@ class SubjectForm(forms.ModelForm):
             )
 
         return code
+
+
+class TaskForm(forms.ModelForm):
+
+    class Meta:
+        model = Task
+        fields = [
+            "title",
+            "instructions",
+            "due_date",
+            "status",
+        ]
+
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "placeholder": "Enter task title",
+                "class": "w-full h-[42px] px-[12px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none focus:border-[#2864F0]",
+            }),
+            "instructions": forms.Textarea(attrs={
+                "placeholder": "Write the task instructions...",
+                "rows": 4,
+                "class": "w-full px-[12px] py-[10px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none resize-none focus:border-[#2864F0]",
+            }),
+            "due_date": forms.DateTimeInput(attrs={
+                "type": "datetime-local",
+                "class": "w-full h-[42px] px-[12px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none focus:border-[#2864F0]",
+            }),
+            "status": forms.Select(attrs={
+                "class": "w-full h-[42px] px-[12px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none focus:border-[#2864F0]",
+            }),
+        }

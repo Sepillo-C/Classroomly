@@ -1,13 +1,11 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
-from django.http import Http404, JsonResponse
+from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
-from django.utils.html import escape
-from django.urls import reverse
 
-from .models import Subject
-from .forms import SubjectForm
+from .models import Subject, Task
+from .forms import SubjectForm, TaskForm
 
 
 # ==========================================================
@@ -81,34 +79,50 @@ def _get_student_subject_or_404(subject_code):
 # ==========================================================
 
 def subject_list(request):
-    return render(request, "subjects/subjects.html", {
-        "subjects": STUDENT_SUBJECTS.values(),
-    })
+    return render(
+        request,
+        "subjects/subjects.html",
+        {
+            "subjects": STUDENT_SUBJECTS.values(),
+        },
+    )
 
 
 def subject_detail(request, subject_code):
     subject = _get_student_subject_or_404(subject_code)
 
-    return render(request, "subjects/subject_detail.html", {
-        "subject": subject,
-    })
+    return render(
+        request,
+        "subjects/subject_detail.html",
+        {
+            "subject": subject,
+        },
+    )
 
 
 def subject_tasks(request, subject_code):
     subject = _get_student_subject_or_404(subject_code)
 
-    return render(request, "subjects/subject_tasks.html", {
-        "subject": subject,
-    })
+    return render(
+        request,
+        "subjects/subject_tasks.html",
+        {
+            "subject": subject,
+        },
+    )
 
 
 def subject_task_detail(request, subject_code, task_id):
     subject = _get_student_subject_or_404(subject_code)
 
-    return render(request, "subjects/task_detail.html", {
-        "subject": subject,
-        "task_id": task_id,
-    })
+    return render(
+        request,
+        "subjects/task_detail.html",
+        {
+            "subject": subject,
+            "task_id": task_id,
+        },
+    )
 
 
 # ==========================================================
@@ -133,12 +147,14 @@ def _get_teacher_subject_context(request, form=None):
 
     if search_query:
         subjects = subjects.filter(
-            Q(name__istartswith=search_query)
-            | Q(code__istartswith=search_query)
+            Q(name__icontains=search_query)
+            | Q(code__icontains=search_query)
         )
 
     if selected_term:
-        subjects = subjects.filter(term=selected_term)
+        subjects = subjects.filter(
+            term=selected_term
+        )
 
     all_subjects = Subject.objects.filter(
         teacher=request.user
@@ -163,95 +179,12 @@ def _get_teacher_subject_context(request, form=None):
 
 
 # ==========================================================
-# AJAX SUBJECT CARD HTML
-# ==========================================================
-
-def _render_teacher_subject_cards(subjects):
-    if not subjects:
-        return """
-            <div class="col-span-full bg-white border border-[#E2E8F0] rounded-[12px] py-[60px] px-[20px] text-center">
-                <div class="w-[50px] h-[50px] rounded-full bg-[#EEF2FF] flex items-center justify-center mx-auto mb-[14px]">
-                    <i data-lucide="book-open" class="w-[23px] h-[23px] text-[#2864F0]"></i>
-                </div>
-                <h3 class="text-[17px] font-semibold text-[#1E293B] mb-[6px]">
-                    No subjects found
-                </h3>
-                <p class="text-[13px] text-[#718096] mb-[17px]">
-                    No subjects match your search. Try another name or code.
-                </p>
-                <button
-                    type="button"
-                    onclick="openSubjectModal()"
-                    class="h-[38px] px-[15px] inline-flex items-center gap-[7px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors"
-                >
-                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
-                    Create a subject
-                </button>
-            </div>
-        """
-
-    cards = []
-
-    for subject in subjects:
-        code = escape(subject.code)
-        name = escape(subject.name)
-        term = escape(subject.term)
-        description = escape(
-            subject.description[:107] + "..."
-            if len(subject.description) > 110
-            else subject.description
-        ) if subject.description else "No description provided."
-
-        overview_url = reverse(
-            "subjects:teacher_overview",
-            kwargs={"subject_code": subject.code},
-        )
-
-        cards.append(f"""
-            <a
-                href="{escape(overview_url)}"
-                class="group block min-w-0 bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm hover:shadow-md hover:border-[#2864F0] transition-all"
-            >
-                <div class="bg-[#EEF2FF] rounded-[7px] px-[11px] py-[9px] mb-[15px]">
-                    <p class="text-[11px] font-medium text-[#2864F0]">
-                        {code}
-                        <span class="mx-[4px]">·</span>
-                        Academic year {term}
-                    </p>
-                </div>
-
-                <h2 class="text-[20px] font-bold text-[#1E293B] mb-[8px] group-hover:text-[#2864F0] transition-colors break-words">
-                    {name}
-                </h2>
-
-                <p class="text-[12px] text-[#718096] leading-[1.7] mb-[18px] min-h-[40px] break-words">
-                    {description}
-                </p>
-
-                <div class="w-full min-h-[39px] flex items-center justify-between gap-3 px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0] group-hover:bg-[#EEF4FF] transition-colors">
-                    <span>Open &amp; manage subject</span>
-                    <i data-lucide="arrow-right" class="w-[16px] h-[16px] shrink-0"></i>
-                </div>
-            </a>
-        """)
-
-    return "\n".join(cards)
-
-
-# ==========================================================
-# TEACHER SUBJECT LIST + AJAX SEARCH
+# TEACHER SUBJECT LIST
 # ==========================================================
 
 @login_required
 def teacher_subject_list(request):
     context = _get_teacher_subject_context(request)
-
-    if request.headers.get("x-requested-with") == "XMLHttpRequest":
-        return JsonResponse({
-            "html": _render_teacher_subject_cards(
-                context["subjects"]
-            )
-        })
 
     return render(
         request,
@@ -314,10 +247,91 @@ def teacher_subject_overview(request, subject_code):
         subject_code,
     )
 
+    tasks = subject.tasks.all()
+
+    context = {
+        "subject": subject,
+        "tasks": tasks,
+        "task_form": TaskForm(),
+
+        "total_tasks": tasks.count(),
+
+        "active_tasks": tasks.filter(
+            status=Task.Status.PUBLISHED
+        ).count(),
+
+        "draft_tasks": tasks.filter(
+            status=Task.Status.DRAFT
+        ).count(),
+
+        "show_task_modal": False,
+    }
+
     return render(
         request,
         "subjects/subjects_overview_teacher.html",
-        {
-            "subject": subject,
-        },
+        context,
+    )
+
+
+# ==========================================================
+# TEACHER CREATE TASK
+# ==========================================================
+
+@login_required
+def teacher_task_create(request, subject_code):
+    subject = _get_teacher_subject_or_404(
+        request,
+        subject_code,
+    )
+
+    if request.method != "POST":
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    form = TaskForm(request.POST)
+
+    if form.is_valid():
+        task = form.save(commit=False)
+
+        # Always attach the task to the subject in the URL.
+        task.subject = subject
+        task.save()
+
+        messages.success(
+            request,
+            f'Task "{task.title}" was successfully created for {subject.name}.'
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    tasks = subject.tasks.all()
+
+    context = {
+        "subject": subject,
+        "tasks": tasks,
+        "task_form": form,
+
+        "total_tasks": tasks.count(),
+
+        "active_tasks": tasks.filter(
+            status=Task.Status.PUBLISHED
+        ).count(),
+
+        "draft_tasks": tasks.filter(
+            status=Task.Status.DRAFT
+        ).count(),
+
+        "show_task_modal": True,
+    }
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
     )

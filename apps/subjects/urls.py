@@ -22,6 +22,12 @@ urlpatterns = [
     ),
 
     path(
+        "teacher/<slug:subject_code>/tasks/add/",
+        views.teacher_task_create,
+        name="teacher_task_create",
+    ),
+
+    path(
         "teacher/<slug:subject_code>/",
         views.teacher_subject_overview,
         name="teacher_overview",
@@ -58,5 +64,4 @@ urlpatterns = [
         views.subject_task_detail,
         name="task_detail",
     ),
-
 ]
