@@ -237,27 +237,6 @@
             </div>
 
 
-            <!-- SUBJECT CODE -->
-            <div class="mb-[17px]">
-
-                <label
-                    for="{{ form.code.id_for_label }}"
-                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
-                >
-                    Subject Code
-                </label>
-
-                {{ form.code }}
-
-                {% for error in form.code.errors %}
-                    <p class="text-[12px] text-red-500 mt-[5px]">
-                        {{ error }}
-                    </p>
-                {% endfor %}
-
-            </div>
-
-
             <!-- ACADEMIC TERM -->
             <div class="mb-[17px]">
 
@@ -331,5 +310,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/subjects/subjects_teacher.js' %}?v=11"></script>
+<script src="{% static 'js/subjects/subjects_teacher.js' %}?v=12"></script>
 {% endblock %}
