@@ -42,12 +42,17 @@
             <span>Subjects</span>
         </a>
 
-        <!-- SECTION -->
-        <a href="#"
-           class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] text-slate-500 hover:bg-slate-50 transition-colors">
+        <!-- SECTIONS -->
+        <a href="{% if request.user.profile.role == 'teacher' %}{% url 'sections:teacher_sections' %}{% else %}{% url 'sections:student_sections' %}{% endif %}"
+            class="flex items-center gap-[11px] px-[11px] py-[11px] rounded-[9px] text-[13px] transition-colors
+            {% if request.resolver_match.app_name == 'sections' %}
+            bg-[#EEF2FF] text-[#2864F0] font-medium
+            {% else %}
+            text-slate-500 hover:bg-slate-50
+            {% endif %}">
 
             <i data-lucide="users" class="w-[16px] h-[16px]"></i>
-            <span>Section</span>
+            <span>Sections</span>
         </a>
 
         <!-- SETTINGS -->
