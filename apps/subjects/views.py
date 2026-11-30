@@ -101,7 +101,7 @@ def _get_student_subject_or_404(subject_code):
 def subject_list(request):
     return render(
         request,
-        "subjects/subjects.html",
+        "subjects/list_student.html",
         {
             "subjects": STUDENT_SUBJECTS.values(),
         },
@@ -113,7 +113,7 @@ def subject_detail(request, subject_code):
 
     return render(
         request,
-        "subjects/subject_detail.html",
+        "subjects/overview_student.html",
         {
             "subject": subject,
         },
@@ -125,7 +125,7 @@ def subject_tasks(request, subject_code):
 
     return render(
         request,
-        "subjects/subject_tasks.html",
+        "subjects/task_detail_student.html",
         {
             "subject": subject,
         },

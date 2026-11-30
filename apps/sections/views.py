@@ -11,6 +11,10 @@ from .models import Section, SectionAnnouncement
 from .forms import SectionForm, AnnouncementForm
 
 
+# ==========================================================
+# PERMISSIONS
+# ==========================================================
+
 def teacher_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
@@ -25,21 +29,195 @@ def teacher_required(view_func):
     return wrapper
 
 
-@login_required
-@teacher_required
-def teacher_sections(request):
+# ==========================================================
+# STUDENT SECTION
+# ==========================================================
 
-    section = (
+@login_required
+def student_section(request):
+    section = {
+        "code": "G10-A",
+        "grade_level": "Grade 10",
+        "section_name": "Section A",
+        "school_year": "2026–2027",
+        "adviser": "Ms. Priya Nair",
+        "student_count": 38,
+    }
+
+    return render(
+        request,
+        "sections/sections_student.html",
+        {
+            "page_title": "Section",
+            "section": section,
+        }
+    )
+
+
+# ==========================================================
+# TEACHER SECTION HELPERS
+# ==========================================================
+
+def get_teacher_section(user):
+    return (
         Section.objects
-        .filter(adviser=request.user)
+        .filter(adviser=user)
         .select_related("school_year")
         .first()
     )
 
-    announcements = (
-        SectionAnnouncement.objects.filter(section=section)
-        if section else SectionAnnouncement.objects.none()
+
+def get_section_announcements(section):
+    if not section:
+        return SectionAnnouncement.objects.none()
+
+    return SectionAnnouncement.objects.filter(section=section)
+
+
+def create_section(request):
+    form = SectionForm(request.POST)
+
+    if not form.is_valid():
+        return form, False
+
+    section = form.save(commit=False)
+    section.adviser = request.user
+
+    try:
+        section.save()
+
+        messages.success(
+            request,
+            "Your advisory class has been created successfully."
+        )
+
+        return form, True
+
+    except IntegrityError:
+        messages.error(
+            request,
+            "An advisory class with these details already exists."
+        )
+
+        return form, False
+
+
+def update_section(request, section):
+    form = SectionForm(
+        request.POST,
+        instance=section
     )
+
+    if not form.is_valid():
+        return form, False
+
+    updated_section = form.save(commit=False)
+    updated_section.adviser = request.user
+
+    try:
+        updated_section.save()
+
+        messages.success(
+            request,
+            "Your advisory class has been updated successfully."
+        )
+
+        return form, True
+
+    except IntegrityError:
+        messages.error(
+            request,
+            "An advisory class with these details already exists."
+        )
+
+        return form, False
+
+
+def delete_section(request, section):
+    try:
+        section.delete()
+
+        messages.success(
+            request,
+            "Your advisory class has been deleted successfully."
+        )
+
+    except ProtectedError:
+        messages.error(
+            request,
+            "This advisory class cannot be deleted because it "
+            "still has related records, such as student enrollments."
+        )
+
+
+def create_announcement(request, section):
+    form = AnnouncementForm(request.POST)
+
+    if form.is_valid():
+        announcement = form.save(commit=False)
+        announcement.section = section
+        announcement.save()
+
+        messages.success(
+            request,
+            "Your announcement has been posted successfully."
+        )
+
+        return form, True
+
+    return form, False
+
+
+def update_announcement(request, section):
+    announcement = get_object_or_404(
+        SectionAnnouncement,
+        pk=request.POST.get("announcement_id"),
+        section=section
+    )
+
+    form = AnnouncementForm(
+        request.POST,
+        instance=announcement
+    )
+
+    if form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Your announcement has been updated successfully."
+        )
+
+        return form, announcement, True
+
+    return form, announcement, False
+
+
+def delete_announcement(request, section):
+    announcement = get_object_or_404(
+        SectionAnnouncement,
+        pk=request.POST.get("announcement_id"),
+        section=section
+    )
+
+    announcement.delete()
+
+    messages.success(
+        request,
+        "Your announcement has been deleted successfully."
+    )
+
+
+# ==========================================================
+# TEACHER SECTION MANAGEMENT
+# ==========================================================
+
+@login_required
+@teacher_required
+def teacher_sections(request):
+
+    section = get_teacher_section(request.user)
+    announcements = get_section_announcements(section)
 
     form = SectionForm()
     edit_form = SectionForm(instance=section) if section else None
@@ -50,13 +228,14 @@ def teacher_sections(request):
     edit_modal_open = False
     announcement_modal_open = False
     edit_announcement_modal_open = False
+    editing_announcement = None
 
     if request.method == "POST":
 
         action = request.POST.get("action")
 
         # ==========================================
-        # CREATE ADVISORY SECTION
+        # CREATE SECTION
         # ==========================================
 
         if action == "create":
@@ -66,84 +245,34 @@ def teacher_sections(request):
                     request,
                     "You already have an advisory class assigned."
                 )
+
                 return redirect("sections:teacher_sections")
 
-            form = SectionForm(request.POST)
+            form, success = create_section(request)
 
-            if form.is_valid():
-                new_section = form.save(commit=False)
-                new_section.adviser = request.user
-
-                try:
-                    new_section.save()
-
-                    messages.success(
-                        request,
-                        "Your advisory class has been created successfully."
-                    )
-
-                    return redirect("sections:teacher_sections")
-
-                except IntegrityError:
-                    messages.error(
-                        request,
-                        "An advisory class with these details already exists."
-                    )
+            if success:
+                return redirect("sections:teacher_sections")
 
         # ==========================================
-        # EDIT ADVISORY SECTION
+        # EDIT SECTION
         # ==========================================
 
         elif action == "edit" and section:
 
-            edit_form = SectionForm(
-                request.POST,
-                instance=section
-            )
+            edit_form, success = update_section(request, section)
 
-            if edit_form.is_valid():
-
-                updated_section = edit_form.save(commit=False)
-                updated_section.adviser = request.user
-
-                try:
-                    updated_section.save()
-
-                    messages.success(
-                        request,
-                        "Your advisory class has been updated successfully."
-                    )
-
-                    return redirect("sections:teacher_sections")
-
-                except IntegrityError:
-                    messages.error(
-                        request,
-                        "An advisory class with these details already exists."
-                    )
+            if success:
+                return redirect("sections:teacher_sections")
 
             edit_modal_open = True
 
         # ==========================================
-        # DELETE ADVISORY SECTION
+        # DELETE SECTION
         # ==========================================
 
         elif action == "delete" and section:
 
-            try:
-                section.delete()
-
-                messages.success(
-                    request,
-                    "Your advisory class has been deleted successfully."
-                )
-
-            except ProtectedError:
-                messages.error(
-                    request,
-                    "This advisory class cannot be deleted because it "
-                    "still has related records, such as student enrollments."
-                )
+            delete_section(request, section)
 
             return redirect("sections:teacher_sections")
 
@@ -153,19 +282,12 @@ def teacher_sections(request):
 
         elif action == "post_announcement" and section:
 
-            announcement_form = AnnouncementForm(request.POST)
+            announcement_form, success = create_announcement(
+                request,
+                section
+            )
 
-            if announcement_form.is_valid():
-
-                announcement = announcement_form.save(commit=False)
-                announcement.section = section
-                announcement.save()
-
-                messages.success(
-                    request,
-                    "Your announcement has been posted successfully."
-                )
-
+            if success:
                 return redirect("sections:teacher_sections")
 
             announcement_modal_open = True
@@ -176,28 +298,13 @@ def teacher_sections(request):
 
         elif action == "edit_announcement" and section:
 
-            announcement_id = request.POST.get("announcement_id")
+            (
+                edit_announcement_form,
+                editing_announcement,
+                success,
+            ) = update_announcement(request, section)
 
-            announcement = get_object_or_404(
-                SectionAnnouncement,
-                pk=announcement_id,
-                section=section
-            )
-
-            edit_announcement_form = AnnouncementForm(
-                request.POST,
-                instance=announcement
-            )
-
-            if edit_announcement_form.is_valid():
-
-                edit_announcement_form.save()
-
-                messages.success(
-                    request,
-                    "Your announcement has been updated successfully."
-                )
-
+            if success:
                 return redirect("sections:teacher_sections")
 
             edit_announcement_modal_open = True
@@ -208,32 +315,13 @@ def teacher_sections(request):
 
         elif action == "delete_announcement" and section:
 
-            announcement_id = request.POST.get("announcement_id")
-
-            announcement = get_object_or_404(
-                SectionAnnouncement,
-                pk=announcement_id,
-                section=section
-            )
-
-            announcement.delete()
-
-            messages.success(
-                request,
-                "Your announcement has been deleted successfully."
-            )
+            delete_announcement(request, section)
 
             return redirect("sections:teacher_sections")
 
-    # Preserve the announcement being edited if validation fails.
-    editing_announcement = None
-
-    if edit_announcement_modal_open:
-        editing_announcement = get_object_or_404(
-            SectionAnnouncement,
-            pk=request.POST.get("announcement_id"),
-            section=section
-        )
+    # ==========================================
+    # TEACHER SECTION PAGE
+    # ==========================================
 
     return render(
         request,
