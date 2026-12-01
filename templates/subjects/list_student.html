@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Subjects | Classroomly{% endblock %}
@@ -7,69 +6,206 @@
 
 <div class="min-h-screen bg-slate-50 px-5 py-6 md:px-8">
 
-    <!-- Page Heading -->
-    <div class="mb-5">
-        <h2 class="text-xl font-bold text-slate-800">
-            Your subjects
-        </h2>
+    <div class="mx-auto max-w-[1500px]">
 
-        <p class="mt-1 text-xs text-slate-500">
-            Grade 10 · Section A · School year 2026–2027
-        </p>
-    </div>
+        <!-- PAGE HEADING -->
+        <div class="mb-6">
+            <h2 class="text-xl font-bold tracking-tight text-slate-800">
+                Your subjects
+            </h2>
 
-    <!-- Subjects List -->
-    <div class="space-y-3">
+            <p class="mt-1 text-xs text-slate-500">
+                View your enrolled subjects and access your class materials.
+            </p>
+        </div>
 
-        {% for subject in subjects %}
 
-        <a
-            href="{% url 'subjects:detail' subject.code %}"
-            class="block rounded-xl border border-slate-100 bg-white p-4 shadow-sm transition hover:border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
+        <!-- MESSAGES -->
+        {% if messages %}
+        <div class="mb-5 space-y-2">
 
-            <div class="flex items-start justify-between gap-4">
+            {% for message in messages %}
 
-                <div class="min-w-0">
+            <div class="rounded-lg border px-4 py-3 text-sm
+                {% if message.tags == 'success' %}
+                    border-green-200 bg-green-50 text-green-700
+                {% elif message.tags == 'warning' %}
+                    border-amber-200 bg-amber-50 text-amber-700
+                {% else %}
+                    border-red-200 bg-red-50 text-red-700
+                {% endif %}
+            ">
+                {{ message }}
+            </div>
 
+            {% endfor %}
+
+        </div>
+        {% endif %}
+
+
+        <!-- JOIN SUBJECT -->
+        <div class="mb-7 rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+
+            <div class="mb-4 flex items-start gap-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50">
+                    <i data-lucide="plus" class="h-4 w-4 text-[#2864F0]"></i>
+                </div>
+
+                <div>
                     <h3 class="text-sm font-bold text-slate-800">
-                        {{ subject.name }} · {{ subject.code }}
+                        Join a subject
                     </h3>
 
-                    <p class="mt-2 text-xs text-slate-500">
-                        {{ subject.teacher }} · {{ subject.section }}
+                    <p class="mt-1 text-xs text-slate-500">
+                        Enter the subject code provided by your teacher.
                     </p>
+                </div>
+            </div>
 
-                    <p class="mt-2 text-xs leading-relaxed text-slate-500">
-                        {{ subject.description }}
-                    </p>
+            <form method="POST" class="flex flex-col gap-3 sm:flex-row">
+                {% csrf_token %}
 
-                    <p class="mt-2 text-xs text-slate-500">
-                        {{ subject.progress }}% progress ·
-                        {{ subject.pending_tasks }} pending tasks
-                    </p>
+                <input
+                    type="text"
+                    name="subject_code"
+                    maxlength="30"
+                    placeholder="Enter subject code"
+                    required
+                    class="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                >
 
-                    <p class="mt-2 text-xs text-slate-500">
-                        Latest: {{ subject.latest }}
-                    </p>
+                <button
+                    type="submit"
+                    class="shrink-0 rounded-lg bg-[#2864F0] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
+                >
+                    Join Subject
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- ENROLLED SUBJECTS HEADER -->
+        <div class="mb-4 flex items-center justify-between">
+
+            <div>
+                <h3 class="text-sm font-bold text-slate-800">
+                    Enrolled subjects
+                </h3>
+                <p class="mt-1 text-xs text-slate-400">
+                    Your current classes and learning materials
+                </p>
+            </div>
+
+            <span class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500">
+                {{ subjects|length }} subject{{ subjects|length|pluralize }}
+            </span>
+
+        </div>
+
+
+        <!-- ENROLLED SUBJECTS -->
+        <div class="space-y-3">
+
+            {% for subject in subjects %}
+
+            <a
+                href="{% url 'subjects:detail' subject.code %}"
+                class="group block rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+
+                <div class="flex items-start justify-between gap-4">
+
+                    <div class="min-w-0">
+
+                        <h3 class="text-sm font-bold text-slate-800 transition group-hover:text-[#2864F0]">
+                            {{ subject.name }}
+                        </h3>
+
+                        <span class="mt-1.5 inline-flex rounded-md bg-blue-50 px-2 py-1 text-[11px] font-semibold tracking-wide text-blue-600">
+                            {{ subject.code }}
+                        </span>
+
+                        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+
+                            <p class="flex items-center gap-1.5 text-xs text-slate-500">
+                                <i data-lucide="user-round" class="h-3.5 w-3.5 text-slate-400"></i>
+                                {{ subject.teacher.get_full_name|default:subject.teacher.username }}
+                            </p>
+
+                            <p class="flex items-center gap-1.5 text-xs text-slate-500">
+                                <i data-lucide="calendar-days" class="h-3.5 w-3.5 text-slate-400"></i>
+                                {{ subject.term }}
+                            </p>
+
+                            <p class="flex items-center gap-1.5 text-xs text-slate-500">
+                                <i data-lucide="clipboard-list" class="h-3.5 w-3.5 text-slate-400"></i>
+                                {{ subject.tasks.count }} task{{ subject.tasks.count|pluralize }}
+                            </p>
+
+                        </div>
+
+                        {% if subject.description %}
+                        <p class="mt-3 max-w-3xl text-xs leading-relaxed text-slate-500">
+                            {{ subject.description }}
+                        </p>
+                        {% endif %}
+
+                        {% with latest_task=subject.tasks.all|first %}
+
+                            {% if latest_task %}
+
+                            <p class="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+                                <i data-lucide="clock-3" class="h-3.5 w-3.5 text-slate-400"></i>
+                                <span class="font-medium text-slate-600">Latest:</span>
+                                {{ latest_task.title }}
+                            </p>
+
+                            {% else %}
+
+                            <p class="mt-3 text-xs text-slate-400">
+                                No tasks posted yet.
+                            </p>
+
+                            {% endif %}
+
+                        {% endwith %}
+
+                    </div>
+
+                    <span class="mt-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-blue-600 transition group-hover:gap-2">
+                        Open Subject
+                        <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
+                    </span>
 
                 </div>
 
-                <span class="shrink-0 text-xs font-semibold text-blue-600">
-                    Open Subject
-                </span>
+            </a>
+
+            {% empty %}
+
+            <!-- EMPTY STATE -->
+            <div class="rounded-xl border border-dashed border-slate-300 bg-white px-5 py-14 text-center">
+
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50">
+                    <i data-lucide="book-open" class="h-5 w-5 text-blue-600"></i>
+                </div>
+
+                <h3 class="text-sm font-bold text-slate-800">
+                    No subjects yet
+                </h3>
+
+                <p class="mt-1 text-xs text-slate-500">
+                    Enter a subject code above to join your first subject.
+                </p>
 
             </div>
 
-        </a>
+            {% endfor %}
 
-        {% empty %}
-
-        <p class="text-sm text-slate-500">
-            No subjects available.
-        </p>
-
-        {% endfor %}
+        </div>
 
     </div>
 

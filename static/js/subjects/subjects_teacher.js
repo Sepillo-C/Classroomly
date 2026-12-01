@@ -31,9 +31,7 @@
     }
 
     function restoreBodyScroll() {
-        const openModal = document.querySelector(
-            '[id$="Modal"].flex'
-        );
+        const openModal = document.querySelector('[id$="Modal"].flex');
 
         if (!openModal) {
             document.body.style.overflow = "";
@@ -101,25 +99,271 @@
             return;
         }
 
-        // Set the form destination.
         form.action = editUrl;
 
-        // Populate the existing task information.
         titleInput.value = button.dataset.taskTitle || "";
+        instructionsInput.value = button.dataset.taskInstructions || "";
+        dueDateInput.value = button.dataset.taskDueDate || "";
 
-        instructionsInput.value =
-            button.dataset.taskInstructions || "";
+        // Clear previously selected new attachments.
+        const editFileInput = getEditFileInput();
 
-        dueDateInput.value =
-            button.dataset.taskDueDate || "";
+        if (editFileInput) {
+            editFileInput.value = "";
+            updateFilePreview(editFileInput);
+        }
 
-        // Open the modal.
         openModal("editTaskModal");
     };
 
     window.closeEditTaskModal = function () {
         closeModal("editTaskModal");
     };
+
+
+    // ==========================================
+    // TASK FILE UPLOAD
+    // ==========================================
+
+    function getEditFileInput() {
+        return (
+            document.getElementById("edit-task-attachments") ||
+            document.getElementById("edit-task-files")
+        );
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes < 1024) {
+            return bytes + " B";
+        }
+
+        if (bytes < 1024 * 1024) {
+            return (bytes / 1024).toFixed(1) + " KB";
+        }
+
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function getPreviewElement(input) {
+        if (!input) return null;
+
+        if (input.dataset.preview) {
+            return document.getElementById(input.dataset.preview);
+        }
+
+        if (input.id === "task-attachments") {
+            return document.getElementById("task-file-list");
+        }
+
+        if (
+            input.id === "edit-task-attachments" ||
+            input.id === "edit-task-files"
+        ) {
+            return document.getElementById("edit-task-file-list");
+        }
+
+        return null;
+    }
+
+    function getPreviewWrapper(input) {
+        if (!input) return null;
+
+        if (input.id === "task-attachments") {
+            return document.getElementById("task-selected-files");
+        }
+
+        if (
+            input.id === "edit-task-attachments" ||
+            input.id === "edit-task-files"
+        ) {
+            return document.getElementById("edit-task-selected-files");
+        }
+
+        return null;
+    }
+
+    function updateFilePreview(input) {
+        if (!input) return;
+
+        const preview = getPreviewElement(input);
+        const wrapper = getPreviewWrapper(input);
+
+        if (!preview || !wrapper) return;
+
+        preview.innerHTML = "";
+
+        const files = Array.from(input.files || []);
+
+        if (files.length === 0) {
+            wrapper.classList.add("hidden");
+            return;
+        }
+
+        wrapper.classList.remove("hidden");
+
+        files.forEach(function (file, index) {
+            const item = document.createElement("div");
+
+            item.className =
+                "flex items-center justify-between gap-3 p-3 " +
+                "border border-slate-200 rounded-lg bg-slate-50";
+
+            const details = document.createElement("div");
+            details.className = "min-w-0 flex-1";
+
+            const name = document.createElement("p");
+            name.className =
+                "text-xs font-semibold text-slate-700 truncate";
+            name.textContent = file.name;
+
+            const size = document.createElement("p");
+            size.className = "text-[11px] text-slate-400 mt-1";
+            size.textContent = formatFileSize(file.size);
+
+            details.appendChild(name);
+            details.appendChild(size);
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className =
+                "shrink-0 w-7 h-7 rounded-md flex items-center " +
+                "justify-center text-slate-400 hover:text-red-600 " +
+                "hover:bg-red-50 transition";
+            removeButton.title = "Remove file";
+            removeButton.setAttribute("aria-label", "Remove " + file.name);
+
+            const icon = document.createElement("i");
+            icon.setAttribute("data-lucide", "x");
+            icon.className = "w-4 h-4";
+
+            removeButton.appendChild(icon);
+
+            removeButton.addEventListener("click", function () {
+                removeSelectedFile(input, index);
+            });
+
+            item.appendChild(details);
+            item.appendChild(removeButton);
+
+            preview.appendChild(item);
+        });
+
+        if (typeof lucide !== "undefined") {
+            lucide.createIcons();
+        }
+    }
+
+    function removeSelectedFile(input, index) {
+        if (!input || !input.files) return;
+
+        const transfer = new DataTransfer();
+
+        Array.from(input.files).forEach(function (file, fileIndex) {
+            if (fileIndex !== index) {
+                transfer.items.add(file);
+            }
+        });
+
+        input.files = transfer.files;
+
+        updateFilePreview(input);
+    }
+
+    function clearSelectedFiles(input) {
+        if (!input) return;
+
+        input.value = "";
+        updateFilePreview(input);
+    }
+
+    function initializeTaskFileUploads() {
+        const inputs = [
+            document.getElementById("task-attachments"),
+            getEditFileInput()
+        ];
+
+        inputs.forEach(function (input) {
+            if (!input) return;
+
+            input.addEventListener("change", function () {
+                updateFilePreview(input);
+            });
+
+            // Optional drag-and-drop support.
+            const dropZone = input.dataset.dropzone
+                ? document.getElementById(input.dataset.dropzone)
+                : null;
+
+            if (!dropZone) return;
+
+            ["dragenter", "dragover"].forEach(function (eventName) {
+                dropZone.addEventListener(eventName, function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    dropZone.classList.add(
+                        "border-blue-500",
+                        "bg-blue-50"
+                    );
+                });
+            });
+
+            ["dragleave", "drop"].forEach(function (eventName) {
+                dropZone.addEventListener(eventName, function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    dropZone.classList.remove(
+                        "border-blue-500",
+                        "bg-blue-50"
+                    );
+                });
+            });
+
+            dropZone.addEventListener("drop", function (event) {
+                const droppedFiles = event.dataTransfer.files;
+
+                if (!droppedFiles.length) return;
+
+                const transfer = new DataTransfer();
+
+                Array.from(input.files || []).forEach(function (file) {
+                    transfer.items.add(file);
+                });
+
+                Array.from(droppedFiles).forEach(function (file) {
+                    transfer.items.add(file);
+                });
+
+                input.files = transfer.files;
+
+                updateFilePreview(input);
+            });
+        });
+
+        // Clear all buttons.
+        const clearTaskFilesButton = document.getElementById(
+            "task-clear-files"
+        );
+
+        if (clearTaskFilesButton) {
+            clearTaskFilesButton.addEventListener("click", function () {
+                clearSelectedFiles(
+                    document.getElementById("task-attachments")
+                );
+            });
+        }
+
+        const clearEditFilesButton = document.getElementById(
+            "edit-task-clear-files"
+        );
+
+        if (clearEditFilesButton) {
+            clearEditFilesButton.addEventListener("click", function () {
+                clearSelectedFiles(getEditFileInput());
+            });
+        }
+    }
 
 
     // ==========================================
@@ -214,7 +458,6 @@
 
         } catch (error) {
             console.error("Unable to copy subject code:", error);
-
             window.prompt("Copy this subject code:", value);
         }
     }
@@ -237,13 +480,11 @@
             openModal("taskModal");
         }
 
-        // Reopen the edit modal when the server returns validation errors.
-        if (
-            editTaskModal &&
-            editTaskModal.dataset.show === "true"
-        ) {
+        if (editTaskModal && editTaskModal.dataset.show === "true") {
             openModal("editTaskModal");
         }
+
+        initializeTaskFileUploads();
     }
 
 
@@ -252,11 +493,8 @@
     // ==========================================
 
     document.addEventListener("click", function (event) {
-
         if (!(event.target instanceof Element)) return;
 
-
-        // OPEN MODAL
         const openButton = event.target.closest("[data-modal-open]");
 
         if (openButton) {
@@ -265,8 +503,6 @@
             return;
         }
 
-
-        // CLOSE MODAL
         const closeButton = event.target.closest("[data-modal-close]");
 
         if (closeButton) {
@@ -275,57 +511,42 @@
             return;
         }
 
-
-        // SUBJECT MODAL BACKDROP
         if (event.target.id === "subjectModal") {
             closeModal("subjectModal");
             return;
         }
 
-
-        // ADD TASK MODAL BACKDROP
         if (event.target.id === "taskModal") {
             closeModal("taskModal");
             return;
         }
 
-
-        // EDIT TASK MODAL BACKDROP
         if (event.target.id === "editTaskModal") {
             closeModal("editTaskModal");
             return;
         }
 
-
-        // DELETE MODAL CANCEL
         if (event.target.closest("[data-delete-cancel]")) {
             closeDeleteModal();
             return;
         }
 
-
-        // DELETE MODAL BACKDROP
         if (event.target.id === "deleteConfirmModal") {
             closeDeleteModal();
             return;
         }
 
-
-        // CONFIRM DELETE
         if (event.target.closest("#confirmDeleteButton")) {
             confirmDelete();
             return;
         }
 
-
-        // COPY SUBJECT CODE
         const copyButton = event.target.closest("[data-copy-value]");
 
         if (copyButton) {
             event.preventDefault();
             copySubjectCode(copyButton);
         }
-
     });
 
 
@@ -334,14 +555,12 @@
     // ==========================================
 
     document.addEventListener("submit", function (event) {
-
         const form = event.target;
 
         if (!(form instanceof HTMLFormElement)) return;
 
         if (!form.matches("[data-delete-confirm]")) return;
 
-        // Allow the confirmed submission.
         if (form.dataset.deleteConfirmed === "true") {
             delete form.dataset.deleteConfirmed;
             return;
@@ -349,14 +568,12 @@
 
         event.preventDefault();
 
-        // If the confirmation modal is missing, use browser confirmation.
         if (!openDeleteModal(form)) {
             if (window.confirm("Are you sure you want to delete this item?")) {
                 form.dataset.deleteConfirmed = "true";
                 form.requestSubmit();
             }
         }
-
     });
 
 
@@ -365,14 +582,12 @@
     // ==========================================
 
     document.addEventListener("keydown", function (event) {
-
         if (event.key !== "Escape") return;
 
         closeModal("subjectModal");
         closeModal("taskModal");
         closeModal("editTaskModal");
         closeDeleteModal();
-
     });
 
 
@@ -381,10 +596,7 @@
     // ==========================================
 
     if (document.readyState === "loading") {
-        document.addEventListener(
-            "DOMContentLoaded",
-            initializeModals
-        );
+        document.addEventListener("DOMContentLoaded", initializeModals);
     } else {
         initializeModals();
     }
