@@ -117,7 +117,6 @@
 
             </div>
 
-
             <!-- TEACHER ATTACHED FILES -->
             {% with task_attachments=task.attachments.all %}
                 {% if task_attachments %}
@@ -142,12 +141,10 @@
 
                                 <div class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-200 hover:bg-blue-50/40">
 
-                                    <!-- FILE ICON -->
                                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100">
                                         <i data-lucide="file" class="h-5 w-5 text-[#2864F0]"></i>
                                     </div>
 
-                                    <!-- FILE NAME -->
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate text-xs font-semibold text-slate-700">
                                             {{ attachment.file.name|cut:"task_attachments/" }}
@@ -158,10 +155,8 @@
                                         </p>
                                     </div>
 
-                                    <!-- ACTION BUTTONS -->
                                     <div class="flex shrink-0 items-center gap-2">
 
-                                        <!-- VIEW -->
                                         <a
                                             href="{{ attachment.file.url }}"
                                             target="_blank"
@@ -172,7 +167,6 @@
                                             View
                                         </a>
 
-                                        <!-- DOWNLOAD -->
                                         <a
                                             href="{{ attachment.file.url }}"
                                             download
@@ -195,8 +189,152 @@
                 {% endif %}
             {% endwith %}
 
-
         </article>
+
+
+        <!-- GRADE AND FEEDBACK -->
+        {% if submission %}
+
+            <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+                <div class="border-b border-slate-100 px-5 py-5 md:px-7">
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="graduation-cap" class="h-5 w-5 text-[#2864F0]"></i>
+
+                                <h2 class="text-base font-bold text-slate-800">
+                                    Grade & Feedback
+                                </h2>
+                            </div>
+
+                            <p class="mt-1 text-xs text-slate-500">
+                                View your teacher's evaluation of your submission.
+                            </p>
+                        </div>
+
+                        {% if submission.points != None %}
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-700">
+                                <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
+                                Graded
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-semibold text-amber-700">
+                                <i data-lucide="clock" class="h-3.5 w-3.5"></i>
+                                Pending review
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="p-5 md:p-7">
+
+                    {% if submission.points != None %}
+
+                        <!-- GRADE DISPLAY -->
+                        <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-5">
+
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                                Your score
+                            </p>
+
+                            <div class="mt-2 flex items-end gap-2">
+
+                                <span class="text-4xl font-extrabold tracking-tight text-slate-800">
+                                    {{ submission.points }}
+                                </span>
+
+                                <span class="mb-1 text-sm font-semibold text-slate-400">
+                                    / 100
+                                </span>
+
+                            </div>
+
+                            <!-- GRADE PROGRESS BAR -->
+                            <div class="mt-4">
+                                <progress
+                                    max="100"
+                                    value="{{ submission.points }}"
+                                    class="h-2 w-full overflow-hidden rounded-full accent-emerald-500"
+                                >
+                                    {{ submission.points }}%
+                                </progress>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <!-- PENDING GRADE -->
+                        <div class="flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
+
+                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100">
+                                <i data-lucide="hourglass" class="h-4 w-4 text-amber-600"></i>
+                            </div>
+
+                            <div>
+                                <p class="text-xs font-bold text-amber-800">
+                                    Your submission is awaiting evaluation.
+                                </p>
+
+                                <p class="mt-1 text-xs leading-relaxed text-amber-700">
+                                    Your teacher has not graded this submission yet. Your grade will appear here once it has been evaluated.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- TEACHER FEEDBACK -->
+                    <div class="mt-5">
+
+                        <div class="mb-3 flex items-center gap-2">
+                            <i data-lucide="message-square-text" class="h-4 w-4 text-[#2864F0]"></i>
+
+                            <h3 class="text-xs font-bold text-slate-800">
+                                Teacher Feedback
+                            </h3>
+                        </div>
+
+                        {% if submission.feedback %}
+
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+
+                                <p class="whitespace-pre-line text-sm leading-7 text-slate-600">{{ submission.feedback }}</p>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center">
+
+                                <i data-lucide="message-circle" class="mx-auto h-5 w-5 text-slate-300"></i>
+
+                                <p class="mt-2 text-xs text-slate-400">
+                                    {% if submission.points != None %}
+                                        No additional feedback provided by your teacher.
+                                    {% else %}
+                                        Feedback will appear here once your teacher reviews your work.
+                                    {% endif %}
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        {% endif %}
 
 
         <!-- STUDENT SUBMISSION -->

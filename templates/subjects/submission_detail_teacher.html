@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Review Submission | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+
+    <!-- BREADCRUMB -->
+    <div class="flex items-center gap-2 text-[13px] text-[#718096] mb-5">
+        <a href="{% url 'subjects:teacher_overview' subject.code %}" class="hover:text-[#2864F0]">
+            {{ subject.name }}
+        </a>
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        <a href="{% url 'subjects:teacher_task_submissions' subject.code task.id %}" class="hover:text-[#2864F0]">
+            Submissions
+        </a>
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        <span class="text-[#1E293B] font-medium">Review Submission</span>
+    </div>
+
+    <!-- HEADER -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+        <div>
+            <h1 class="text-[25px] font-bold text-[#1E293B]">Review Submission</h1>
+            <p class="text-[14px] text-[#718096] mt-1">
+                Review the student's work and provide a grade.
+            </p>
+        </div>
+
+        <a href="{% url 'subjects:teacher_task_submissions' subject.code task.id %}"
+           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-[13px] font-semibold text-[#475569] hover:bg-[#F8FAFC] transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Back to Submissions
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+
+        <!-- STUDENT SUBMISSION -->
+        <div class="space-y-6">
+
+            <div class="bg-white border border-[#E2E8F0] rounded-xl p-6">
+
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-11 h-11 rounded-full bg-[#EEF4FF] flex items-center justify-center text-[#2864F0] font-bold">
+                        {{ submission.student.first_name|first|default:submission.student.username|first|upper }}
+                    </div>
+
+                    <div>
+                        <h2 class="text-[16px] font-bold text-[#1E293B]">
+                            {{ submission.student.get_full_name|default:submission.student.username }}
+                        </h2>
+                        <p class="text-[12px] text-[#718096]">
+                            Submitted {{ submission.submitted_at|date:"M d, Y · g:i A" }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="border-t border-[#F1F5F9] pt-5">
+                    <h3 class="text-[13px] font-bold text-[#1E293B] mb-3">
+                        Student's Comment
+                    </h3>
+
+                    {% if submission.comment %}
+                        <p class="text-[13px] text-[#475569] whitespace-pre-line leading-6">
+                            {{ submission.comment }}
+                        </p>
+                    {% else %}
+                        <p class="text-[13px] text-[#94A3B8] italic">
+                            No comment provided.
+                        </p>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- ATTACHMENTS -->
+            <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+
+                <div class="px-6 py-5 border-b border-[#E2E8F0]">
+                    <h3 class="text-[15px] font-bold text-[#1E293B]">
+                        Submitted Files
+                    </h3>
+                    <p class="text-[12px] text-[#718096] mt-1">
+                        Files attached by the student.
+                    </p>
+                </div>
+
+                <div class="p-6">
+
+                    {% with files=submission.files.all %}
+                        {% if files %}
+                            <div class="space-y-3">
+                                {% for file in files %}
+                                    <div class="flex items-center justify-between gap-3 p-3 rounded-lg border border-[#E2E8F0]">
+                                        <div class="flex items-center gap-3 min-w-0">
+                                            <div class="w-9 h-9 shrink-0 rounded-lg bg-[#EEF4FF] flex items-center justify-center text-[#2864F0]">
+                                                <i data-lucide="file" class="w-4 h-4"></i>
+                                            </div>
+
+                                            <div class="min-w-0">
+                                                <p class="text-[13px] font-semibold text-[#1E293B] truncate">
+                                                    {{ file.file.name }}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <a href="{{ file.file.url }}" target="_blank" rel="noopener noreferrer"
+                                           class="shrink-0 text-[12px] font-semibold text-[#2864F0] hover:underline">
+                                            View / Download
+                                        </a>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-[13px] text-[#94A3B8] italic">
+                                No files attached.
+                            </p>
+                        {% endif %}
+                    {% endwith %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- GRADING PANEL -->
+        <div>
+            <form method="POST" class="bg-white border border-[#E2E8F0] rounded-xl p-6 sticky top-6">
+                {% csrf_token %}
+
+                <div class="mb-5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#718096]">
+                        Task
+                    </span>
+                    <h3 class="text-[16px] font-bold text-[#1E293B] mt-1">
+                        {{ task.title }}
+                    </h3>
+                </div>
+
+                <div class="border-t border-[#F1F5F9] pt-5">
+
+                    <label for="points" class="block text-[13px] font-semibold text-[#1E293B] mb-2">
+                        Grade
+                    </label>
+
+                    <div class="relative">
+                        <input
+                            type="number"
+                            name="points"
+                            id="points"
+                            min="0"
+                            max="100"
+                            step="1"
+                            value="{{ submission.points|default_if_none:'' }}"
+                            required
+                            placeholder="Enter score"
+                            class="w-full px-4 py-3 pr-16 rounded-lg border border-[#E2E8F0] text-[14px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-[#2864F0]/10"
+                        >
+                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-semibold text-[#94A3B8]">
+                            / 100
+                        </span>
+                    </div>
+
+                    <p class="text-[11px] text-[#94A3B8] mt-2">
+                        Enter a score between 0 and 100.
+                    </p>
+
+                    {% if grading_error %}
+                        <p class="text-[12px] text-[#DC2626] mt-2 font-medium">
+                            {{ grading_error }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <div class="mt-6">
+                    <label for="feedback" class="block text-[13px] font-semibold text-[#1E293B] mb-2">
+                        Feedback
+                    </label>
+
+                    <textarea
+                        name="feedback"
+                        id="feedback"
+                        rows="6"
+                        placeholder="Write feedback for the student..."
+                        class="w-full px-4 py-3 rounded-lg border border-[#E2E8F0] text-[13px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0] focus:ring-2 focus:ring-[#2864F0]/10"
+                    >{{ submission.feedback }}</textarea>
+                </div>
+
+                <button type="submit"
+                        class="w-full mt-6 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#2864F0] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold transition">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Save Grade
+                </button>
+
+                {% if submission.points is not None %}
+                    <p class="text-center text-[11px] text-[#059669] font-medium mt-3">
+                        Currently graded: {{ submission.points }}/100
+                    </p>
+                {% endif %}
+
+            </form>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
