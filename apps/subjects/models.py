@@ -5,6 +5,10 @@ from django.conf import settings
 from django.db import models
 
 
+# ==========================================================
+# SUBJECT CODE GENERATOR
+# ==========================================================
+
 def generate_subject_code(name):
     prefix = "".join(
         character
@@ -26,6 +30,10 @@ def generate_subject_code(name):
             return code
 
 
+# ==========================================================
+# SUBJECT
+# ==========================================================
+
 class Subject(models.Model):
     teacher = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -34,12 +42,15 @@ class Subject(models.Model):
     )
 
     name = models.CharField(max_length=150)
+
     code = models.CharField(
         max_length=30,
         unique=True,
         editable=False,
     )
+
     term = models.CharField(max_length=30)
+
     description = models.TextField(blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -56,6 +67,10 @@ class Subject(models.Model):
     def __str__(self):
         return f"{self.code} - {self.name}"
 
+
+# ==========================================================
+# ENROLLMENT
+# ==========================================================
 
 class Enrollment(models.Model):
     student = models.ForeignKey(
@@ -85,6 +100,10 @@ class Enrollment(models.Model):
         return f"{self.student} - {self.subject}"
 
 
+# ==========================================================
+# TASK
+# ==========================================================
+
 class Task(models.Model):
 
     class Status(models.TextChoices):
@@ -98,8 +117,13 @@ class Task(models.Model):
     )
 
     title = models.CharField(max_length=200)
+
     instructions = models.TextField(blank=True)
-    due_date = models.DateTimeField(null=True, blank=True)
+
+    due_date = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
 
     status = models.CharField(
         max_length=20,
@@ -114,3 +138,89 @@ class Task(models.Model):
 
     def __str__(self):
         return self.title
+
+
+# ==========================================================
+# TASK ATTACHMENTS (TEACHER UPLOADS)
+# ==========================================================
+
+class TaskAttachment(models.Model):
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name="attachments",
+    )
+
+    file = models.FileField(
+        upload_to="task_attachments/%Y/%m/%d/",
+    )
+
+    uploaded_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    def __str__(self):
+        return self.file.name
+
+
+# ==========================================================
+# STUDENT SUBMISSIONS
+# ==========================================================
+
+class Submission(models.Model):
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="task_submissions",
+    )
+
+    task = models.ForeignKey(
+        Task,
+        on_delete=models.CASCADE,
+        related_name="submissions",
+    )
+
+    comment = models.TextField(blank=True)
+
+    submitted_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
+
+    class Meta:
+        ordering = ["-submitted_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student", "task"],
+                name="unique_student_task_submission",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.student} - {self.task.title}"
+
+
+# ==========================================================
+# SUBMISSION FILES
+# ==========================================================
+
+class SubmissionFile(models.Model):
+    submission = models.ForeignKey(
+        Submission,
+        on_delete=models.CASCADE,
+        related_name="files",
+    )
+
+    file = models.FileField(
+        upload_to="submissions/%Y/%m/%d/",
+    )
+
+    uploaded_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    def __str__(self):
+        return self.file.name

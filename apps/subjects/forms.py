@@ -1,8 +1,71 @@
 import re
 
 from django import forms
-from .models import Subject, Task
 
+from .models import Subject, Task, Submission
+
+
+# ==========================================================
+# MULTIPLE FILE UPLOAD
+# ==========================================================
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+    widget = MultipleFileInput
+
+    def clean(self, data, initial=None):
+        if not data:
+            return []
+
+        if isinstance(data, (list, tuple)):
+            return [
+                super(MultipleFileField, self).clean(file, initial)
+                for file in data
+            ]
+
+        return [
+            super(MultipleFileField, self).clean(data, initial)
+        ]
+
+
+# ==========================================================
+# FILE VALIDATION
+# ==========================================================
+
+def validate_uploaded_files(uploaded_files):
+    allowed_extensions = {
+        "pdf", "doc", "docx",
+        "ppt", "pptx",
+        "xls", "xlsx",
+        "txt",
+        "jpg", "jpeg", "png", "gif", "webp",
+        "zip",
+    }
+
+    max_size = 10 * 1024 * 1024
+
+    for uploaded_file in uploaded_files:
+        extension = uploaded_file.name.rsplit(".", 1)[-1].lower()
+
+        if extension not in allowed_extensions:
+            raise forms.ValidationError(
+                f"{uploaded_file.name} is not an allowed file type."
+            )
+
+        if uploaded_file.size > max_size:
+            raise forms.ValidationError(
+                f"{uploaded_file.name} exceeds the 10 MB file limit."
+            )
+
+    return uploaded_files
+
+
+# ==========================================================
+# SUBJECT FORM
+# ==========================================================
 
 class SubjectForm(forms.ModelForm):
 
@@ -88,7 +151,26 @@ class SubjectForm(forms.ModelForm):
         return description
 
 
+# ==========================================================
+# TEACHER TASK FORM
+# ==========================================================
+
 class TaskForm(forms.ModelForm):
+
+    attachments = MultipleFileField(
+        required=False,
+        widget=MultipleFileInput(attrs={
+            "id": "task-attachments",
+            "data-preview": "task-file-list",
+            "multiple": True,
+            "accept": (
+                ".pdf,.doc,.docx,.ppt,.pptx,"
+                ".xls,.xlsx,.txt,"
+                ".jpg,.jpeg,.png,.gif,.webp,.zip"
+            ),
+            "class": "hidden",
+        }),
+    )
 
     class Meta:
         model = Task
@@ -150,3 +232,58 @@ class TaskForm(forms.ModelForm):
             )
 
         return instructions
+
+    def clean_attachments(self):
+        uploaded_files = self.cleaned_data.get(
+            "attachments",
+            [],
+        )
+
+        return validate_uploaded_files(uploaded_files)
+
+
+# ==========================================================
+# STUDENT TASK SUBMISSION FORM
+# ==========================================================
+
+class SubmissionForm(forms.ModelForm):
+
+    files = MultipleFileField(
+        required=False,
+        widget=MultipleFileInput(attrs={
+            "id": "submission-files",
+            "data-preview": "submission-file-list",
+            "multiple": True,
+            "class": "hidden",
+            "accept": (
+                ".pdf,.doc,.docx,.ppt,.pptx,"
+                ".xls,.xlsx,.txt,"
+                ".jpg,.jpeg,.png,.gif,.webp,.zip"
+            ),
+        }),
+    )
+
+    class Meta:
+        model = Submission
+        fields = ["comment"]
+
+        widgets = {
+            "comment": forms.Textarea(attrs={
+                "rows": 4,
+                "placeholder": "Add a comment about your submission (optional)...",
+                "class": (
+                    "w-full rounded-lg border border-slate-200 "
+                    "px-4 py-3 text-sm text-slate-700 "
+                    "outline-none transition focus:border-blue-500 "
+                    "focus:ring-2 focus:ring-blue-100"
+                ),
+            }),
+        }
+
+    def clean_files(self):
+        uploaded_files = self.cleaned_data.get(
+            "files",
+            [],
+        )
+
+        return validate_uploaded_files(uploaded_files)

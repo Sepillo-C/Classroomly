@@ -125,7 +125,7 @@
 
                 </div>
 
-                <p class="text-[11px] text-[#718096] mt-[5px]">
+                <p class="text-[11px] text-[#718293] mt-[5px]">
                     Students can use this code to join.
                 </p>
 
@@ -140,19 +140,6 @@
 
                 <p class="text-[14px] font-semibold text-[#1E293B]">
                     {{ subject.term }}
-                </p>
-
-            </div>
-
-            <!-- ASSIGNED SECTIONS -->
-            <div>
-
-                <p class="text-[12px] text-[#718096] mb-[6px]">
-                    Assigned Sections
-                </p>
-
-                <p class="text-[14px] font-semibold text-[#1E293B]">
-                    Not configured
                 </p>
 
             </div>
@@ -222,34 +209,111 @@
     <!-- MAIN CONTENT -->
     <section class="grid grid-cols-1 xl:grid-cols-3 gap-[20px]">
 
-        <!-- ASSIGNED SECTIONS -->
+        <!-- STUDENT SUBMISSIONS -->
         <div class="xl:col-span-1 bg-white border border-[#E2E8F0] rounded-[12px] p-[22px]">
 
             <div class="flex items-center justify-between mb-[18px]">
 
                 <div>
                     <h2 class="text-[16px] font-bold text-[#1E293B]">
-                        Assigned Sections
+                        Student Submissions
                     </h2>
 
                     <p class="text-[12px] text-[#718096] mt-[4px]">
-                        Sections under this subject
+                        Students who submitted their tasks
                     </p>
+                </div>
+
+                <div class="w-[34px] h-[34px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center">
+                    <i data-lucide="users" class="w-[17px] h-[17px] text-[#2864F0]"></i>
                 </div>
 
             </div>
 
-            <div class="text-center py-[30px]">
+            <div class="space-y-[17px]">
 
-                <i data-lucide="users" class="w-[28px] h-[28px] text-[#A0AEC0] mx-auto mb-[10px]"></i>
+                {% for task in tasks %}
 
-                <p class="text-[13px] font-medium text-[#718096]">
-                    No assigned sections yet.
-                </p>
+                    <div class="border-b border-[#F0F2F5] pb-[15px] last:border-0 last:pb-0">
 
-                <p class="text-[12px] text-[#A0AEC0] mt-[5px]">
-                    Section management will be connected later.
-                </p>
+                        <!-- TASK TITLE -->
+                        <div class="flex items-start justify-between gap-[10px] mb-[10px]">
+
+                            <div class="min-w-0">
+                                <h3 class="text-[13px] font-semibold text-[#1E293B] truncate">
+                                    {{ task.title }}
+                                </h3>
+
+                                <p class="text-[11px] text-[#718096] mt-[3px]">
+                                    {{ task.submissions.count }} student{{ task.submissions.count|pluralize }} submitted
+                                </p>
+                            </div>
+
+                            <span class="shrink-0 text-[11px] font-semibold text-[#168653] bg-[#EAFBF2] px-[8px] py-[4px] rounded-full">
+                                {{ task.submissions.count }}
+                            </span>
+
+                        </div>
+
+                        <!-- STUDENTS WHO SUBMITTED -->
+                        {% for submission in task.submissions.all %}
+
+                            <div class="flex items-center gap-[9px] py-[7px]">
+
+                                <div class="w-[30px] h-[30px] shrink-0 rounded-full bg-[#EEF4FF] flex items-center justify-center">
+                                    <i data-lucide="user-round" class="w-[15px] h-[15px] text-[#2864F0]"></i>
+                                </div>
+
+                                <div class="min-w-0 flex-1">
+
+                                    <p class="text-[12px] font-semibold text-[#334155] truncate">
+                                        {{ submission.student.get_full_name|default:submission.student.username }}
+                                    </p>
+
+                                    <p class="text-[10px] text-[#94A3B8]">
+                                        Submitted {{ submission.submitted_at|date:"M d, Y - h:i A" }}
+                                    </p>
+
+                                </div>
+
+                                <span class="shrink-0 flex items-center gap-[4px] text-[10px] font-semibold text-[#168653]">
+                                    <i data-lucide="check-circle" class="w-[12px] h-[12px]"></i>
+                                    Submitted
+                                </span>
+
+                            </div>
+
+                        {% empty %}
+
+                            <div class="rounded-[8px] bg-[#F8FAFC] px-[12px] py-[13px] text-center">
+                                <p class="text-[11px] text-[#94A3B8]">
+                                    No students have submitted this task yet.
+                                </p>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="text-center py-[35px]">
+
+                        <div class="w-[45px] h-[45px] rounded-full bg-[#F5F7FB] flex items-center justify-center mx-auto mb-[10px]">
+                            <i data-lucide="inbox" class="w-[21px] h-[21px] text-[#A0AEC0]"></i>
+                        </div>
+
+                        <h3 class="text-[13px] font-semibold text-[#1E293B]">
+                            No tasks yet
+                        </h3>
+
+                        <p class="text-[11px] text-[#718096] mt-[5px]">
+                            Student submissions will appear here once tasks are created.
+                        </p>
+
+                    </div>
+
+                {% endfor %}
 
             </div>
 
@@ -371,6 +435,30 @@
 
                             {% endif %}
 
+                            <!-- TASK ATTACHMENTS -->
+                            {% if task.attachments.all %}
+                                <div class="mt-[12px] flex flex-wrap gap-[8px]">
+
+                                    {% for attachment in task.attachments.all %}
+
+                                        <a
+                                            href="{{ attachment.file.url }}"
+                                            target="_blank"
+                                            rel="noopener"
+                                            class="inline-flex items-center gap-[7px] px-[10px] py-[7px] rounded-[7px] bg-[#F5F7FB] border border-[#E2E8F0] text-[11px] text-[#475569] hover:border-[#2864F0] hover:text-[#2864F0] transition"
+                                        >
+                                            <i data-lucide="paperclip" class="w-[13px] h-[13px]"></i>
+                                            <span class="max-w-[180px] truncate">
+                                                {{ attachment.file.name|cut:"task_attachments/" }}
+                                            </span>
+                                            <i data-lucide="external-link" class="w-[11px] h-[11px]"></i>
+                                        </a>
+
+                                    {% endfor %}
+
+                                </div>
+                            {% endif %}
+
                         </div>
 
                     </div>
@@ -445,6 +533,7 @@
         <!-- MODAL FORM -->
         <form
             method="POST"
+            enctype="multipart/form-data"
             action="{% url 'subjects:teacher_task_create' subject.code %}"
             class="p-[22px]"
         >
@@ -521,6 +610,68 @@
             </div>
 
 
+            <!-- TASK ATTACHMENTS -->
+            <div class="mb-[20px]">
+
+                <label class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]">
+                    Attach Files or Images
+                    <span class="font-normal text-[#A0AEC0]">(Optional)</span>
+                </label>
+
+                <label
+                    for="task-attachments"
+                    class="flex flex-col items-center justify-center w-full min-h-[125px] px-[15px] py-[20px] border-2 border-dashed border-[#CBD5E1] rounded-[9px] bg-[#F8FAFC] hover:border-[#2864F0] hover:bg-[#EEF4FF] transition cursor-pointer"
+                >
+
+                    <div class="w-[38px] h-[38px] rounded-full bg-[#EEF4FF] flex items-center justify-center mb-[9px]">
+                        <i data-lucide="upload-cloud" class="w-[19px] h-[19px] text-[#2864F0]"></i>
+                    </div>
+
+                    <p class="text-[13px] font-semibold text-[#1E293B]">
+                        Click to upload files
+                    </p>
+
+                    <p class="text-[11px] text-[#718096] mt-[4px] text-center">
+                        PDF, Word, PowerPoint, Excel, images or ZIP
+                    </p>
+
+                    <p class="text-[11px] text-[#A0AEC0] mt-[3px]">
+                        Maximum 10 MB per file
+                    </p>
+
+                </label>
+
+                {{ task_form.attachments }}
+
+                {% for error in task_form.attachments.errors %}
+                    <p class="text-[12px] text-red-500 mt-[6px]">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+
+                <div id="task-selected-files" class="hidden mt-[10px]">
+
+                    <div class="flex items-center justify-between mb-[7px]">
+                        <p class="text-[12px] font-semibold text-[#475569]">
+                            Selected files
+                        </p>
+
+                        <button
+                            type="button"
+                            id="task-clear-files"
+                            class="text-[11px] font-semibold text-red-500 hover:text-red-700"
+                        >
+                            Clear all
+                        </button>
+                    </div>
+
+                    <div id="task-file-list" class="space-y-[6px]"></div>
+
+                </div>
+
+            </div>
+
+
             <!-- MODAL ACTIONS -->
             <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
 
@@ -589,6 +740,7 @@
         <form
             id="editTaskForm"
             method="POST"
+            enctype="multipart/form-data"
             action="{% if edit_task %}{% url 'subjects:teacher_task_edit' subject.code edit_task.pk %}{% endif %}"
             class="p-[22px]"
         >
@@ -692,6 +844,116 @@
             </div>
 
 
+            <!-- EXISTING ATTACHMENTS -->
+            {% if edit_task %}
+                {% if edit_task.attachments.all %}
+                    <div class="mb-[17px]">
+
+                        <label class="block text-[13px] font-semibold text-[#1E293B] mb-[8px]">
+                            Existing Attachments
+                        </label>
+
+                        <div class="space-y-[7px]">
+
+                            {% for attachment in edit_task.attachments.all %}
+
+                                <a
+                                    href="{{ attachment.file.url }}"
+                                    target="_blank"
+                                    rel="noopener"
+                                    class="flex items-center gap-[9px] p-[10px] bg-[#F8FAFC] border border-[#E2E8F0] rounded-[7px] text-[12px] text-[#475569] hover:border-[#2864F0] hover:text-[#2864F0] transition"
+                                >
+                                    <i data-lucide="paperclip" class="w-[15px] h-[15px] shrink-0"></i>
+
+                                    <span class="truncate flex-1">
+                                        {{ attachment.file.name|cut:"task_attachments/" }}
+                                    </span>
+
+                                    <i data-lucide="external-link" class="w-[13px] h-[13px]"></i>
+                                </a>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <p class="text-[11px] text-[#A0AEC0] mt-[7px]">
+                            Existing files will be kept when you add new attachments.
+                        </p>
+
+                    </div>
+                {% endif %}
+            {% endif %}
+
+
+            <!-- ADD MORE ATTACHMENTS -->
+            <div class="mb-[20px]">
+
+                <label class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]">
+                    Add More Files or Images
+                    <span class="font-normal text-[#A0AEC0]">(Optional)</span>
+                </label>
+
+                <label
+                    for="edit-task-attachments"
+                    class="flex flex-col items-center justify-center w-full min-h-[115px] px-[15px] py-[18px] border-2 border-dashed border-[#CBD5E1] rounded-[9px] bg-[#F8FAFC] hover:border-[#2864F0] hover:bg-[#EEF4FF] transition cursor-pointer"
+                >
+
+                    <div class="w-[36px] h-[36px] rounded-full bg-[#EEF4FF] flex items-center justify-center mb-[8px]">
+                        <i data-lucide="upload-cloud" class="w-[18px] h-[18px] text-[#2864F0]"></i>
+                    </div>
+
+                    <p class="text-[13px] font-semibold text-[#1E293B]">
+                        Click to upload additional files
+                    </p>
+
+                    <p class="text-[11px] text-[#718096] mt-[4px]">
+                        Maximum 10 MB per file
+                    </p>
+
+                </label>
+
+                <input
+                    type="file"
+                    id="edit-task-attachments"
+                    name="attachments"
+                    multiple
+                    accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png,.gif,.webp,.zip"
+                    class="hidden"
+                >
+
+                {% if edit_task_form %}
+                    {% for error in edit_task_form.attachments.errors %}
+                        <p class="text-[12px] text-red-500 mt-[6px]">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                {% endif %}
+
+                <div id="edit-task-selected-files" class="hidden mt-[10px]">
+
+                    <div class="flex items-center justify-between mb-[7px]">
+
+                        <p class="text-[12px] font-semibold text-[#475569]">
+                            New files
+                        </p>
+
+                        <button
+                            type="button"
+                            id="edit-task-clear-files"
+                            class="text-[11px] font-semibold text-red-500 hover:text-red-700"
+                        >
+                            Clear all
+                        </button>
+
+                    </div>
+
+                    <div id="edit-task-file-list" class="space-y-[6px]"></div>
+
+                </div>
+
+            </div>
+
+
             <!-- MODAL ACTIONS -->
             <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
 
@@ -783,5 +1045,5 @@
 
 {% block extra_js %}
     {{ block.super }}
-    <script src="{% static 'js/subjects/subjects_teacher.js' %}?v=16"></script>
+    <script src="{% static 'js/subjects/subjects_teacher.js' %}?v=17"></script>
 {% endblock %}
