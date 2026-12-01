@@ -1,5 +1,3 @@
-import re
-
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
@@ -8,151 +6,30 @@ from django.http import Http404
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
-from .models import Subject, Task, Enrollment
-from .forms import SubjectForm, TaskForm
+from .models import (
+    Subject, Task, Enrollment,
+    TaskAttachment, Submission, SubmissionFile,
+)
+from .forms import SubjectForm, TaskForm, SubmissionForm
 
 
 # ==========================================================
-# STUDENT SUBJECT DATA
+# HELPERS
 # ==========================================================
 
-STUDENT_SUBJECTS = {
-    "MATH-10": {
-        "name": "Mathematics",
-        "code": "MATH-10",
-        "teacher": "Dr. Sofia Chen",
-        "section": "Section 10-A",
-        "progress": 72,
-        "pending_tasks": 2,
-        "latest_update": "Review sheet for Unit 3 posted",
-    },
-    "SCI-10": {
-        "name": "Science",
-        "code": "SCI-10",
-        "teacher": "Ms. Priya Nair",
-        "section": "Section 10-A",
-        "progress": 64,
-        "pending_tasks": 3,
-        "latest_update": "New activity posted",
-    },
-    "ENG-10": {
-        "name": "English",
-        "code": "ENG-10",
-        "teacher": "Mr. James Lee",
-        "section": "Section 10-A",
-        "progress": 80,
-        "pending_tasks": 1,
-        "latest_update": "Reading assignment posted",
-    },
-    "CS-10": {
-        "name": "Computer Science",
-        "code": "CS-10",
-        "teacher": "Ms. Angela Cruz",
-        "section": "Section 10-A",
-        "progress": 90,
-        "pending_tasks": 0,
-        "latest_update": "No new updates",
-    },
-    "HIST-10": {
-        "name": "History",
-        "code": "HIST-10",
-        "teacher": "Mr. David Kim",
-        "section": "Section 10-A",
-        "progress": 58,
-        "pending_tasks": 2,
-        "latest_update": "Chapter 4 materials posted",
-    },
-}
-
-
-# ==========================================================
-# SHARED VALIDATION
-# ==========================================================
-
-def _is_valid_subject_code(subject_code):
-    if not isinstance(subject_code, str):
-        return False
-
-    return bool(
-        re.fullmatch(r"[-a-zA-Z0-9_]+", subject_code)
-    )
-
-
-# ==========================================================
-# STUDENT SUBJECT HELPER
-# ==========================================================
-
-def _get_student_subject_or_404(subject_code):
-    if not _is_valid_subject_code(subject_code):
+def _get_enrolled_subject_or_404(request, subject_code):
+    if not request.user.is_authenticated:
         raise Http404("Subject not found.")
 
-    subject = STUDENT_SUBJECTS.get(subject_code.upper())
-
-    if subject is None:
-        raise Http404("Subject not found.")
-
-    return subject
-
-
-# ==========================================================
-# STUDENT VIEWS
-# ==========================================================
-
-def subject_list(request):
-    return render(
-        request,
-        "subjects/list_student.html",
-        {
-            "subjects": STUDENT_SUBJECTS.values(),
-        },
+    return get_object_or_404(
+        Subject.objects.filter(
+            enrollments__student=request.user
+        ).select_related("teacher"),
+        code__iexact=subject_code,
     )
 
-
-def subject_detail(request, subject_code):
-    subject = _get_student_subject_or_404(subject_code)
-
-    return render(
-        request,
-        "subjects/overview_student.html",
-        {
-            "subject": subject,
-        },
-    )
-
-
-def subject_tasks(request, subject_code):
-    subject = _get_student_subject_or_404(subject_code)
-
-    return render(
-        request,
-        "subjects/task_detail_student.html",
-        {
-            "subject": subject,
-        },
-    )
-
-
-def subject_task_detail(request, subject_code, task_id):
-    subject = _get_student_subject_or_404(subject_code)
-
-    return render(
-        request,
-        "subjects/task_detail.html",
-        {
-            "subject": subject,
-            "task_id": task_id,
-        },
-    )
-
-
-# ==========================================================
-# TEACHER SUBJECT HELPER
-# ==========================================================
 
 def _get_teacher_subject_or_404(request, subject_code):
-    if not _is_valid_subject_code(subject_code):
-        raise Http404("Subject not found.")
-
     return get_object_or_404(
         Subject,
         teacher=request.user,
@@ -160,14 +37,49 @@ def _get_teacher_subject_or_404(request, subject_code):
     )
 
 
+def _get_teacher_overview_context(
+    subject,
+    task_form=None,
+    show_task_modal=False,
+    edit_task=None,
+    edit_task_form=None,
+    show_edit_modal=False,
+):
+    tasks = subject.tasks.all().prefetch_related(
+        "attachments",
+        "submissions__student",
+    )
+
+    published_tasks = tasks.filter(
+        status=Task.Status.PUBLISHED
+    ).count()
+
+    return {
+        "subject": subject,
+        "tasks": tasks,
+        "task_form": task_form if task_form is not None else TaskForm(),
+        "total_tasks": tasks.count(),
+        "published_tasks": published_tasks,
+        "active_tasks": published_tasks,
+        "total_students": Enrollment.objects.filter(
+            subject=subject
+        ).count(),
+        "show_task_modal": show_task_modal,
+        "edit_task": edit_task,
+        "edit_task_form": (
+            edit_task_form
+            if edit_task_form is not None
+            else TaskForm(instance=edit_task) if edit_task else None
+        ),
+        "show_edit_modal": show_edit_modal,
+    }
+
+
 def _get_teacher_subject_context(request, form=None):
     search_query = request.GET.get("q", "").strip()
     selected_term = request.GET.get("term", "").strip()
 
-    all_subjects = Subject.objects.filter(
-        teacher=request.user
-    )
-
+    all_subjects = Subject.objects.filter(teacher=request.user)
     subjects = all_subjects
 
     if search_query:
@@ -177,13 +89,10 @@ def _get_teacher_subject_context(request, form=None):
         )
 
     if selected_term:
-        subjects = subjects.filter(
-            term=selected_term
-        )
+        subjects = subjects.filter(term=selected_term)
 
     terms = (
-        all_subjects
-        .values_list("term", flat=True)
+        all_subjects.values_list("term", flat=True)
         .distinct()
         .order_by("term")
     )
@@ -193,40 +102,209 @@ def _get_teacher_subject_context(request, form=None):
         "search_query": search_query,
         "selected_term": selected_term,
         "terms": terms,
-        "form": (
-            form
-            if form is not None
-            else SubjectForm(teacher=request.user)
+        "form": form if form is not None else SubjectForm(
+            teacher=request.user
         ),
     }
 
 
 # ==========================================================
-# TEACHER SUBJECT LIST
+# STUDENT SUBJECTS
+# ==========================================================
+
+@login_required
+def subject_list(request):
+    if request.method == "POST":
+        subject_code = request.POST.get("subject_code", "").strip()
+
+        if not subject_code:
+            messages.error(request, "Please enter a subject code.")
+            return redirect("subjects:list")
+
+        subject = Subject.objects.filter(
+            code__iexact=subject_code
+        ).first()
+
+        if not subject:
+            messages.error(
+                request,
+                "Subject code not found. Please check the code and try again."
+            )
+            return redirect("subjects:list")
+
+        try:
+            with transaction.atomic():
+                _, created = Enrollment.objects.get_or_create(
+                    student=request.user,
+                    subject=subject,
+                )
+
+            if created:
+                messages.success(
+                    request,
+                    f"You have successfully joined {subject.name}."
+                )
+            else:
+                messages.warning(
+                    request,
+                    "You are already enrolled in this subject."
+                )
+
+        except IntegrityError:
+            messages.warning(
+                request,
+                "You are already enrolled in this subject."
+            )
+
+        return redirect("subjects:list")
+
+    subjects = (
+        Subject.objects.filter(enrollments__student=request.user)
+        .select_related("teacher")
+        .prefetch_related("tasks")
+        .distinct()
+    )
+
+    return render(
+        request,
+        "subjects/list_student.html",
+        {"subjects": subjects},
+    )
+
+
+@login_required
+def subject_detail(request, subject_code):
+    subject = _get_enrolled_subject_or_404(request, subject_code)
+
+    tasks = subject.tasks.filter(
+        status=Task.Status.PUBLISHED
+    ).order_by("due_date")
+
+    return render(
+        request,
+        "subjects/overview_student.html",
+        {"subject": subject, "tasks": tasks},
+    )
+
+
+@login_required
+def subject_tasks(request, subject_code):
+    subject = _get_enrolled_subject_or_404(request, subject_code)
+
+    tasks = subject.tasks.filter(
+        status=Task.Status.PUBLISHED
+    ).order_by("due_date")
+
+    return render(
+        request,
+        "subjects/tasks_student.html",
+        {"subject": subject, "tasks": tasks},
+    )
+
+
+
+@login_required
+def subject_task_detail(request, subject_code, task_id):
+    subject = _get_enrolled_subject_or_404(request, subject_code)
+
+    task = get_object_or_404(
+        Task.objects.prefetch_related("attachments"),
+        pk=task_id,
+        subject=subject,
+        status=Task.Status.PUBLISHED,
+    )
+
+    submission = (
+        Submission.objects
+        .filter(
+            student=request.user,
+            task=task,
+        )
+        .prefetch_related("files")
+        .first()
+    )
+
+    if request.method == "POST":
+        form = SubmissionForm(
+            request.POST,
+            request.FILES,
+            instance=submission,
+        )
+
+        if form.is_valid():
+            uploaded_files = form.cleaned_data.get("files", [])
+            comment = form.cleaned_data.get("comment", "").strip()
+
+            if not uploaded_files and not comment and not submission:
+                form.add_error(
+                    None,
+                    "Please attach at least one file or write a comment."
+                )
+            else:
+                submission = form.save(commit=False)
+                submission.student = request.user
+                submission.task = task
+                submission.save()
+
+                for uploaded_file in uploaded_files:
+                    SubmissionFile.objects.create(
+                        submission=submission,
+                        file=uploaded_file,
+                    )
+
+                messages.success(
+                    request,
+                    "Your task submission has been saved successfully."
+                )
+
+                return redirect(
+                    "subjects:task_detail",
+                    subject_code=subject.code,
+                    task_id=task.id,
+                )
+    else:
+        form = SubmissionForm(instance=submission)
+
+    # Refresh submission so the latest saved grade and feedback are displayed.
+    if submission:
+        submission.refresh_from_db()
+
+    return render(
+        request,
+        "subjects/task_detail_student.html",
+        {
+            "subject": subject,
+            "task": task,
+            "task_id": task.id,
+            "form": form,
+            "submission": submission,
+            "grade": submission.points if submission else None,
+            "feedback": submission.feedback if submission else "",
+            "is_graded": (
+                submission is not None
+                and submission.points is not None
+            ),
+        },
+    )
+
+
+# ==========================================================
+# TEACHER SUBJECTS
 # ==========================================================
 
 @login_required
 def teacher_subject_list(request):
-    context = _get_teacher_subject_context(request)
-
     return render(
         request,
         "subjects/subjects_teacher.html",
-        context,
+        _get_teacher_subject_context(request),
     )
 
-
-# ==========================================================
-# TEACHER CREATE SUBJECT
-# ==========================================================
 
 @login_required
 @require_POST
 def teacher_subject_create(request):
-    form = SubjectForm(
-        request.POST,
-        teacher=request.user,
-    )
+    form = SubjectForm(request.POST, teacher=request.user)
 
     if form.is_valid():
         try:
@@ -253,11 +331,7 @@ def teacher_subject_create(request):
                 "Please try creating the subject again."
             )
 
-    context = _get_teacher_subject_context(
-        request,
-        form=form,
-    )
-
+    context = _get_teacher_subject_context(request, form)
     context["show_subject_modal"] = True
 
     return render(
@@ -267,140 +341,24 @@ def teacher_subject_create(request):
     )
 
 
-# ==========================================================
-# TEACHER SUBJECT OVERVIEW CONTEXT
-# ==========================================================
-
-def _get_teacher_overview_context(
-    subject,
-    task_form=None,
-    show_task_modal=False,
-    edit_task=None,
-    edit_task_form=None,
-    show_edit_modal=False,
-):
-    tasks = subject.tasks.all()
-
-    published_tasks = tasks.filter(
-        status=Task.Status.PUBLISHED
-    ).count()
-
-    return {
-        "subject": subject,
-        "tasks": tasks,
-
-        "task_form": (
-            task_form
-            if task_form is not None
-            else TaskForm()
-        ),
-
-        "total_tasks": tasks.count(),
-
-        "published_tasks": published_tasks,
-
-        # Kept for compatibility with the existing template.
-        "active_tasks": published_tasks,
-
-        "total_students": Enrollment.objects.filter(
-            subject=subject
-        ).count(),
-
-        "show_task_modal": show_task_modal,
-
-        "edit_task": edit_task,
-
-        "edit_task_form": (
-            edit_task_form
-            if edit_task_form is not None
-            else (
-                TaskForm(instance=edit_task)
-                if edit_task is not None
-                else None
-            )
-        ),
-
-        "show_edit_modal": show_edit_modal,
-    }
-
-
-# ==========================================================
-# TEACHER SUBJECT OVERVIEW
-# ==========================================================
-
 @login_required
 def teacher_subject_overview(request, subject_code):
-    subject = _get_teacher_subject_or_404(
-        request,
-        subject_code,
-    )
-
-    context = _get_teacher_overview_context(subject)
+    subject = _get_teacher_subject_or_404(request, subject_code)
 
     return render(
         request,
         "subjects/subjects_overview_teacher.html",
-        context,
+        _get_teacher_overview_context(subject),
     )
 
 
 # ==========================================================
-# TEACHER CREATE TASK
-# ==========================================================
-
-@login_required
-@require_POST
-def teacher_task_create(request, subject_code):
-    subject = _get_teacher_subject_or_404(
-        request,
-        subject_code,
-    )
-
-    form = TaskForm(request.POST)
-
-    if form.is_valid():
-        task = form.save(commit=False)
-
-        task.subject = subject
-        task.status = Task.Status.PUBLISHED
-
-        task.save()
-
-        messages.success(
-            request,
-            f'Task "{task.title}" was successfully published '
-            f'for {subject.name}.'
-        )
-
-        return redirect(
-            "subjects:teacher_overview",
-            subject_code=subject.code,
-        )
-
-    context = _get_teacher_overview_context(
-        subject,
-        task_form=form,
-        show_task_modal=True,
-    )
-
-    return render(
-        request,
-        "subjects/subjects_overview_teacher.html",
-        context,
-    )
-
-
-# ==========================================================
-# TEACHER EDIT TASK
+# TEACHER TASK SUBMISSIONS
 # ==========================================================
 
 @login_required
-@require_POST
-def teacher_task_edit(request, subject_code, task_id):
-    subject = _get_teacher_subject_or_404(
-        request,
-        subject_code,
-    )
+def teacher_task_submissions(request, subject_code, task_id):
+    subject = _get_teacher_subject_or_404(request, subject_code)
 
     task = get_object_or_404(
         Task,
@@ -408,18 +366,202 @@ def teacher_task_edit(request, subject_code, task_id):
         subject=subject,
     )
 
-    form = TaskForm(
-        request.POST,
-        instance=task,
+    enrollments = (
+        Enrollment.objects.filter(subject=subject)
+        .select_related("student")
     )
 
+    submissions = (
+        Submission.objects.filter(task=task)
+        .select_related("student")
+        .prefetch_related("files")
+    )
+
+    submissions_by_student = {
+        submission.student_id: submission
+        for submission in submissions
+    }
+
+    student_rows = []
+
+    for enrollment in enrollments:
+        submission = submissions_by_student.get(
+            enrollment.student_id
+        )
+
+        student_rows.append({
+            "student": enrollment.student,
+            "enrollment": enrollment,
+            "submission": submission,
+            "has_submitted": submission is not None,
+            "is_graded": (
+                submission is not None
+                and submission.points is not None
+            ),
+        })
+
+    total_students = len(student_rows)
+    submitted_count = sum(row["has_submitted"] for row in student_rows)
+    graded_count = sum(row["is_graded"] for row in student_rows)
+
+    return render(
+        request,
+        "subjects/task_submissions_teacher.html",
+        {
+            "subject": subject,
+            "task": task,
+            "student_rows": student_rows,
+            "total_students": total_students,
+            "submitted_count": submitted_count,
+            "graded_count": graded_count,
+            "pending_count": submitted_count - graded_count,
+            "not_submitted_count": total_students - submitted_count,
+        },
+    )
+
+
+# ==========================================================
+# TEACHER SUBMISSION DETAIL / GRADING
+# ==========================================================
+
+@login_required
+def teacher_submission_detail(
+    request, subject_code, task_id, submission_id
+):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    task = get_object_or_404(
+        Task,
+        pk=task_id,
+        subject=subject,
+    )
+
+    submission = get_object_or_404(
+        Submission.objects.select_related("student", "task")
+        .prefetch_related("files"),
+        pk=submission_id,
+        task=task,
+    )
+
+    grading_error = None
+
+    if request.method == "POST":
+        points_value = request.POST.get("points", "").strip()
+        feedback = request.POST.get("feedback", "").strip()
+
+        try:
+            points = int(points_value)
+
+            if not 0 <= points <= 100:
+                raise ValueError
+
+        except (TypeError, ValueError):
+            grading_error = "Please enter a valid grade between 0 and 100."
+
+        if grading_error is None:
+            submission.points = points
+            submission.feedback = feedback
+            submission.save(
+                update_fields=["points", "feedback", "updated_at"]
+            )
+
+            messages.success(
+                request,
+                f"Grade for {submission.student} was saved successfully."
+            )
+
+            return redirect(
+                "subjects:teacher_submission_detail",
+                subject_code=subject.code,
+                task_id=task.id,
+                submission_id=submission.id,
+            )
+
+    return render(
+        request,
+        "subjects/submission_detail_teacher.html",
+        {
+            "subject": subject,
+            "task": task,
+            "submission": submission,
+            "grading_error": grading_error,
+        },
+    )
+
+
+# ==========================================================
+# TEACHER CREATE / EDIT TASK
+# ==========================================================
+
+@login_required
+@require_POST
+def teacher_task_create(request, subject_code):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+    form = TaskForm(request.POST, request.FILES)
+
     if form.is_valid():
-        task = form.save(commit=False)
+        uploaded_files = form.cleaned_data.get("attachments", [])
 
-        task.subject = subject
-        task.status = Task.Status.PUBLISHED
+        with transaction.atomic():
+            task = form.save(commit=False)
+            task.subject = subject
+            task.status = Task.Status.PUBLISHED
+            task.save()
 
-        task.save()
+            for uploaded_file in uploaded_files:
+                TaskAttachment.objects.create(
+                    task=task,
+                    file=uploaded_file,
+                )
+
+        messages.success(
+            request,
+            f'Task "{task.title}" was successfully published for {subject.name}.'
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        _get_teacher_overview_context(
+            subject,
+            task_form=form,
+            show_task_modal=True,
+        ),
+    )
+
+
+@login_required
+@require_POST
+def teacher_task_edit(request, subject_code, task_id):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    task = get_object_or_404(
+        Task,
+        pk=task_id,
+        subject=subject,
+    )
+
+    form = TaskForm(request.POST, request.FILES, instance=task)
+
+    if form.is_valid():
+        uploaded_files = form.cleaned_data.get("attachments", [])
+
+        with transaction.atomic():
+            task = form.save(commit=False)
+            task.subject = subject
+            task.status = Task.Status.PUBLISHED
+            task.save()
+
+            for uploaded_file in uploaded_files:
+                TaskAttachment.objects.create(
+                    task=task,
+                    file=uploaded_file,
+                )
 
         messages.success(
             request,
@@ -431,32 +573,26 @@ def teacher_task_edit(request, subject_code, task_id):
             subject_code=subject.code,
         )
 
-    context = _get_teacher_overview_context(
-        subject,
-        edit_task=task,
-        edit_task_form=form,
-        show_edit_modal=True,
-    )
-
     return render(
         request,
         "subjects/subjects_overview_teacher.html",
-        context,
+        _get_teacher_overview_context(
+            subject,
+            edit_task=task,
+            edit_task_form=form,
+            show_edit_modal=True,
+        ),
     )
 
 
 # ==========================================================
-# TEACHER DELETE SUBJECT
+# TEACHER DELETE SUBJECT / TASK
 # ==========================================================
 
 @login_required
 @require_POST
 def teacher_subject_delete(request, subject_code):
-    subject = _get_teacher_subject_or_404(
-        request,
-        subject_code,
-    )
-
+    subject = _get_teacher_subject_or_404(request, subject_code)
     subject_name = subject.name
 
     with transaction.atomic():
@@ -470,17 +606,10 @@ def teacher_subject_delete(request, subject_code):
     return redirect("subjects:teacher_subjects")
 
 
-# ==========================================================
-# TEACHER DELETE TASK
-# ==========================================================
-
 @login_required
 @require_POST
 def teacher_task_delete(request, subject_code, task_id):
-    subject = _get_teacher_subject_or_404(
-        request,
-        subject_code,
-    )
+    subject = _get_teacher_subject_or_404(request, subject_code)
 
     task = get_object_or_404(
         Task,

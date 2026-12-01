@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Task Submissions | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+
+    <!-- BREADCRUMB -->
+    <div class="flex items-center gap-2 text-[13px] text-[#718096] mb-5">
+        <a href="{% url 'subjects:teacher_overview' subject.code %}" class="hover:text-[#2864F0]">
+            {{ subject.name }}
+        </a>
+        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        <span class="text-[#1E293B] font-medium">Submissions</span>
+    </div>
+
+    <!-- PAGE HEADER -->
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-7">
+        <div>
+            <h1 class="text-[25px] font-bold text-[#1E293B]">Task Submissions</h1>
+            <p class="text-[14px] text-[#718096] mt-1">
+                Review student submissions for this task.
+            </p>
+        </div>
+
+        <a href="{% url 'subjects:teacher_overview' subject.code %}"
+           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white text-[13px] font-semibold text-[#475569] hover:bg-[#F8FAFC] transition">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Back to Subject
+        </a>
+    </div>
+
+    <!-- TASK INFORMATION -->
+    <div class="bg-white border border-[#E2E8F0] rounded-xl p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#718096]">Task</span>
+                <h2 class="text-[20px] font-bold text-[#1E293B] mt-1">{{ task.title }}</h2>
+
+                {% if task.instructions %}
+                    <p class="text-[13px] text-[#718096] mt-2 whitespace-pre-line">{{ task.instructions }}</p>
+                {% endif %}
+            </div>
+
+            <span class="shrink-0 inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-semibold
+                {% if task.status == 'published' %}
+                    bg-[#ECFDF5] text-[#059669]
+                {% else %}
+                    bg-[#F1F5F9] text-[#64748B]
+                {% endif %}">
+                {{ task.get_status_display }}
+            </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 mt-5 pt-5 border-t border-[#F1F5F9]">
+            <div class="flex items-center gap-2 text-[12px] text-[#718096]">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                <span>
+                    Due:
+                    <strong class="text-[#1E293B]">
+                        {% if task.due_date %}
+                            {{ task.due_date|date:"M d, Y · g:i A" }}
+                        {% else %}
+                            No due date
+                        {% endif %}
+                    </strong>
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2 text-[12px] text-[#718096]">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>
+                    <strong class="text-[#1E293B]">{{ total_students }}</strong>
+                    enrolled student{{ total_students|pluralize }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBMISSION STATISTICS -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-5">
+            <p class="text-[12px] text-[#718096] font-medium">Submitted</p>
+            <h3 class="text-[25px] font-bold text-[#1E293B] mt-1">{{ submitted_count }}</h3>
+        </div>
+
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-5">
+            <p class="text-[12px] text-[#718096] font-medium">Not Submitted</p>
+            <h3 class="text-[25px] font-bold text-[#DC2626] mt-1">{{ not_submitted_count }}</h3>
+        </div>
+
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-5">
+            <p class="text-[12px] text-[#718096] font-medium">Graded</p>
+            <h3 class="text-[25px] font-bold text-[#059669] mt-1">{{ graded_count }}</h3>
+        </div>
+
+        <div class="bg-white border border-[#E2E8F0] rounded-xl p-5">
+            <p class="text-[12px] text-[#718096] font-medium">Pending Review</p>
+            <h3 class="text-[25px] font-bold text-[#D97706] mt-1">{{ pending_count }}</h3>
+        </div>
+
+    </div>
+
+    <!-- STUDENT SUBMISSIONS -->
+    <div class="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+
+        <div class="px-6 py-5 border-b border-[#E2E8F0]">
+            <h3 class="text-[16px] font-bold text-[#1E293B]">Student Submissions</h3>
+            <p class="text-[12px] text-[#718096] mt-1">
+                Submission status of all enrolled students.
+            </p>
+        </div>
+
+        {% if student_rows %}
+
+            <div class="divide-y divide-[#F1F5F9]">
+
+                {% for row in student_rows %}
+
+                    <div class="px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+
+                        <!-- STUDENT -->
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 shrink-0 rounded-full bg-[#EEF4FF] flex items-center justify-center text-[#2864F0] font-bold text-[13px]">
+                                {{ row.student.first_name|first|default:row.student.username|first|upper }}
+                            </div>
+
+                            <div class="min-w-0">
+                                <p class="text-[14px] font-semibold text-[#1E293B] truncate">
+                                    {{ row.student.get_full_name|default:row.student.username }}
+                                </p>
+
+                                {% if row.submission %}
+                                    <p class="text-[12px] text-[#718096] mt-1">
+                                        Submitted {{ row.submission.submitted_at|date:"M d, Y · g:i A" }}
+                                    </p>
+                                {% else %}
+                                    <p class="text-[12px] text-[#94A3B8] mt-1">
+                                        No submission received
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- STATUS AND ACTION -->
+                        <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+
+                            {% if not row.has_submitted %}
+
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FEF2F2] text-[#DC2626] text-[11px] font-semibold">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                    Not Submitted
+                                </span>
+
+                            {% elif row.is_graded %}
+
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#059669] text-[11px] font-semibold">
+                                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                                    Graded
+                                </span>
+
+                                <span class="text-[13px] font-bold text-[#1E293B]">
+                                    {{ row.submission.points }}/100
+                                </span>
+
+                            {% else %}
+
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FFF7ED] text-[#D97706] text-[11px] font-semibold">
+                                    <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                                    Pending Review
+                                </span>
+
+                            {% endif %}
+
+                            {% if row.has_submitted %}
+                                <a href="{% url 'subjects:teacher_submission_detail' subject.code task.id row.submission.id %}"
+                                   class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#2864F0] hover:bg-[#1D4ED8] text-white text-[12px] font-semibold transition">
+                                    {% if row.is_graded %}
+                                        Review Grade
+                                    {% else %}
+                                        Review Submission
+                                    {% endif %}
+                                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                </a>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="px-6 py-16 text-center">
+                <div class="w-14 h-14 mx-auto rounded-full bg-[#F1F5F9] flex items-center justify-center mb-4">
+                    <i data-lucide="users" class="w-6 h-6 text-[#94A3B8]"></i>
+                </div>
+
+                <h3 class="text-[15px] font-bold text-[#1E293B]">No students enrolled</h3>
+                <p class="text-[13px] text-[#718096] mt-1">
+                    Students who enroll in this subject will appear here.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

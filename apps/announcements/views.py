@@ -1,7 +1,7 @@
 from django.http import Http404
 from django.shortcuts import render
 
-from apps.subjects.views import _get_student_subject_or_404
+from apps.subjects.views import _get_enrolled_subject_or_404
 
 
 # ==========================================================
@@ -101,10 +101,13 @@ SECTION_ANNOUNCEMENTS = {
 # ==========================================================
 
 def subject_announcements(request, subject_code):
-    subject = _get_student_subject_or_404(subject_code)
+    subject = _get_enrolled_subject_or_404(
+        request,
+        subject_code,
+    )
 
     announcements = list(
-        ANNOUNCEMENTS.get(subject["code"], [])
+        ANNOUNCEMENTS.get(subject.code, [])
     )
 
     announcements.sort(
@@ -134,10 +137,13 @@ def subject_announcements(request, subject_code):
 # ==========================================================
 
 def announcement_detail(request, subject_code, announcement_id):
-    subject = _get_student_subject_or_404(subject_code)
+    subject = _get_enrolled_subject_or_404(
+        request,
+        subject_code,
+    )
 
     announcements = ANNOUNCEMENTS.get(
-        subject["code"],
+        subject.code,
         []
     )
 
