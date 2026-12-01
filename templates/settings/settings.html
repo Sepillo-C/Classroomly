@@ -1,0 +1,367 @@
+{% extends 'base.html' %}
+
+{% block title %}Settings | Classroomly{% endblock %}
+
+{% block content %}
+
+<div
+    class="mx-auto max-w-[1250px] p-[38px] max-[900px]:px-[22px] max-[900px]:py-[28px] max-[650px]:px-[15px] max-[650px]:py-[24px]">
+
+    <!-- PAGE INTRODUCTION -->
+    <section class="mb-[25px]">
+        <h2 class="mb-[7px] text-[24px] font-bold text-[#1E293B] max-[650px]:text-[21px]">
+            Account Settings
+        </h2>
+
+        <p class="text-[13px] text-[#718096]">
+            Manage your personal information and account security.
+        </p>
+    </section>
+
+
+    <!-- STYLED ALERT MESSAGES -->
+    {% if messages %}
+    <div id="settings-alerts" class="mb-[20px] space-y-[10px]">
+
+        {% for message in messages %}
+
+        {% if 'success' in message.tags %}
+
+        <div
+            class="flex items-start gap-[12px] rounded-[10px] border border-[#BBF7D0] bg-[#F0FDF4] px-[16px] py-[14px] text-[#166534] shadow-[0_2px_6px_rgba(22,101,52,0.04)]">
+
+            <i data-lucide="check-circle-2" class="mt-[1px] h-[19px] w-[19px] shrink-0"></i>
+
+            <div class="min-w-0 flex-1">
+                <p class="text-[12px] font-bold">
+                    Success
+                </p>
+
+                <p class="mt-[3px] text-[12px] leading-[1.6]">
+                    {{ message }}
+                </p>
+            </div>
+
+            <button type="button" onclick="this.closest('#settings-alerts > div').remove()"
+                class="shrink-0 rounded-[5px] p-[3px] text-[#16A34A] transition hover:bg-[#DCFCE7]"
+                aria-label="Dismiss alert">
+                <i data-lucide="x" class="h-[16px] w-[16px]"></i>
+            </button>
+
+        </div>
+
+        {% else %}
+
+        <div
+            class="flex items-start gap-[12px] rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-[16px] py-[14px] text-[#991B1B] shadow-[0_2px_6px_rgba(153,27,27,0.04)]">
+
+            <i data-lucide="alert-circle" class="mt-[1px] h-[19px] w-[19px] shrink-0"></i>
+
+            <div class="min-w-0 flex-1">
+                <p class="text-[12px] font-bold">
+                    Please check
+                </p>
+
+                <p class="mt-[3px] text-[12px] leading-[1.6]">
+                    {{ message }}
+                </p>
+            </div>
+
+            <button type="button" onclick="this.closest('#settings-alerts > div').remove()"
+                class="shrink-0 rounded-[5px] p-[3px] text-[#DC2626] transition hover:bg-[#FEE2E2]"
+                aria-label="Dismiss alert">
+                <i data-lucide="x" class="h-[16px] w-[16px]"></i>
+            </button>
+
+        </div>
+
+        {% endif %}
+
+        {% endfor %}
+
+    </div>
+    {% endif %}
+
+
+    <!-- PROFILE AND PASSWORD -->
+    <div class="grid grid-cols-2 gap-[18px] max-[850px]:grid-cols-1">
+
+        <!-- PROFILE DETAILS -->
+        <section
+            class="rounded-[12px] border border-[#E8ECF2] bg-white p-[23px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:p-[17px]">
+
+            <div class="mb-[22px] flex items-center gap-[12px]">
+                <div
+                    class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF2FF] text-[#2864F0]">
+                    <i data-lucide="user-round" class="h-[19px] w-[19px]"></i>
+                </div>
+
+                <div>
+                    <h3 class="text-[15px] font-bold text-[#1E293B]">
+                        Profile Details
+                    </h3>
+
+                    <p class="mt-[3px] text-[11px] text-[#8A94A6]">
+                        Your account information
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- PROFILE AVATAR -->
+            <div class="mb-[22px] flex items-center gap-[13px]">
+                <div
+                    class="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[#E8EEFF] text-[17px] font-bold text-[#2864F0]">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+
+                <div class="min-w-0">
+                    <h4 class="truncate text-[14px] font-semibold text-[#1E293B]">
+                        {{ user.get_full_name|default:user.username }}
+                    </h4>
+
+                    <p class="mt-[4px] text-[11px] text-[#718096]">
+                        {% if profile.role == 'teacher' %}
+                        Teacher / Professor
+                        {% else %}
+                        Student
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+
+            <!-- FULL NAME -->
+            <div class="mb-[16px]">
+                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                    First Name
+                </label>
+
+                <input type="text" value="{{ user.first_name }}" readonly
+                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
+            </div>
+
+
+            <div class="mb-[16px]">
+                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                    Last Name
+                </label>
+
+                <input type="text" value="{{ user.last_name }}" readonly
+                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
+            </div>
+
+
+            <!-- EMAIL -->
+            <div class="mb-[16px]">
+                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                    Email Address
+                </label>
+
+                <input type="email" value="{{ user.email }}" readonly
+                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
+            </div>
+
+
+            <!-- ROLE -->
+            <div>
+                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                    Account Type
+                </label>
+
+                <input type="text" value="{{ profile.get_role_display }}" readonly
+                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
+            </div>
+
+            <p class="mt-[15px] text-[11px] text-[#94A3B8]">
+                Profile information is currently read-only.
+            </p>
+
+        </section>
+
+
+        <!-- CHANGE PASSWORD -->
+        <section
+            class="rounded-[12px] border border-[#E8ECF2] bg-white p-[23px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:p-[17px]">
+
+            <div class="mb-[22px] flex items-center gap-[12px]">
+                <div
+                    class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF2FF] text-[#2864F0]">
+                    <i data-lucide="shield-check" class="h-[19px] w-[19px]"></i>
+                </div>
+
+                <div>
+                    <h3 class="text-[15px] font-bold text-[#1E293B]">
+                        Change Password
+                    </h3>
+
+                    <p class="mt-[3px] text-[11px] text-[#8A94A6]">
+                        Update your account password
+                    </p>
+                </div>
+            </div>
+
+
+            <form method="POST" action="{% url 'settings:home' %}">
+                {% csrf_token %}
+
+                <input type="hidden" name="form_type" value="change_password">
+
+
+                <!-- CURRENT PASSWORD -->
+                <div class="mb-[17px]">
+                    <label for="{{ password_form.old_password.id_for_label }}"
+                        class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                        Current Password
+                    </label>
+
+                    <input type="password" name="{{ password_form.old_password.html_name }}"
+                        id="{{ password_form.old_password.id_for_label }}" autocomplete="current-password"
+                        placeholder="Enter current password" required
+                        class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-[12px] text-[13px] outline-none transition focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+
+                    {% for error in password_form.old_password.errors %}
+                    <p class="mt-[6px] text-[11px] text-red-500">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- NEW PASSWORD -->
+                <div class="mb-[17px]">
+                    <label for="{{ password_form.new_password1.id_for_label }}"
+                        class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                        New Password
+                    </label>
+
+                    <input type="password" name="{{ password_form.new_password1.html_name }}"
+                        id="{{ password_form.new_password1.id_for_label }}" autocomplete="new-password"
+                        placeholder="Enter new password" required
+                        class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-[12px] text-[13px] outline-none transition focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+
+                    {% for error in password_form.new_password1.errors %}
+                    <p class="mt-[6px] text-[11px] text-red-500">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="mb-[20px]">
+                    <label for="{{ password_form.new_password2.id_for_label }}"
+                        class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                        Confirm New Password
+                    </label>
+
+                    <input type="password" name="{{ password_form.new_password2.html_name }}"
+                        id="{{ password_form.new_password2.id_for_label }}" autocomplete="new-password"
+                        placeholder="Confirm new password" required
+                        class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-[12px] text-[13px] outline-none transition focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+
+                    {% for error in password_form.new_password2.errors %}
+                    <p class="mt-[6px] text-[11px] text-red-500">{{ error }}</p>
+                    {% endfor %}
+                </div>
+
+
+                <!-- PASSWORD REQUIREMENTS -->
+                <div class="mb-[20px] rounded-[8px] bg-[#F8FAFC] p-[12px]">
+                    <p class="mb-[6px] text-[11px] font-semibold text-[#475569]">
+                        Password requirements
+                    </p>
+
+                    <p class="text-[11px] leading-[1.7] text-[#8A94A6]">
+                        Your new password must follow the security requirements configured by Classroomly.
+                    </p>
+                </div>
+
+
+                <button type="submit"
+                    class="flex h-[43px] w-full items-center justify-center gap-[8px] rounded-[8px] bg-[#2864F0] text-[12px] font-semibold text-white transition hover:bg-blue-700">
+                    <i data-lucide="lock" class="h-[15px] w-[15px]"></i>
+                    Update Password
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+
+    <!-- NOTIFICATION PREFERENCES -->
+    <section
+        class="mt-[18px] rounded-[12px] border border-[#E8ECF2] bg-white p-[23px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:p-[17px]">
+
+        <div class="mb-[17px] flex items-center gap-[12px]">
+            <div
+                class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF2FF] text-[#2864F0]">
+                <i data-lucide="bell-ring" class="h-[19px] w-[19px]"></i>
+            </div>
+
+            <div>
+                <h3 class="text-[15px] font-bold text-[#1E293B]">
+                    Notification Preferences
+                </h3>
+
+                <p class="mt-[3px] text-[11px] text-[#8A94A6]">
+                    Manage how you receive classroom updates.
+                </p>
+            </div>
+        </div>
+
+
+        <div class="flex items-center justify-between gap-[15px] border-t border-[#F0F2F5] py-[16px]">
+            <div>
+                <h4 class="text-[12px] font-semibold text-[#334155]">
+                    Email Notifications
+                </h4>
+
+                <p class="mt-[4px] text-[11px] text-[#8A94A6]">
+                    Receive classroom updates through email.
+                </p>
+            </div>
+
+            <span class="shrink-0 rounded-full bg-[#F1F5F9] px-[10px] py-[5px] text-[10px] font-medium text-[#64748B]">
+                Not configured
+            </span>
+        </div>
+
+
+        <div class="flex items-center justify-between gap-[15px] border-t border-[#F0F2F5] py-[16px]">
+            <div>
+                <h4 class="text-[12px] font-semibold text-[#334155]">
+                    Announcement Updates
+                </h4>
+
+                <p class="mt-[4px] text-[11px] text-[#8A94A6]">
+                    Stay informed about new classroom announcements.
+                </p>
+            </div>
+
+            <span class="shrink-0 rounded-full bg-[#F1F5F9] px-[10px] py-[5px] text-[10px] font-medium text-[#64748B]">
+                Not configured
+            </span>
+        </div>
+
+
+        <div class="flex items-center justify-between gap-[15px] border-t border-[#F0F2F5] py-[16px]">
+            <div>
+                <h4 class="text-[12px] font-semibold text-[#334155]">
+                    Task and Schedule Reminders
+                </h4>
+
+                <p class="mt-[4px] text-[11px] text-[#8A94A6]">
+                    Receive reminders about tasks and upcoming classes.
+                </p>
+            </div>
+
+            <span class="shrink-0 rounded-full bg-[#F1F5F9] px-[10px] py-[5px] text-[10px] font-medium text-[#64748B]">
+                Not configured
+            </span>
+        </div>
+
+    </section>
+
+
+</div>
+
+{% endblock %}

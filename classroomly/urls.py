@@ -26,4 +26,5 @@ urlpatterns = [
     path('subjects/', include('apps.subjects.urls')),
     path('announcements/', include('apps.announcements.urls')),
     path("sections/", include("apps.sections.urls")),
+    path("settings/", include("apps.settings.urls")),
 ]
