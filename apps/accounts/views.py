@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from .forms import RegisterForm
 
-    
+
 def get_role_dashboard(user):
     profile = getattr(user, 'profile', None)
 
@@ -18,6 +18,20 @@ def get_role_dashboard(user):
 class ClassroomlyLoginView(LoginView):
     template_name = 'accounts/login.html'
     redirect_authenticated_user = True
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+
+        if self.request.method == 'POST':
+            data = kwargs['data'].copy()
+
+            data['username'] = (
+                data.get('username', '').strip().lower()
+            )
+
+            kwargs['data'] = data
+
+        return kwargs
 
     def get_success_url(self):
         return reverse(get_role_dashboard(self.request.user))

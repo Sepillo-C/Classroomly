@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'apps.dashboard',
     'apps.subjects',
     'apps.announcements',
+    'apps.sections',
+    'apps.settings.apps.SettingsConfig',
 ]
 
 MIDDLEWARE = [
