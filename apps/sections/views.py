@@ -5,11 +5,10 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
-
-from .models import Section, SectionAnnouncement
+from .models import Section,  SectionEnrollment, SectionAnnouncement
 from .forms import SectionForm, AnnouncementForm
 
 
@@ -35,16 +34,121 @@ def teacher_required(view_func):
 # STUDENT SECTION
 # ==========================================================
 
+
 @login_required
 def student_section(request):
-    section = {
-        "code": "G10-A",
-        "grade_level": "Grade 10",
-        "section_name": "Section A",
-        "school_year": "2026–2027",
-        "adviser": "Ms. Priya Nair",
-        "student_count": 38,
-    }
+    enrollment = (
+        SectionEnrollment.objects
+        .filter(student=request.user)
+        .select_related(
+            "section",
+            "section__school_year",
+            "section__adviser"
+        )
+        .order_by("-enrolled_at")
+        .first()
+    )
+
+    # JOIN SECTION
+    if request.method == "POST":
+        code = request.POST.get("enrollment_code", "").strip().upper()
+
+        if not code:
+            messages.error(request, "Please enter a section code.")
+
+        else:
+            section = (
+                Section.objects
+                .select_related("school_year", "adviser")
+                .filter(enrollment_code=code)
+                .first()
+            )
+
+            if not section:
+                messages.error(request, "Invalid section code.")
+
+            elif not section.school_year:
+                messages.error(
+                    request,
+                    "This section does not have a school year assigned."
+                )
+
+            else:
+                existing_enrollment = (
+                    SectionEnrollment.objects
+                    .filter(
+                        student=request.user,
+                        school_year=section.school_year
+                    )
+                    .select_related("section")
+                    .first()
+                )
+
+                if existing_enrollment:
+                    if existing_enrollment.section_id == section.id:
+                        messages.warning(
+                            request,
+                            "You have already joined this section."
+                        )
+                    else:
+                        messages.error(
+                            request,
+                            "You are already enrolled in another section "
+                            "for this school year."
+                        )
+
+                else:
+                    try:
+                        with transaction.atomic():
+                            SectionEnrollment.objects.create(
+                                student=request.user,
+                                section=section,
+                                school_year=section.school_year
+                            )
+
+                        messages.success(
+                            request,
+                            f"You successfully joined {section.name}!"
+                        )
+
+                        return redirect("sections:student_section")
+
+                    except IntegrityError:
+                        messages.error(
+                            request,
+                            "Unable to join this section. "
+                            "You may already be enrolled in another section."
+                        )
+
+        enrollment = (
+            SectionEnrollment.objects
+            .filter(student=request.user)
+            .select_related(
+                "section",
+                "section__school_year",
+                "section__adviser"
+            )
+            .order_by("-enrolled_at")
+            .first()
+        )
+
+    section = None
+
+    if enrollment:
+        enrolled_section = enrollment.section
+        adviser = enrolled_section.adviser
+
+        section = {
+            "code": enrolled_section.enrollment_code,
+            "grade_level": enrolled_section.get_grade_level_display(),
+            "section_name": enrolled_section.name,
+            "school_year": enrolled_section.school_year.name,
+            "adviser": (
+                adviser.get_full_name() or adviser.username
+                if adviser else "No adviser assigned"
+            ),
+            "student_count": enrolled_section.enrollments.count(),
+        }
 
     return render(
         request,
