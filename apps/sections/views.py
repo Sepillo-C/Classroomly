@@ -1,4 +1,3 @@
-
 from datetime import date
 from functools import wraps
 
@@ -8,8 +7,21 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Section,  SectionEnrollment, SectionAnnouncement
-from .forms import SectionForm, AnnouncementForm
+
+from .models import (
+    Section,
+    SectionEnrollment,
+    SectionAnnouncement,
+    ClassSchedule,
+    ImportantDate,
+)
+
+from .forms import (
+    SectionForm,
+    AnnouncementForm,
+    ClassScheduleForm,
+    ImportantDateForm,
+)
 
 
 # ==========================================================
@@ -34,9 +46,9 @@ def teacher_required(view_func):
 # STUDENT SECTION
 # ==========================================================
 
-
 @login_required
 def student_section(request):
+
     enrollment = (
         SectionEnrollment.objects
         .filter(student=request.user)
@@ -51,6 +63,7 @@ def student_section(request):
 
     # JOIN SECTION
     if request.method == "POST":
+
         code = request.POST.get("enrollment_code", "").strip().upper()
 
         if not code:
@@ -85,11 +98,13 @@ def student_section(request):
                 )
 
                 if existing_enrollment:
+
                     if existing_enrollment.section_id == section.id:
                         messages.warning(
                             request,
                             "You have already joined this section."
                         )
+
                     else:
                         messages.error(
                             request,
@@ -142,7 +157,10 @@ def student_section(request):
             "code": enrolled_section.enrollment_code,
             "grade_level": enrolled_section.get_grade_level_display(),
             "section_name": enrolled_section.name,
-            "school_year": enrolled_section.school_year.name,
+            "school_year": (
+                enrolled_section.school_year.name
+                if enrolled_section.school_year else ""
+            ),
             "adviser": (
                 adviser.get_full_name() or adviser.username
                 if adviser else "No adviser assigned"
@@ -431,6 +449,7 @@ def student_activities(request):
         }
     )
 
+
 # ==========================================================
 # TEACHER SECTION HELPERS
 # ==========================================================
@@ -448,10 +467,41 @@ def get_section_announcements(section):
     if not section:
         return SectionAnnouncement.objects.none()
 
-    return SectionAnnouncement.objects.filter(section=section)
+    return (
+        SectionAnnouncement.objects
+        .filter(section=section)
+        .order_by("-created_at")
+    )
 
+
+def get_class_schedules(section):
+    if not section:
+        return ClassSchedule.objects.none()
+
+    return (
+        ClassSchedule.objects
+        .filter(section=section)
+        .order_by("day", "start_time")
+    )
+
+
+def get_important_dates(section):
+    if not section:
+        return ImportantDate.objects.none()
+
+    return (
+        ImportantDate.objects
+        .filter(section=section)
+        .order_by("date", "title")
+    )
+
+
+# ==========================================================
+# SECTION CRUD
+# ==========================================================
 
 def create_section(request):
+
     form = SectionForm(request.POST)
 
     if not form.is_valid():
@@ -480,6 +530,7 @@ def create_section(request):
 
 
 def update_section(request, section):
+
     form = SectionForm(
         request.POST,
         instance=section
@@ -511,6 +562,7 @@ def update_section(request, section):
 
 
 def delete_section(request, section):
+
     try:
         section.delete()
 
@@ -527,7 +579,12 @@ def delete_section(request, section):
         )
 
 
+# ==========================================================
+# ANNOUNCEMENT CRUD
+# ==========================================================
+
 def create_announcement(request, section):
+
     form = AnnouncementForm(request.POST)
 
     if form.is_valid():
@@ -546,6 +603,7 @@ def create_announcement(request, section):
 
 
 def update_announcement(request, section):
+
     announcement = get_object_or_404(
         SectionAnnouncement,
         pk=request.POST.get("announcement_id"),
@@ -571,6 +629,7 @@ def update_announcement(request, section):
 
 
 def delete_announcement(request, section):
+
     announcement = get_object_or_404(
         SectionAnnouncement,
         pk=request.POST.get("announcement_id"),
@@ -586,6 +645,136 @@ def delete_announcement(request, section):
 
 
 # ==========================================================
+# CLASS SCHEDULE CRUD
+# ==========================================================
+
+def create_class_schedule(request, section):
+
+    form = ClassScheduleForm(request.POST)
+
+    if form.is_valid():
+        schedule = form.save(commit=False)
+        schedule.section = section
+        schedule.save()
+
+        messages.success(
+            request,
+            "Class schedule added successfully."
+        )
+
+        return form, True
+
+    return form, False
+
+
+def update_class_schedule(request, section):
+
+    schedule = get_object_or_404(
+        ClassSchedule,
+        pk=request.POST.get("schedule_id"),
+        section=section
+    )
+
+    form = ClassScheduleForm(
+        request.POST,
+        instance=schedule
+    )
+
+    if form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Class schedule updated successfully."
+        )
+
+        return form, schedule, True
+
+    return form, schedule, False
+
+
+def delete_class_schedule(request, section):
+
+    schedule = get_object_or_404(
+        ClassSchedule,
+        pk=request.POST.get("schedule_id"),
+        section=section
+    )
+
+    schedule.delete()
+
+    messages.success(
+        request,
+        "Class schedule deleted successfully."
+    )
+
+
+# ==========================================================
+# IMPORTANT DATE CRUD
+# ==========================================================
+
+def create_important_date(request, section):
+
+    form = ImportantDateForm(request.POST)
+
+    if form.is_valid():
+        important_date = form.save(commit=False)
+        important_date.section = section
+        important_date.save()
+
+        messages.success(
+            request,
+            "Important date added successfully."
+        )
+
+        return form, True
+
+    return form, False
+
+
+def update_important_date(request, section):
+
+    important_date = get_object_or_404(
+        ImportantDate,
+        pk=request.POST.get("important_date_id"),
+        section=section
+    )
+
+    form = ImportantDateForm(
+        request.POST,
+        instance=important_date
+    )
+
+    if form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Important date updated successfully."
+        )
+
+        return form, important_date, True
+
+    return form, important_date, False
+
+
+def delete_important_date(request, section):
+
+    important_date = get_object_or_404(
+        ImportantDate,
+        pk=request.POST.get("important_date_id"),
+        section=section
+    )
+
+    important_date.delete()
+
+    messages.success(
+        request,
+        "Important date deleted successfully."
+    )
+
+
+# ==========================================================
 # TEACHER SECTION MANAGEMENT
 # ==========================================================
 
@@ -594,18 +783,44 @@ def delete_announcement(request, section):
 def teacher_sections(request):
 
     section = get_teacher_section(request.user)
-    announcements = get_section_announcements(section)
 
+    # EXISTING DATA
+    announcements = get_section_announcements(section)
+    class_schedules = get_class_schedules(section)
+    important_dates_list = get_important_dates(section)
+
+    # SECTION FORMS
     form = SectionForm()
     edit_form = SectionForm(instance=section) if section else None
 
+    # ANNOUNCEMENT FORMS
     announcement_form = AnnouncementForm()
     edit_announcement_form = None
 
+    # SCHEDULE FORMS
+    schedule_form = ClassScheduleForm()
+    edit_schedule_form = None
+
+    # IMPORTANT DATE FORMS
+    important_date_form = ImportantDateForm()
+    edit_important_date_form = None
+
+    # MODAL STATES
     edit_modal_open = False
+
     announcement_modal_open = False
     edit_announcement_modal_open = False
+
+    schedule_modal_open = False
+    edit_schedule_modal_open = False
+
+    important_date_modal_open = False
+    edit_important_date_modal_open = False
+
+    # EDITING OBJECTS
     editing_announcement = None
+    editing_schedule = None
+    editing_important_date = None
 
     if request.method == "POST":
 
@@ -696,25 +911,128 @@ def teacher_sections(request):
 
             return redirect("sections:teacher_sections")
 
-    # ==========================================
+        # ==========================================
+        # ADD CLASS SCHEDULE
+        # ==========================================
+
+        elif action == "add_schedule" and section:
+
+            schedule_form, success = create_class_schedule(
+                request,
+                section
+            )
+
+            if success:
+                return redirect("sections:teacher_sections")
+
+            schedule_modal_open = True
+
+        # ==========================================
+        # EDIT CLASS SCHEDULE
+        # ==========================================
+
+        elif action == "edit_schedule" and section:
+
+            (
+                edit_schedule_form,
+                editing_schedule,
+                success,
+            ) = update_class_schedule(request, section)
+
+            if success:
+                return redirect("sections:teacher_sections")
+
+            edit_schedule_modal_open = True
+
+        # ==========================================
+        # DELETE CLASS SCHEDULE
+        # ==========================================
+
+        elif action == "delete_schedule" and section:
+
+            delete_class_schedule(request, section)
+
+            return redirect("sections:teacher_sections")
+
+        # ==========================================
+        # ADD IMPORTANT DATE
+        # ==========================================
+
+        elif action == "add_important_date" and section:
+
+            important_date_form, success = create_important_date(
+                request,
+                section
+            )
+
+            if success:
+                return redirect("sections:teacher_sections")
+
+            important_date_modal_open = True
+
+        # ==========================================
+        # EDIT IMPORTANT DATE
+        # ==========================================
+
+        elif action == "edit_important_date" and section:
+
+            (
+                edit_important_date_form,
+                editing_important_date,
+                success,
+            ) = update_important_date(request, section)
+
+            if success:
+                return redirect("sections:teacher_sections")
+
+            edit_important_date_modal_open = True
+
+        # ==========================================
+        # DELETE IMPORTANT DATE
+        # ==========================================
+
+        elif action == "delete_important_date" and section:
+
+            delete_important_date(request, section)
+
+            return redirect("sections:teacher_sections")
+
+    # ======================================================
     # TEACHER SECTION PAGE
-    # ==========================================
+    # ======================================================
 
     return render(
         request,
         "sections/sections_teacher.html",
         {
+            # SECTION
             "section": section,
             "form": form,
             "edit_form": edit_form,
             "edit_modal_open": edit_modal_open,
 
+            # ANNOUNCEMENTS
             "announcements": announcements,
             "announcement_form": announcement_form,
             "announcement_modal_open": announcement_modal_open,
-
             "editing_announcement": editing_announcement,
             "edit_announcement_form": edit_announcement_form,
             "edit_announcement_modal_open": edit_announcement_modal_open,
+
+            # CLASS SCHEDULES
+            "class_schedules": class_schedules,
+            "schedule_form": schedule_form,
+            "schedule_modal_open": schedule_modal_open,
+            "editing_schedule": editing_schedule,
+            "edit_schedule_form": edit_schedule_form,
+            "edit_schedule_modal_open": edit_schedule_modal_open,
+
+            # IMPORTANT DATES
+            "important_dates": important_dates_list,
+            "important_date_form": important_date_form,
+            "important_date_modal_open": important_date_modal_open,
+            "editing_important_date": editing_important_date,
+            "edit_important_date_form": edit_important_date_form,
+            "edit_important_date_modal_open": edit_important_date_modal_open,
         }
     )

@@ -2,8 +2,18 @@ from datetime import date
 
 from django import forms
 
-from .models import Section, SchoolYear, SectionAnnouncement
+from .models import (
+    Section,
+    SchoolYear,
+    SectionAnnouncement,
+    ClassSchedule,
+    ImportantDate,
+)
 
+
+# ==========================================================
+# SECTION FORM
+# ==========================================================
 
 class SectionForm(forms.ModelForm):
 
@@ -120,6 +130,10 @@ class SectionForm(forms.ModelForm):
         return section
 
 
+# ==========================================================
+# ANNOUNCEMENT FORM
+# ==========================================================
+
 class AnnouncementForm(forms.ModelForm):
 
     class Meta:
@@ -159,3 +173,112 @@ class AnnouncementForm(forms.ModelForm):
             )
 
         return message
+
+
+# ==========================================================
+# CLASS SCHEDULE FORM
+# ==========================================================
+
+class ClassScheduleForm(forms.ModelForm):
+
+    class Meta:
+        model = ClassSchedule
+        fields = [
+            "subject",
+            "day",
+            "start_time",
+            "end_time",
+            "room",
+        ]
+
+        widgets = {
+            "subject": forms.TextInput(attrs={
+                "class": "w-full",
+                "placeholder": "e.g. Mathematics",
+            }),
+            "day": forms.Select(attrs={
+                "class": "w-full",
+            }),
+            "start_time": forms.TimeInput(attrs={
+                "class": "w-full",
+                "type": "time",
+            }),
+            "end_time": forms.TimeInput(attrs={
+                "class": "w-full",
+                "type": "time",
+            }),
+            "room": forms.TextInput(attrs={
+                "class": "w-full",
+                "placeholder": "e.g. Room 204",
+            }),
+        }
+
+    def clean_subject(self):
+        subject = self.cleaned_data["subject"].strip()
+
+        if not subject:
+            raise forms.ValidationError(
+                "Subject or activity name is required."
+            )
+
+        return subject
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        start_time = cleaned_data.get("start_time")
+        end_time = cleaned_data.get("end_time")
+
+        if start_time and end_time and end_time <= start_time:
+            self.add_error(
+                "end_time",
+                "The ending time must be later than the starting time."
+            )
+
+        return cleaned_data
+
+
+# ==========================================================
+# IMPORTANT DATE FORM
+# ==========================================================
+
+class ImportantDateForm(forms.ModelForm):
+
+    class Meta:
+        model = ImportantDate
+        fields = [
+            "title",
+            "date",
+            "category",
+            "description",
+        ]
+
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "class": "w-full",
+                "placeholder": "e.g. First Quarter Examination",
+                "maxlength": "150",
+            }),
+            "date": forms.DateInput(attrs={
+                "class": "w-full",
+                "type": "date",
+            }),
+            "category": forms.Select(attrs={
+                "class": "w-full",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "w-full",
+                "rows": 4,
+                "placeholder": "Add details about this important date...",
+            }),
+        }
+
+    def clean_title(self):
+        title = self.cleaned_data["title"].strip()
+
+        if not title:
+            raise forms.ValidationError(
+                "Important date title is required."
+            )
+
+        return title

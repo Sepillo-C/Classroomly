@@ -8,6 +8,10 @@ from django.db import models
 from django.db.models import Q
 
 
+# ==========================================================
+# SECTION ENROLLMENT CODE
+# ==========================================================
+
 def generate_section_code():
     characters = string.ascii_uppercase + string.digits
 
@@ -19,6 +23,10 @@ def generate_section_code():
         if not Section.objects.filter(enrollment_code=code).exists():
             return code
 
+
+# ==========================================================
+# SCHOOL YEAR
+# ==========================================================
 
 class SchoolYear(models.Model):
     name = models.CharField(max_length=9, unique=True)
@@ -57,6 +65,10 @@ class SchoolYear(models.Model):
     def __str__(self):
         return self.name
 
+
+# ==========================================================
+# SECTION
+# ==========================================================
 
 class Section(models.Model):
     GRADE_LEVEL_CHOICES = [
@@ -130,6 +142,10 @@ class Section(models.Model):
         return f"{self.get_grade_level_display()} - {self.name}"
 
 
+# ==========================================================
+# SECTION ENROLLMENT
+# ==========================================================
+
 class SectionEnrollment(models.Model):
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -176,6 +192,10 @@ class SectionEnrollment(models.Model):
         return f"{self.student} - {self.section}"
 
 
+# ==========================================================
+# SECTION ANNOUNCEMENTS
+# ==========================================================
+
 class SectionAnnouncement(models.Model):
     section = models.ForeignKey(
         Section,
@@ -191,6 +211,90 @@ class SectionAnnouncement(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
+# ==========================================================
+# CLASS SCHEDULE
+# ==========================================================
+
+class ClassSchedule(models.Model):
+    DAY_CHOICES = [
+        ("monday", "Monday"),
+        ("tuesday", "Tuesday"),
+        ("wednesday", "Wednesday"),
+        ("thursday", "Thursday"),
+        ("friday", "Friday"),
+        ("saturday", "Saturday"),
+        ("sunday", "Sunday"),
+    ]
+
+    section = models.ForeignKey(
+        Section,
+        on_delete=models.CASCADE,
+        related_name="class_schedules"
+    )
+
+    subject = models.CharField(max_length=100)
+    day = models.CharField(max_length=10, choices=DAY_CHOICES)
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    room = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        ordering = ["day", "start_time"]
+
+    def clean(self):
+        super().clean()
+
+        if (
+            self.start_time
+            and self.end_time
+            and self.end_time <= self.start_time
+        ):
+            raise ValidationError({
+                "end_time": "The end time must be later than the start time."
+            })
+
+    def __str__(self):
+        return f"{self.subject} - {self.get_day_display()}"
+
+
+# ==========================================================
+# IMPORTANT DATES
+# ==========================================================
+
+class ImportantDate(models.Model):
+    CATEGORY_CHOICES = [
+        ("examination", "Examination"),
+        ("deadline", "Deadline"),
+        ("activity", "Activity"),
+        ("school_event", "School Event"),
+        ("other", "Other"),
+    ]
+
+    section = models.ForeignKey(
+        Section,
+        on_delete=models.CASCADE,
+        related_name="important_dates"
+    )
+
+    title = models.CharField(max_length=150)
+    date = models.DateField()
+
+    category = models.CharField(
+        max_length=20,
+        choices=CATEGORY_CHOICES,
+        default="other"
+    )
+
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["date", "title"]
 
     def __str__(self):
         return self.title
