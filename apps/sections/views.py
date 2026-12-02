@@ -1,15 +1,17 @@
 
 from datetime import date
 from functools import wraps
-
+from django.db.models import Case, When, Value, IntegerField
 from django.contrib import messages
+from django.utils import timezone
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models.deletion import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Section,  SectionEnrollment, SectionAnnouncement
-from .forms import SectionForm, AnnouncementForm
+from .models import Section, SectionEnrollment, SectionAnnouncement, SectionImportantDate
+from .forms import SectionForm, AnnouncementForm, SectionImportantDateForm
+from apps.subjects.models import Enrollment, SubjectSchedule
 
 
 # ==========================================================
@@ -167,11 +169,82 @@ def student_section(request):
 @login_required
 def class_schedule(request):
 
-    section = {
-        "grade_level": "Grade 10",
-        "section_name": "Section A",
-        "school_year": "2026–2027",
-    }
+    enrollment = (
+        SectionEnrollment.objects
+        .filter(student=request.user)
+        .select_related(
+            "section",
+            "section__school_year",
+        )
+        .order_by("-enrolled_at")
+        .first()
+    )
+
+    if enrollment:
+        enrolled_section = enrollment.section
+
+        section = {
+            "grade_level": enrolled_section.get_grade_level_display(),
+            "section_name": enrolled_section.name,
+            "school_year": (
+                enrolled_section.school_year.name
+                if enrolled_section.school_year
+                else "Not assigned"
+            ),
+        }
+    else:
+        section = {
+            "grade_level": "No section",
+            "section_name": "Not joined",
+            "school_year": "Not assigned",
+        }
+
+    schedules = (
+        SubjectSchedule.objects
+        .filter(subject__enrollments__student=request.user)
+        .select_related(
+            "subject",
+            "subject__teacher",
+        )
+        .annotate(
+            day_order=Case(
+                When(day_of_week="monday", then=Value(1)),
+                When(day_of_week="tuesday", then=Value(2)),
+                When(day_of_week="wednesday", then=Value(3)),
+                When(day_of_week="thursday", then=Value(4)),
+                When(day_of_week="friday", then=Value(5)),
+                When(day_of_week="saturday", then=Value(6)),
+                When(day_of_week="sunday", then=Value(7)),
+                output_field=IntegerField(),
+            )
+        )
+        .order_by("day_order", "start_time")
+    )
+
+    total_subjects = Enrollment.objects.filter(
+        student=request.user
+    ).count()
+
+    school_days = (
+        schedules
+        .values("day_of_week")
+        .distinct()
+        .count()
+    )
+
+    rooms = list(
+        schedules
+        .exclude(room="")
+        .values_list("room", flat=True)
+        .distinct()
+    )
+
+    if not rooms:
+        classroom = "Not assigned"
+    elif len(rooms) == 1:
+        classroom = rooms[0]
+    else:
+        classroom = "Multiple rooms"
 
     return render(
         request,
@@ -179,6 +252,10 @@ def class_schedule(request):
         {
             "page_title": "Class Schedule",
             "section": section,
+            "schedules": schedules,
+            "total_subjects": total_subjects,
+            "school_days": school_days,
+            "total_classes": schedules.count(),
         }
     )
 
@@ -257,45 +334,59 @@ def student_directory(request):
 # ==========================================================
 
 @login_required
+
+@login_required
 def important_dates(request):
 
-    section = {
-        "grade_level": "Grade 10",
-        "section_name": "Section A",
-        "school_year": "2026–2027",
-        "adviser": "Ms. Priya Nair",
-    }
+    enrollment = (
+        SectionEnrollment.objects
+        .filter(student=request.user)
+        .select_related(
+            "section",
+            "section__school_year",
+            "section__adviser",
+        )
+        .order_by("-enrolled_at")
+        .first()
+    )
 
-    events = [
-        {
-            "title": "First Quarter Examination",
-            "date": date(2026, 12, 7),
-            "day": "Monday",
-            "category": "Examination",
-            "description": "First quarter assessment for all subjects.",
-        },
-        {
-            "title": "Science Project Submission",
-            "date": date(2026, 12, 10),
-            "day": "Thursday",
-            "category": "Deadline",
-            "description": "Submission of the Science project.",
-        },
-        {
-            "title": "Classroom Cleaning",
-            "date": date(2026, 12, 14),
-            "day": "Monday",
-            "category": "Activity",
-            "description": "Scheduled classroom cleaning activity.",
-        },
-        {
-            "title": "School Christmas Program",
-            "date": date(2026, 12, 18),
-            "day": "Friday",
-            "category": "School Event",
-            "description": "Annual school Christmas celebration.",
-        },
-    ]
+    if enrollment:
+        enrolled_section = enrollment.section
+        adviser = enrolled_section.adviser
+
+        section = {
+            "grade_level": enrolled_section.get_grade_level_display(),
+            "section_name": enrolled_section.name,
+            "school_year": (
+                enrolled_section.school_year.name
+                if enrolled_section.school_year
+                else "Not assigned"
+            ),
+            "adviser": (
+                adviser.get_full_name() or adviser.username
+                if adviser
+                else "No adviser assigned"
+            ),
+        }
+
+        events = (
+            SectionImportantDate.objects
+            .filter(
+                section=enrolled_section,
+                date__gte=timezone.localdate(),
+            )
+            .order_by("date", "title")
+        )
+
+    else:
+        section = {
+            "grade_level": "No section",
+            "section_name": "Not joined",
+            "school_year": "Not assigned",
+            "adviser": "No adviser assigned",
+        }
+
+        events = SectionImportantDate.objects.none()
 
     return render(
         request,
@@ -306,6 +397,7 @@ def important_dates(request):
             "events": events,
         }
     )
+
 
 
 # ==========================================================
@@ -450,6 +542,15 @@ def get_section_announcements(section):
 
     return SectionAnnouncement.objects.filter(section=section)
 
+def get_section_important_dates(section):
+    if not section:
+        return SectionImportantDate.objects.none()
+
+    return (
+        SectionImportantDate.objects
+        .filter(section=section)
+        .order_by("date", "title")
+    )
 
 def create_section(request):
     form = SectionForm(request.POST)
@@ -584,6 +685,60 @@ def delete_announcement(request, section):
         "Your announcement has been deleted successfully."
     )
 
+def create_important_date(request, section):
+    form = SectionImportantDateForm(request.POST)
+
+    if form.is_valid():
+        important_date = form.save(commit=False)
+        important_date.section = section
+        important_date.save()
+
+        messages.success(
+            request,
+            "Important date has been created successfully."
+        )
+
+        return form, True
+
+    return form, False
+
+def update_important_date(request, section):
+    important_date = get_object_or_404(
+        SectionImportantDate,
+        pk=request.POST.get("important_date_id"),
+        section=section
+    )
+
+    form = SectionImportantDateForm(
+        request.POST,
+        instance=important_date
+    )
+
+    if form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Important date has been updated successfully."
+        )
+
+        return form, important_date, True
+
+    return form, important_date, False
+
+def delete_important_date(request, section):
+    important_date = get_object_or_404(
+        SectionImportantDate,
+        pk=request.POST.get("important_date_id"),
+        section=section
+    )
+
+    important_date.delete()
+
+    messages.success(
+        request,
+        "Important date has been deleted successfully."
+    )
 
 # ==========================================================
 # TEACHER SECTION MANAGEMENT
@@ -595,17 +750,24 @@ def teacher_sections(request):
 
     section = get_teacher_section(request.user)
     announcements = get_section_announcements(section)
+    important_dates = get_section_important_dates(section)
 
     form = SectionForm()
     edit_form = SectionForm(instance=section) if section else None
 
     announcement_form = AnnouncementForm()
+    important_date_form = SectionImportantDateForm()
+    edit_important_date_form = None
     edit_announcement_form = None
 
     edit_modal_open = False
     announcement_modal_open = False
     edit_announcement_modal_open = False
     editing_announcement = None
+
+    important_date_modal_open = False
+    edit_important_date_modal_open = False
+    editing_important_date = None
 
     if request.method == "POST":
 
@@ -696,6 +858,29 @@ def teacher_sections(request):
 
             return redirect("sections:teacher_sections")
 
+        # CREATE IMPORTANT DATE
+        elif action == "create_important_date" and section:
+            important_date_form, success = create_important_date(request, section)
+
+            if success:
+                return redirect("sections:teacher_sections")
+
+            important_date_modal_open = True
+
+        # EDIT IMPORTANT DATE
+        elif action == "edit_important_date" and section:
+            (edit_important_date_form, editing_important_date, success) = update_important_date(request, section)
+
+            if success:
+                return redirect("sections:teacher_sections")
+
+            edit_important_date_modal_open = True
+
+        # DELETE IMPORTANT DATE
+        elif action == "delete_important_date" and section:
+            delete_important_date(request, section)
+            return redirect("sections:teacher_sections")
+
     # ==========================================
     # TEACHER SECTION PAGE
     # ==========================================
@@ -716,5 +901,12 @@ def teacher_sections(request):
             "editing_announcement": editing_announcement,
             "edit_announcement_form": edit_announcement_form,
             "edit_announcement_modal_open": edit_announcement_modal_open,
+
+            "important_dates": important_dates,
+            "important_date_form": important_date_form,
+            "important_date_modal_open": important_date_modal_open,
+            "editing_important_date": editing_important_date,
+            "edit_important_date_form": edit_important_date_form,
+            "edit_important_date_modal_open": edit_important_date_modal_open,
         }
     )

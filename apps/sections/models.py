@@ -194,3 +194,34 @@ class SectionAnnouncement(models.Model):
 
     def __str__(self):
         return self.title
+
+class SectionImportantDate(models.Model):
+
+    class Category(models.TextChoices):
+        EXAMINATION = "Examination", "Examination"
+        DEADLINE = "Deadline", "Deadline"
+        ACTIVITY = "Activity", "Activity"
+        SCHOOL_EVENT = "School Event", "School Event"
+
+    section = models.ForeignKey(
+        Section,
+        on_delete=models.CASCADE,
+        related_name="important_dates"
+    )
+
+    title = models.CharField(max_length=150)
+    date = models.DateField()
+    category = models.CharField(
+        max_length=30,
+        choices=Category.choices
+    )
+    description = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["date", "title"]
+
+    def __str__(self):
+        return self.title

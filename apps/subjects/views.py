@@ -9,8 +9,13 @@ from django.views.decorators.http import require_POST
 from .models import (
     Subject, Task, Enrollment,
     TaskAttachment, Submission, SubmissionFile,
+    SubjectSchedule,
 )
-from .forms import SubjectForm, TaskForm, SubmissionForm
+
+from .forms import (
+    SubjectForm, TaskForm, SubmissionForm,
+    SubjectScheduleForm,
+)
 
 
 # ==========================================================
@@ -56,6 +61,8 @@ def _get_teacher_overview_context(
 
     return {
         "subject": subject,
+        "schedules": subject.schedules.all(),
+        "schedule_form": SubjectScheduleForm(),
         "tasks": tasks,
         "task_form": task_form if task_form is not None else TaskForm(),
         "total_tasks": tasks.count(),
@@ -349,6 +356,106 @@ def teacher_subject_overview(request, subject_code):
         request,
         "subjects/subjects_overview_teacher.html",
         _get_teacher_overview_context(subject),
+    )
+
+# ==========================================================
+# TEACHER SUBJECT SCHEDULE
+# ==========================================================
+
+@login_required
+@require_POST
+def teacher_schedule_create(request, subject_code):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+    form = SubjectScheduleForm(request.POST)
+
+    if form.is_valid():
+        schedule = form.save(commit=False)
+        schedule.subject = subject
+        schedule.save()
+
+        messages.success(
+            request,
+            "Class schedule was successfully added."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_overview_context(subject)
+    context["schedule_form"] = form
+    context["show_schedule_modal"] = True
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
+    )
+
+
+@login_required
+@require_POST
+def teacher_schedule_edit(request, subject_code, schedule_id):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    schedule = get_object_or_404(
+        SubjectSchedule,
+        pk=schedule_id,
+        subject=subject,
+    )
+
+    form = SubjectScheduleForm(
+        request.POST,
+        instance=schedule,
+    )
+
+    if form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Class schedule was successfully updated."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_overview_context(subject)
+    context["edit_schedule"] = schedule
+    context["schedule_form"] = form
+    context["show_edit_schedule_modal"] = True
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
+    )
+
+
+@login_required
+@require_POST
+def teacher_schedule_delete(request, subject_code, schedule_id):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    schedule = get_object_or_404(
+        SubjectSchedule,
+        pk=schedule_id,
+        subject=subject,
+    )
+
+    schedule.delete()
+
+    messages.success(
+        request,
+        "Class schedule was successfully deleted."
+    )
+
+    return redirect(
+        "subjects:teacher_overview",
+        subject_code=subject.code,
     )
 
 

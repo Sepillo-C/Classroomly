@@ -2,7 +2,7 @@ from datetime import date
 
 from django import forms
 
-from .models import Section, SchoolYear, SectionAnnouncement
+from .models import ( Section, SchoolYear, SectionAnnouncement, SectionImportantDate, )
 
 
 class SectionForm(forms.ModelForm):
@@ -159,3 +159,49 @@ class AnnouncementForm(forms.ModelForm):
             )
 
         return message
+
+class SectionImportantDateForm(forms.ModelForm):
+
+    class Meta:
+        model = SectionImportantDate
+        fields = [
+            "title",
+            "date",
+            "category",
+            "description",
+        ]
+
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "placeholder": "Enter event title",
+                "maxlength": "150",
+            }),
+            "date": forms.DateInput(attrs={
+                "type": "date",
+            }),
+            "category": forms.Select(),
+            "description": forms.Textarea(attrs={
+                "placeholder": "Enter event description...",
+                "rows": 4,
+            }),
+        }
+
+    def clean_title(self):
+        title = self.cleaned_data["title"].strip()
+
+        if not title:
+            raise forms.ValidationError(
+                "Event title is required."
+            )
+
+        return title
+
+    def clean_description(self):
+        description = self.cleaned_data["description"].strip()
+
+        if not description:
+            raise forms.ValidationError(
+                "Event description is required."
+            )
+
+        return description

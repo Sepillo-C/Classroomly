@@ -1,4 +1,4 @@
-
+```html
 {% extends 'base.html' %}
 
 {% block title %}Class Schedule | Classroomly{% endblock %}
@@ -53,7 +53,9 @@
 
                 <div>
                     <p class="text-[11px] text-slate-400">Total Subjects</p>
-                    <h3 class="text-[20px] font-bold text-[#1E293B]">8</h3>
+                    <h3 class="text-[20px] font-bold text-[#1E293B]">
+                        {{ total_subjects }}
+                    </h3>
                 </div>
             </div>
         </div>
@@ -66,7 +68,9 @@
 
                 <div>
                     <p class="text-[11px] text-slate-400">School Days</p>
-                    <h3 class="text-[20px] font-bold text-[#1E293B]">5 Days</h3>
+                    <h3 class="text-[20px] font-bold text-[#1E293B]">
+                        {{ school_days }} Days
+                    </h3>
                 </div>
             </div>
         </div>
@@ -74,15 +78,17 @@
         <div class="bg-white border border-slate-200 rounded-xl p-5">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-lg bg-violet-50 flex items-center justify-center">
-                    <i data-lucide="map-pin" class="w-5 h-5 text-violet-600"></i>
+                    <i data-lucide="calendar-check" class="w-5 h-5 text-violet-600"></i>
                 </div>
 
-                <div>
-                    <p class="text-[11px] text-slate-400">Classroom</p>
-                    <h3 class="text-[20px] font-bold text-[#1E293B]">Room 204</h3>
-                </div>
+        <div>
+            <p class="text-[11px] text-slate-400">Scheduled Classes</p>
+                <h3 class="text-[20px] font-bold text-[#1E293B]">
+                    {{ total_classes }} Classes
+                </h3>
             </div>
         </div>
+    </div>
 
     </div>
 
@@ -97,7 +103,7 @@
                 </h3>
 
                 <p class="text-[11px] text-slate-400 mt-1">
-                    Your regular class schedule from Monday to Friday.
+                    Your class schedules for all enrolled subjects.
                 </p>
             </div>
 
@@ -111,330 +117,86 @@
         <!-- TABLE -->
         <div class="overflow-x-auto">
 
-            <table class="w-full min-w-[850px] text-left">
+            <table class="w-full min-w-[750px] text-left">
 
                 <thead class="bg-slate-50">
                     <tr class="text-[11px] text-slate-500 uppercase tracking-wide">
+                        <th class="px-5 py-4 font-semibold">Day</th>
                         <th class="px-5 py-4 font-semibold">Time</th>
-                        <th class="px-5 py-4 font-semibold">Monday</th>
-                        <th class="px-5 py-4 font-semibold">Tuesday</th>
-                        <th class="px-5 py-4 font-semibold">Wednesday</th>
-                        <th class="px-5 py-4 font-semibold">Thursday</th>
-                        <th class="px-5 py-4 font-semibold">Friday</th>
+                        <th class="px-5 py-4 font-semibold">Subject</th>
+                        <th class="px-5 py-4 font-semibold">Teacher</th>
+                        <th class="px-5 py-4 font-semibold">Room</th>
                     </tr>
                 </thead>
 
                 <tbody class="divide-y divide-slate-100 text-[12px]">
 
-                    <!-- 7:30 - 8:30 -->
-                    <tr>
-                        <td class="px-5 py-5 font-semibold text-slate-500 whitespace-nowrap">
-                            7:30 – 8:30
-                        </td>
+                    {% for schedule in schedules %}
 
-                        <td class="px-3 py-3">
-                            <div class="bg-blue-50 border-l-[3px] border-blue-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Mathematics</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Daniel Cruz</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 204</p>
-                            </div>
-                        </td>
+                        <tr class="hover:bg-slate-50/70 transition">
 
-                        <td class="px-3 py-3">
-                            <div class="bg-violet-50 border-l-[3px] border-violet-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Science</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Angela Reyes</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Laboratory 1</p>
-                            </div>
-                        </td>
+                            <td class="px-5 py-4 font-semibold text-[#1E293B] whitespace-nowrap">
+                                {{ schedule.get_day_of_week_display }}
+                            </td>
 
-                        <td class="px-3 py-3">
-                            <div class="bg-blue-50 border-l-[3px] border-blue-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Mathematics</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Daniel Cruz</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 204</p>
-                            </div>
-                        </td>
+                            <td class="px-5 py-4 text-slate-600 whitespace-nowrap">
+                                {{ schedule.start_time|time:"g:i A" }}
+                                –
+                                {{ schedule.end_time|time:"g:i A" }}
+                            </td>
 
-                        <td class="px-3 py-3">
-                            <div class="bg-emerald-50 border-l-[3px] border-emerald-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">English</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Sophia Garcia</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 205</p>
-                            </div>
-                        </td>
+                            <td class="px-5 py-4">
+                                <div class="font-semibold text-[#1E293B]">
+                                    {{ schedule.subject.name }}
+                                </div>
+                                <p class="text-[10px] text-slate-400 mt-1">
+                                    {{ schedule.subject.code }}
+                                </p>
+                            </td>
 
-                        <td class="px-3 py-3">
-                            <div class="bg-amber-50 border-l-[3px] border-amber-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Filipino</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Miguel Santos</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 203</p>
-                            </div>
-                        </td>
-                    </tr>
+                            <td class="px-5 py-4 text-slate-600">
+                                {% if schedule.subject.teacher.get_full_name %}
+                                    {{ schedule.subject.teacher.get_full_name }}
+                                {% else %}
+                                    {{ schedule.subject.teacher.username }}
+                                {% endif %}
+                            </td>
 
-                    <!-- 8:30 - 9:30 -->
-                    <tr>
-                        <td class="px-5 py-5 font-semibold text-slate-500 whitespace-nowrap">
-                            8:30 – 9:30
-                        </td>
+                            <td class="px-5 py-4 text-slate-500">
+                                {% if schedule.room %}
+                                    {{ schedule.room }}
+                                {% else %}
+                                    <span class="text-slate-400">Not assigned</span>
+                                {% endif %}
+                            </td>
 
-                        <td class="px-3 py-3">
-                            <div class="bg-violet-50 border-l-[3px] border-violet-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Science</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Angela Reyes</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Laboratory 1</p>
-                            </div>
-                        </td>
+                        </tr>
 
-                        <td class="px-3 py-3">
-                            <div class="bg-amber-50 border-l-[3px] border-amber-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Filipino</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Miguel Santos</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 203</p>
-                            </div>
-                        </td>
+                    {% empty %}
 
-                        <td class="px-3 py-3">
-                            <div class="bg-emerald-50 border-l-[3px] border-emerald-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">English</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Sophia Garcia</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 205</p>
-                            </div>
-                        </td>
+                        <tr>
+                            <td colspan="5" class="px-5 py-16 text-center">
 
-                        <td class="px-3 py-3">
-                            <div class="bg-blue-50 border-l-[3px] border-blue-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Mathematics</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Daniel Cruz</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 204</p>
-                            </div>
-                        </td>
+                                <div class="flex flex-col items-center">
 
-                        <td class="px-3 py-3">
-                            <div class="bg-violet-50 border-l-[3px] border-violet-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Science</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Angela Reyes</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Laboratory 1</p>
-                            </div>
-                        </td>
-                    </tr>
+                                    <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center mb-3">
+                                        <i data-lucide="calendar-x" class="w-6 h-6 text-[#2864F0]"></i>
+                                    </div>
 
-                    <!-- 9:30 - 10:00 BREAK -->
-                    <tr class="bg-slate-50/70">
-                        <td class="px-5 py-4 font-semibold text-slate-500 whitespace-nowrap">
-                            9:30 – 10:00
-                        </td>
+                                    <h4 class="text-[14px] font-semibold text-[#1E293B]">
+                                        No Class Schedule Yet
+                                    </h4>
 
-                        <td colspan="5" class="px-5 py-4 text-center">
-                            <div class="flex items-center justify-center gap-2 text-[11px] text-slate-400">
-                                <i data-lucide="coffee" class="w-4 h-4"></i>
-                                Morning Break
-                            </div>
-                        </td>
-                    </tr>
+                                    <p class="text-[12px] text-slate-400 mt-1 max-w-[320px]">
+                                        Your enrolled subjects do not have any class schedules available yet.
+                                    </p>
 
-                    <!-- 10:00 - 11:00 -->
-                    <tr>
-                        <td class="px-5 py-5 font-semibold text-slate-500 whitespace-nowrap">
-                            10:00 – 11:00
-                        </td>
+                                </div>
 
-                        <td class="px-3 py-3">
-                            <div class="bg-rose-50 border-l-[3px] border-rose-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Araling Panlipunan</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Carla Mendoza</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 206</p>
-                            </div>
-                        </td>
+                            </td>
+                        </tr>
 
-                        <td class="px-3 py-3">
-                            <div class="bg-cyan-50 border-l-[3px] border-cyan-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">ICT</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Adrian Flores</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Computer Lab</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-rose-50 border-l-[3px] border-rose-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Araling Panlipunan</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Carla Mendoza</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 206</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-cyan-50 border-l-[3px] border-cyan-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">ICT</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Adrian Flores</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Computer Lab</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-emerald-50 border-l-[3px] border-emerald-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">English</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Sophia Garcia</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 205</p>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- 11:00 - 12:00 -->
-                    <tr>
-                        <td class="px-5 py-5 font-semibold text-slate-500 whitespace-nowrap">
-                            11:00 – 12:00
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-cyan-50 border-l-[3px] border-cyan-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">ICT</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Adrian Flores</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Computer Lab</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-rose-50 border-l-[3px] border-rose-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Araling Panlipunan</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Carla Mendoza</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 206</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-cyan-50 border-l-[3px] border-cyan-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">ICT</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Adrian Flores</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Computer Lab</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-rose-50 border-l-[3px] border-rose-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Araling Panlipunan</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Carla Mendoza</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 206</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-cyan-50 border-l-[3px] border-cyan-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">ICT</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Adrian Flores</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Computer Lab</p>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- 12:00 - 1:00 LUNCH -->
-                    <tr class="bg-slate-50/70">
-                        <td class="px-5 py-4 font-semibold text-slate-500 whitespace-nowrap">
-                            12:00 – 1:00
-                        </td>
-
-                        <td colspan="5" class="px-5 py-4 text-center">
-                            <div class="flex items-center justify-center gap-2 text-[11px] text-slate-400">
-                                <i data-lucide="utensils" class="w-4 h-4"></i>
-                                Lunch Break
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- 1:00 - 2:00 -->
-                    <tr>
-                        <td class="px-5 py-5 font-semibold text-slate-500 whitespace-nowrap">
-                            1:00 – 2:00
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-amber-50 border-l-[3px] border-amber-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Filipino</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Miguel Santos</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 203</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-blue-50 border-l-[3px] border-blue-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Mathematics</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Daniel Cruz</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 204</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-amber-50 border-l-[3px] border-amber-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Filipino</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Miguel Santos</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 203</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-violet-50 border-l-[3px] border-violet-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Science</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Angela Reyes</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Laboratory 1</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-rose-50 border-l-[3px] border-rose-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Araling Panlipunan</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Carla Mendoza</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 206</p>
-                            </div>
-                        </td>
-                    </tr>
-
-                    <!-- 2:00 - 3:00 -->
-                    <tr>
-                        <td class="px-5 py-5 font-semibold text-slate-500 whitespace-nowrap">
-                            2:00 – 3:00
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-emerald-50 border-l-[3px] border-emerald-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">English</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Sophia Garcia</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 205</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-cyan-50 border-l-[3px] border-cyan-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">ICT</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Adrian Flores</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Computer Lab</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-blue-50 border-l-[3px] border-blue-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Mathematics</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Daniel Cruz</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 204</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-amber-50 border-l-[3px] border-amber-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Filipino</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Mr. Miguel Santos</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Room 203</p>
-                            </div>
-                        </td>
-
-                        <td class="px-3 py-3">
-                            <div class="bg-violet-50 border-l-[3px] border-violet-500 rounded-md p-3">
-                                <p class="font-semibold text-[#1E293B]">Science</p>
-                                <p class="text-[10px] text-slate-500 mt-1">Ms. Angela Reyes</p>
-                                <p class="text-[10px] text-slate-400 mt-1">Laboratory 1</p>
-                            </div>
-                        </td>
-                    </tr>
+                    {% endfor %}
 
                 </tbody>
 
@@ -444,7 +206,7 @@
 
         <div class="px-5 py-3 border-t border-slate-100">
             <p class="text-[10px] text-slate-400">
-                Note: This is a sample timetable for frontend development.
+                Schedules are based on the subjects you have enrolled in.
             </p>
         </div>
 
@@ -453,3 +215,4 @@
 </div>
 
 {% endblock %}
+```

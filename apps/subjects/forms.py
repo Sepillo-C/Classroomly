@@ -2,7 +2,7 @@ import re
 
 from django import forms
 
-from .models import Subject, Task, Submission
+from .models import Subject, Task, Submission, SubjectSchedule
 
 
 # ==========================================================
@@ -287,3 +287,57 @@ class SubmissionForm(forms.ModelForm):
         )
 
         return validate_uploaded_files(uploaded_files)
+
+# ==========================================================
+# SUBJECT SCHEDULE FORM
+# ==========================================================
+
+class SubjectScheduleForm(forms.ModelForm):
+
+    class Meta:
+        model = SubjectSchedule
+        fields = [
+            "day_of_week",
+            "start_time",
+            "end_time",
+            "room",
+        ]
+
+        widgets = {
+            "day_of_week": forms.Select(attrs={
+                "class": "w-full h-[42px] px-[12px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none focus:border-[#2864F0]",
+            }),
+            "start_time": forms.TimeInput(
+                format="%H:%M",
+                attrs={
+                    "type": "time",
+                    "class": "w-full h-[42px] px-[12px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none focus:border-[#2864F0]",
+                },
+            ),
+            "end_time": forms.TimeInput(
+                format="%H:%M",
+                attrs={
+                    "type": "time",
+                    "class": "w-full h-[42px] px-[12px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none focus:border-[#2864F0]",
+                },
+            ),
+            "room": forms.TextInput(attrs={
+                "placeholder": "e.g. Room 201 (optional)",
+                "maxlength": 100,
+                "class": "w-full h-[42px] px-[12px] border border-[#E2E8F0] rounded-[8px] text-[13px] text-[#1E293B] outline-none focus:border-[#2864F0]",
+            }),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        start_time = cleaned_data.get("start_time")
+        end_time = cleaned_data.get("end_time")
+
+        if start_time and end_time and end_time <= start_time:
+            self.add_error(
+                "end_time",
+                "End time must be later than start time."
+            )
+
+        return cleaned_data
