@@ -72,22 +72,12 @@
     window.openEditTaskModal = function (button) {
         if (!button) return;
 
-        const modal = document.getElementById("editTaskModal");
         const form = document.getElementById("editTaskForm");
-
         const titleInput = document.getElementById("editTaskTitle");
-        const instructionsInput = document.getElementById(
-            "editTaskInstructions"
-        );
+        const instructionsInput = document.getElementById("editTaskInstructions");
         const dueDateInput = document.getElementById("editTaskDueDate");
 
-        if (
-            !modal ||
-            !form ||
-            !titleInput ||
-            !instructionsInput ||
-            !dueDateInput
-        ) {
+        if (!form || !titleInput || !instructionsInput || !dueDateInput) {
             console.error("Edit task modal elements are missing.");
             return;
         }
@@ -105,7 +95,6 @@
         instructionsInput.value = button.dataset.taskInstructions || "";
         dueDateInput.value = button.dataset.taskDueDate || "";
 
-        // Clear previously selected new attachments.
         const editFileInput = getEditFileInput();
 
         if (editFileInput) {
@@ -118,6 +107,79 @@
 
     window.closeEditTaskModal = function () {
         closeModal("editTaskModal");
+    };
+
+
+    // ==========================================
+    // SUBJECT ANNOUNCEMENT MODAL
+    // ==========================================
+
+    window.openAnnouncementModal = function () {
+        const form = document.getElementById("announcementForm");
+
+        if (!form) {
+            console.error("Announcement form is missing.");
+            return;
+        }
+
+        const modalTitle = document.getElementById("announcementModalTitle");
+
+        form.reset();
+
+        if (form.dataset.createUrl) {
+            form.action = form.dataset.createUrl;
+        } else {
+            console.error("Announcement create URL is missing.");
+        }
+
+        if (modalTitle) {
+            modalTitle.textContent = "Create Announcement";
+        }
+
+        openModal("announcementModal");
+    };
+
+    window.openEditAnnouncementModal = function (button) {
+        if (!button) return;
+
+        const form = document.getElementById("announcementForm");
+
+        if (!form) {
+            console.error("Announcement form is missing.");
+            return;
+        }
+
+        const editUrl = button.dataset.editUrl;
+
+        if (!editUrl) {
+            console.error("Announcement edit URL is missing.");
+            return;
+        }
+
+        const modalTitle = document.getElementById("announcementModalTitle");
+
+        const titleInput = form.querySelector('[name="title"]');
+        const messageInput = form.querySelector('[name="message"]');
+
+        form.action = editUrl;
+
+        if (titleInput) {
+            titleInput.value = button.dataset.title || "";
+        }
+
+        if (messageInput) {
+            messageInput.value = button.dataset.message || "";
+        }
+
+        if (modalTitle) {
+            modalTitle.textContent = "Edit Announcement";
+        }
+
+        openModal("announcementModal");
+    };
+
+    window.closeAnnouncementModal = function () {
+        closeModal("announcementModal");
     };
 
 
@@ -289,7 +351,6 @@
                 updateFilePreview(input);
             });
 
-            // Optional drag-and-drop support.
             const dropZone = input.dataset.dropzone
                 ? document.getElementById(input.dataset.dropzone)
                 : null;
@@ -341,7 +402,6 @@
             });
         });
 
-        // Clear all buttons.
         const clearTaskFilesButton = document.getElementById(
             "task-clear-files"
         );
@@ -471,6 +531,7 @@
         const subjectModal = document.getElementById("subjectModal");
         const taskModal = document.getElementById("taskModal");
         const editTaskModal = document.getElementById("editTaskModal");
+        const announcementModal = document.getElementById("announcementModal");
 
         if (subjectModal && subjectModal.dataset.show === "true") {
             openModal("subjectModal");
@@ -482,6 +543,10 @@
 
         if (editTaskModal && editTaskModal.dataset.show === "true") {
             openModal("editTaskModal");
+        }
+
+        if (announcementModal && announcementModal.dataset.show === "true") {
+            openModal("announcementModal");
         }
 
         initializeTaskFileUploads();
@@ -511,18 +576,13 @@
             return;
         }
 
-        if (event.target.id === "subjectModal") {
-            closeModal("subjectModal");
-            return;
-        }
-
-        if (event.target.id === "taskModal") {
-            closeModal("taskModal");
-            return;
-        }
-
-        if (event.target.id === "editTaskModal") {
-            closeModal("editTaskModal");
+        if (
+            event.target.id === "subjectModal" ||
+            event.target.id === "taskModal" ||
+            event.target.id === "editTaskModal" ||
+            event.target.id === "announcementModal"
+        ) {
+            closeModal(event.target.id);
             return;
         }
 
@@ -587,6 +647,7 @@
         closeModal("subjectModal");
         closeModal("taskModal");
         closeModal("editTaskModal");
+        closeModal("announcementModal");
         closeDeleteModal();
     });
 

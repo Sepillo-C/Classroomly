@@ -4,7 +4,30 @@ from . import views
 app_name = "announcements"
 
 urlpatterns = [
-    # Student section announcements
+    # ======================================================
+    # TEACHER SUBJECT ANNOUNCEMENTS
+    # ======================================================
+
+    path(
+        "teacher/<slug:subject_code>/add/",
+        views.teacher_announcement_create,
+        name="teacher_announcement_create",
+    ),
+    path(
+        "teacher/<slug:subject_code>/<int:announcement_id>/edit/",
+        views.teacher_announcement_edit,
+        name="teacher_announcement_edit",
+    ),
+    path(
+        "teacher/<slug:subject_code>/<int:announcement_id>/delete/",
+        views.teacher_announcement_delete,
+        name="teacher_announcement_delete",
+    ),
+
+    # ======================================================
+    # STUDENT SECTION ANNOUNCEMENTS
+    # ======================================================
+
     path(
         "section/",
         views.section_announcements,
@@ -16,7 +39,10 @@ urlpatterns = [
         name="section_announcement_detail",
     ),
 
-    # Student subject announcements
+    # ======================================================
+    # STUDENT SUBJECT ANNOUNCEMENTS
+    # ======================================================
+
     path(
         "<slug:subject_code>/",
         views.subject_announcements,

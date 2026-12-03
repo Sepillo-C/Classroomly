@@ -17,6 +17,9 @@ from .forms import (
     SubjectScheduleForm,
 )
 
+from apps.announcements.models import SubjectAnnouncement
+from apps.announcements.forms import SubjectAnnouncementForm
+
 
 # ==========================================================
 # HELPERS
@@ -49,6 +52,11 @@ def _get_teacher_overview_context(
     edit_task=None,
     edit_task_form=None,
     show_edit_modal=False,
+    announcement_form=None,
+    show_announcement_modal=False,
+    edit_announcement=None,
+    edit_announcement_form=None,
+    show_edit_announcement_modal=False,
 ):
     tasks = subject.tasks.all().prefetch_related(
         "attachments",
@@ -58,6 +66,8 @@ def _get_teacher_overview_context(
     published_tasks = tasks.filter(
         status=Task.Status.PUBLISHED
     ).count()
+
+    announcements = subject.announcements.all()
 
     return {
         "subject": subject,
@@ -79,6 +89,23 @@ def _get_teacher_overview_context(
             else TaskForm(instance=edit_task) if edit_task else None
         ),
         "show_edit_modal": show_edit_modal,
+
+        # SUBJECT ANNOUNCEMENTS
+        "announcements": announcements,
+        "announcement_form": (
+            announcement_form
+            if announcement_form is not None
+            else SubjectAnnouncementForm()
+        ),
+        "show_announcement_modal": show_announcement_modal,
+        "edit_announcement": edit_announcement,
+        "edit_announcement_form": (
+            edit_announcement_form
+            if edit_announcement_form is not None
+            else SubjectAnnouncementForm(instance=edit_announcement)
+            if edit_announcement else None
+        ),
+        "show_edit_announcement_modal": show_edit_announcement_modal,
     }
 
 
@@ -209,7 +236,6 @@ def subject_tasks(request, subject_code):
     )
 
 
-
 @login_required
 def subject_task_detail(request, subject_code, task_id):
     subject = _get_enrolled_subject_or_404(request, subject_code)
@@ -272,7 +298,6 @@ def subject_task_detail(request, subject_code, task_id):
     else:
         form = SubmissionForm(instance=submission)
 
-    # Refresh submission so the latest saved grade and feedback are displayed.
     if submission:
         submission.refresh_from_db()
 
@@ -357,6 +382,121 @@ def teacher_subject_overview(request, subject_code):
         "subjects/subjects_overview_teacher.html",
         _get_teacher_overview_context(subject),
     )
+
+
+# ==========================================================
+# TEACHER SUBJECT ANNOUNCEMENTS
+# ==========================================================
+
+@login_required
+@require_POST
+def teacher_announcement_create(request, subject_code):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    form = SubjectAnnouncementForm(request.POST)
+
+    if form.is_valid():
+        announcement = form.save(commit=False)
+        announcement.subject = subject
+        announcement.save()
+
+        messages.success(
+            request,
+            "Announcement was successfully published."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_overview_context(
+        subject,
+        announcement_form=form,
+        show_announcement_modal=True,
+    )
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
+    )
+
+
+@login_required
+@require_POST
+def teacher_announcement_edit(
+    request,
+    subject_code,
+    announcement_id,
+):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    announcement = get_object_or_404(
+        SubjectAnnouncement,
+        pk=announcement_id,
+        subject=subject,
+    )
+
+    form = SubjectAnnouncementForm(
+        request.POST,
+        instance=announcement,
+    )
+
+    if form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Announcement was successfully updated."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_overview_context(
+        subject,
+        edit_announcement=announcement,
+        edit_announcement_form=form,
+        show_edit_announcement_modal=True,
+    )
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
+    )
+
+
+@login_required
+@require_POST
+def teacher_announcement_delete(
+    request,
+    subject_code,
+    announcement_id,
+):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    announcement = get_object_or_404(
+        SubjectAnnouncement,
+        pk=announcement_id,
+        subject=subject,
+    )
+
+    announcement.delete()
+
+    messages.success(
+        request,
+        "Announcement was successfully deleted."
+    )
+
+    return redirect(
+        "subjects:teacher_overview",
+        subject_code=subject.code,
+    )
+
 
 # ==========================================================
 # TEACHER SUBJECT SCHEDULE

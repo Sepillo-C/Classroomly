@@ -1,21 +1,19 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Announcements · {{ subject.name }} | Classroomly{% endblock %}
 
 {% block content %}
 
-<div class="min-h-screen bg-slate-50 px-5 py-6 md:px-8">
+<div class="min-h-screen bg-[#F5F7FB] px-5 py-6 md:px-8">
 
-    <!-- STICKY BACK BUTTON AND SUBJECT HEADER -->
-    <div class="sticky top-0 z-20 bg-slate-50 pb-3">
+    <!-- STICKY SUBJECT HEADER -->
+    <div class="sticky top-0 z-20 bg-[#F5F7FB] pb-4">
 
-        <!-- Back button -->
         <a
             href="{% url 'subjects:detail' subject.code %}"
-            class="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 transition hover:text-blue-600"
+            class="mb-3 inline-flex items-center gap-2 text-xs font-semibold text-[#718096] transition hover:text-[#2864F0]"
         >
-            <i data-lucide="arrow-left" class="h-3.5 w-3.5"></i>
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
             Back to overview
         </a>
 
@@ -24,83 +22,162 @@
     </div>
 
     <!-- PAGE HEADING -->
-    <div class="mt-2">
-        <h2 class="text-xl font-bold text-slate-800">
-            Announcements
-        </h2>
+    <div class="mb-5 mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
 
-        <p class="mt-1 text-xs text-slate-500">
-            Stay updated with the latest announcements from your teacher.
-        </p>
+        <div>
+            <div class="mb-2 flex items-center gap-2">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#2864F0]">
+                    <i data-lucide="megaphone" class="h-4 w-4"></i>
+                </span>
+
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#2864F0]">
+                    Class updates
+                </span>
+            </div>
+
+            <h2 class="text-2xl font-bold tracking-tight text-[#1E293B]">
+                Announcements
+            </h2>
+
+            <p class="mt-1 text-sm text-[#718096]">
+                Stay updated with the latest announcements from your teacher.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs font-medium text-[#718096]">
+            <i data-lucide="bell" class="h-4 w-4"></i>
+            <span>Subject announcements</span>
+        </div>
+
     </div>
 
     <!-- ANNOUNCEMENTS LIST -->
-    <div class="mt-3 space-y-3">
+    <div class="space-y-3">
 
         {% for announcement in announcements %}
 
         <a
             href="{% url 'announcements:announcement_detail' subject.code announcement.id %}"
-            class="block rounded-xl border border-slate-100 bg-white p-4 shadow-sm transition hover:border-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="group block rounded-xl border bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md
+            {% if not announcement.is_read %}
+                border-blue-200
+            {% else %}
+                border-[#E2E8F0]
+            {% endif %}"
         >
 
-            <!-- Announcement Header -->
-            <div class="flex items-start justify-between gap-4">
+            <!-- CARD HEADER -->
+            <div class="flex items-start gap-3">
 
-                <div class="flex min-w-0 items-center gap-2">
-
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl
                     {% if not announcement.is_read %}
-                        <span
-                            class="h-2 w-2 shrink-0 rounded-full bg-blue-600"
-                            aria-label="Unread announcement"
-                        ></span>
-                    {% endif %}
+                        bg-[#EEF4FF] text-[#2864F0]
+                    {% else %}
+                        bg-slate-100 text-slate-500
+                    {% endif %}">
+                    <i data-lucide="megaphone" class="h-[18px] w-[18px]"></i>
+                </div>
 
-                    <h3 class="text-sm font-bold text-slate-800">
-                        {{ announcement.title }}
-                    </h3>
+                <div class="min-w-0 flex-1">
+
+                    <div class="flex flex-wrap items-center gap-2">
+
+                        <h3 class="text-sm font-bold text-[#1E293B] transition group-hover:text-[#2864F0]">
+                            {{ announcement.title }}
+                        </h3>
+
+                        {% if not announcement.is_read %}
+                            <span class="rounded-full bg-[#EEF4FF] px-2 py-0.5 text-[10px] font-bold text-[#2864F0]">
+                                NEW
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#718096]">
+
+                        <span class="inline-flex items-center gap-1.5">
+                            <i data-lucide="user-round" class="h-3.5 w-3.5"></i>
+                            {{ announcement.teacher }}
+                        </span>
+
+                        <span class="text-slate-300">•</span>
+
+                        <span class="inline-flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="h-3.5 w-3.5"></i>
+                            {{ announcement.published_at }}
+                        </span>
+
+                    </div>
 
                 </div>
 
-                {% if announcement.is_read %}
-                    <span class="shrink-0 text-xs font-semibold text-slate-400">
-                        Read
-                    </span>
-                {% else %}
-                    <span class="shrink-0 text-xs font-semibold text-blue-600">
-                        Unread
-                    </span>
-                {% endif %}
+                <div class="hidden shrink-0 sm:block">
+                    {% if announcement.is_read %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">
+                            <i data-lucide="check" class="h-3 w-3"></i>
+                            Read
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-semibold text-blue-600">
+                            <span class="h-1.5 w-1.5 rounded-full bg-blue-600"></span>
+                            Unread
+                        </span>
+                    {% endif %}
+                </div>
 
             </div>
 
-            <!-- Teacher and Date -->
-            <p class="mt-2 text-xs text-slate-500">
-                {{ announcement.teacher }} · {{ announcement.published_at }}
-            </p>
+            <!-- ANNOUNCEMENT PREVIEW -->
+            <div class="ml-0 mt-4 sm:ml-[52px]">
 
-            <!-- Announcement Content -->
-            <p class="mt-2 text-xs leading-relaxed text-slate-500">
-                {{ announcement.content }}
-            </p>
+                <p class="line-clamp-3 text-[13px] leading-6 text-slate-600">
+                    {{ announcement.content }}
+                </p>
 
-            <!-- Attachments -->
-            {% if announcement.attachments %}
-            <div class="mt-3 flex items-center gap-2 text-xs text-slate-500">
-                <i data-lucide="paperclip" class="h-3.5 w-3.5"></i>
-                <span>
-                    {{ announcement.attachments|length }} attachment{{ announcement.attachments|length|pluralize }}
-                </span>
+                <!-- ATTACHMENTS AND VIEW LINK -->
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+
+                    {% if announcement.attachments %}
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <i data-lucide="paperclip" class="h-3.5 w-3.5"></i>
+                            {{ announcement.attachments|length }} attachment{{ announcement.attachments|length|pluralize }}
+                        </span>
+                    {% else %}
+                        <span class="text-xs text-slate-400">
+                            Announcement
+                        </span>
+                    {% endif %}
+
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#2864F0] transition group-hover:gap-2">
+                        View announcement
+                        <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                    </span>
+
+                </div>
+
             </div>
-            {% endif %}
 
         </a>
 
         {% empty %}
 
-        <p class="text-sm text-slate-500">
-            No announcements available.
-        </p>
+        <!-- EMPTY STATE -->
+        <div class="rounded-xl border border-dashed border-slate-200 bg-white px-5 py-14 text-center">
+
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF4FF] text-[#2864F0]">
+                <i data-lucide="megaphone" class="h-6 w-6"></i>
+            </div>
+
+            <h3 class="mt-4 text-sm font-bold text-[#1E293B]">
+                No announcements yet
+            </h3>
+
+            <p class="mx-auto mt-1.5 max-w-xs text-xs leading-5 text-[#718096]">
+                Your teacher hasn't posted any announcements for this subject. Check back later for updates.
+            </p>
+
+        </div>
 
         {% endfor %}
 

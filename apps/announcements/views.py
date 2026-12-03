@@ -1,11 +1,21 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
+from django.views.decorators.http import require_POST
 
-from apps.subjects.views import _get_enrolled_subject_or_404
+from apps.subjects.views import (
+    _get_enrolled_subject_or_404,
+    _get_teacher_subject_or_404,
+    _get_teacher_overview_context,
+)
 from apps.sections.models import SectionEnrollment
 
-from .models import SectionAnnouncement
+from .models import SectionAnnouncement, SubjectAnnouncement
+from .forms import (
+    AnnouncementForm,
+    SubjectAnnouncementForm,
+)
 
 
 # ==========================================================
@@ -27,6 +37,165 @@ def get_student_section_enrollment(request):
 
 
 # ==========================================================
+# TEACHER SUBJECT ANNOUNCEMENT CONTEXT
+# ==========================================================
+
+def _get_teacher_announcement_context(
+    subject,
+    form=None,
+    edit_announcement=None,
+    show_announcement_modal=False,
+):
+    context = _get_teacher_overview_context(subject)
+
+    context.update({
+        "announcements": (
+            SubjectAnnouncement.objects
+            .filter(subject=subject)
+            .order_by("-created_at")
+        ),
+        "announcement_form": (
+            form if form is not None else SubjectAnnouncementForm()
+        ),
+        "edit_announcement": edit_announcement,
+        "show_announcement_modal": show_announcement_modal,
+    })
+
+    return context
+
+
+# ==========================================================
+# TEACHER CREATE SUBJECT ANNOUNCEMENT
+# ==========================================================
+
+@login_required
+@require_POST
+def teacher_announcement_create(request, subject_code):
+    subject = _get_teacher_subject_or_404(
+        request,
+        subject_code,
+    )
+
+    form = SubjectAnnouncementForm(request.POST)
+
+    if form.is_valid():
+        announcement = form.save(commit=False)
+        announcement.subject = subject
+        announcement.save()
+
+        messages.success(
+            request,
+            "Announcement was successfully published."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_announcement_context(
+        subject,
+        form=form,
+        show_announcement_modal=True,
+    )
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
+    )
+
+
+# ==========================================================
+# TEACHER EDIT SUBJECT ANNOUNCEMENT
+# ==========================================================
+
+@login_required
+@require_POST
+def teacher_announcement_edit(
+    request,
+    subject_code,
+    announcement_id,
+):
+    subject = _get_teacher_subject_or_404(
+        request,
+        subject_code,
+    )
+
+    announcement = get_object_or_404(
+        SubjectAnnouncement,
+        pk=announcement_id,
+        subject=subject,
+    )
+
+    form = SubjectAnnouncementForm(
+        request.POST,
+        instance=announcement,
+    )
+
+    if form.is_valid():
+        form.save()
+
+        messages.success(
+            request,
+            "Announcement was successfully updated."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_announcement_context(
+        subject,
+        form=form,
+        edit_announcement=announcement,
+        show_announcement_modal=True,
+    )
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
+    )
+
+
+# ==========================================================
+# TEACHER DELETE SUBJECT ANNOUNCEMENT
+# ==========================================================
+
+@login_required
+@require_POST
+def teacher_announcement_delete(
+    request,
+    subject_code,
+    announcement_id,
+):
+    subject = _get_teacher_subject_or_404(
+        request,
+        subject_code,
+    )
+
+    announcement = get_object_or_404(
+        SubjectAnnouncement,
+        pk=announcement_id,
+        subject=subject,
+    )
+
+    announcement.delete()
+
+    messages.success(
+        request,
+        "Announcement was successfully deleted."
+    )
+
+    return redirect(
+        "subjects:teacher_overview",
+        subject_code=subject.code,
+    )
+
+
+# ==========================================================
 # STUDENT SUBJECT ANNOUNCEMENTS
 # ==========================================================
 
@@ -37,12 +206,18 @@ def subject_announcements(request, subject_code):
         subject_code,
     )
 
+    announcements = (
+        SubjectAnnouncement.objects
+        .filter(subject=subject)
+        .order_by("-created_at")
+    )
+
     return render(
         request,
         "announcements/list_student.html",
         {
             "subject": subject,
-            "announcements": [],
+            "announcements": announcements,
             "page_title": "Announcements",
         },
     )
@@ -53,13 +228,31 @@ def subject_announcements(request, subject_code):
 # ==========================================================
 
 @login_required
-def announcement_detail(request, subject_code, announcement_id):
-    _get_enrolled_subject_or_404(
+def announcement_detail(
+    request,
+    subject_code,
+    announcement_id,
+):
+    subject = _get_enrolled_subject_or_404(
         request,
         subject_code,
     )
 
-    raise Http404("Announcement not found.")
+    announcement = get_object_or_404(
+        SubjectAnnouncement,
+        pk=announcement_id,
+        subject=subject,
+    )
+
+    return render(
+        request,
+        "announcements/detail_student.html",
+        {
+            "subject": subject,
+            "announcement": announcement,
+            "page_title": "Announcement Details",
+        },
+    )
 
 
 # ==========================================================
@@ -88,16 +281,14 @@ def section_announcements(request):
             "section_name": enrolled_section.name,
         }
 
-    context = {
-        "section": section,
-        "announcements": announcements,
-        "page_title": "Section Announcements",
-    }
-
     return render(
         request,
         "announcements/list_section_student.html",
-        context,
+        {
+            "section": section,
+            "announcements": announcements,
+            "page_title": "Section Announcements",
+        },
     )
 
 
@@ -106,11 +297,16 @@ def section_announcements(request):
 # ==========================================================
 
 @login_required
-def section_announcement_detail(request, announcement_id):
+def section_announcement_detail(
+    request,
+    announcement_id,
+):
     enrollment = get_student_section_enrollment(request)
 
     if not enrollment:
-        raise Http404("You are not enrolled in a section.")
+        raise Http404(
+            "You are not enrolled in a section."
+        )
 
     enrolled_section = enrollment.section
 
@@ -126,14 +322,12 @@ def section_announcement_detail(request, announcement_id):
         "section_name": enrolled_section.name,
     }
 
-    context = {
-        "section": section,
-        "announcement": announcement,
-        "page_title": "Announcement Details",
-    }
-
     return render(
         request,
         "announcements/detail_section_student.html",
-        context,
+        {
+            "section": section,
+            "announcement": announcement,
+            "page_title": "Announcement Details",
+        },
     )
