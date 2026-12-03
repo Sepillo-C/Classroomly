@@ -2,8 +2,8 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
-from apps.sections.models import SectionEnrollment, SectionAnnouncement
-
+from apps.sections.models import SectionEnrollment
+from apps.announcements.models import SectionAnnouncement
 
 @login_required
 def dashboard(request):

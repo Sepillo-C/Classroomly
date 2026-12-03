@@ -1,3 +1,4 @@
+
 from datetime import date
 from functools import wraps
 
@@ -13,17 +14,18 @@ from django.shortcuts import render, redirect, get_object_or_404
 from .models import (
     Section,
     SectionEnrollment,
-    SectionAnnouncement,
     ClassSchedule,
     ImportantDate,
 )
 
 from .forms import (
     SectionForm,
-    AnnouncementForm,
     ClassScheduleForm,
     ImportantDateForm,
 )
+
+from apps.announcements.models import SectionAnnouncement
+from apps.announcements.forms import AnnouncementForm
 
 from apps.subjects.models import Enrollment, SubjectSchedule
 

@@ -1,11 +1,10 @@
-
 from django.urls import path
 from . import views
 
 app_name = "announcements"
 
 urlpatterns = [
-    # Section announcements
+    # Student section announcements
     path(
         "section/",
         views.section_announcements,
@@ -17,7 +16,7 @@ urlpatterns = [
         name="section_announcement_detail",
     ),
 
-    # Subject announcements
+    # Student subject announcements
     path(
         "<slug:subject_code>/",
         views.subject_announcements,
