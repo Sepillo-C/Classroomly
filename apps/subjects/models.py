@@ -202,3 +202,33 @@ class SubmissionFile(models.Model):
 
     def __str__(self):
         return self.file.name
+
+class SubjectSchedule(models.Model):
+
+    class DayOfWeek(models.TextChoices):
+        MONDAY = "monday", "Monday"
+        TUESDAY = "tuesday", "Tuesday"
+        WEDNESDAY = "wednesday", "Wednesday"
+        THURSDAY = "thursday", "Thursday"
+        FRIDAY = "friday", "Friday"
+        SATURDAY = "saturday", "Saturday"
+        SUNDAY = "sunday", "Sunday"
+
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.CASCADE,
+        related_name="schedules",
+    )
+    day_of_week = models.CharField(
+        max_length=10,
+        choices=DayOfWeek.choices,
+    )
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    room = models.CharField(max_length=100, blank=True)
+
+    class Meta:
+        ordering = ["day_of_week", "start_time"]
+
+    def __str__(self):
+        return f"{self.subject.name} - {self.get_day_of_week_display()}"

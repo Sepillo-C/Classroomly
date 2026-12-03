@@ -124,7 +124,6 @@ class Section(models.Model):
         ]
 
     def save(self, *args, **kwargs):
-        # Preserve the original enrollment code when editing.
         if self.pk:
             original_code = (
                 Section.objects
@@ -291,7 +290,9 @@ class ImportantDate(models.Model):
     )
 
     description = models.TextField(blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["date", "title"]

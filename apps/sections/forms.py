@@ -282,3 +282,13 @@ class ImportantDateForm(forms.ModelForm):
             )
 
         return title
+
+    def clean_description(self):
+        description = self.cleaned_data["description"].strip()
+
+        if not description:
+            raise forms.ValidationError(
+                "Event description is required."
+            )
+
+        return description

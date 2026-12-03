@@ -500,6 +500,7 @@
                 </div>
                 {% endif %}
             </section>
+
         </div>
     </div>
 </div>
@@ -508,7 +509,8 @@
 {% if section %}
 
 <!-- EDIT SECTION MODAL -->
-<div id="editSectionModal"
+<div
+    id="editSectionModal"
     class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
     data-modal {% if edit_modal_open %}data-reopen="true"{% endif %}>
     <div class="w-full max-w-[480px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
@@ -518,7 +520,8 @@
                 <h2 class="text-[17px] font-bold text-[#1E293B]">Edit Advisory Class</h2>
                 <p class="text-[12px] text-[#718096] mt-[3px]">Update your section information.</p>
             </div>
-            <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569]">
+
+            <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569] transition-colors">
                 <i data-lucide="x" class="w-[17px] h-[17px]"></i>
             </button>
         </div>
@@ -593,17 +596,26 @@
             </div>
 
             <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
-                <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
-                <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
-                    <i data-lucide="save" class="w-[14px] h-[14px]"></i> Save Changes
+                <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors">
+                    Cancel
+                </button>
+
+                <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold transition-colors">
+                    <i data-lucide="save" class="w-[14px] h-[14px]"></i>
+                    Save Changes
                 </button>
             </div>
         </form>
     </div>
 </div>
 
+
 <!-- DELETE SECTION MODAL -->
-<div id="deleteSectionModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
+<div
+    id="deleteSectionModal"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+    data-modal
+>
     <div class="w-full max-w-[420px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
         <div class="px-[24px] pt-[25px] pb-[20px] text-center">
             <div class="w-[52px] h-[52px] rounded-full bg-red-50 flex items-center justify-center mx-auto mb-[15px]">
@@ -622,9 +634,13 @@
             {% csrf_token %}
             <input type="hidden" name="action" value="delete">
             <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
-                <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
-                <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
-                    <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i> Delete Section
+                <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors">
+                    Cancel
+                </button>
+
+                <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold transition-colors">
+                    <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                    Delete Section
                 </button>
             </div>
         </form>
@@ -955,9 +971,13 @@
             </div>
 
             <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
-                <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
-                <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
-                    <i data-lucide="send" class="w-[14px] h-[14px]"></i> Post Announcement
+                <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors">
+                    Cancel
+                </button>
+
+                <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold transition-colors">
+                    <i data-lucide="send" class="w-[14px] h-[14px]"></i>
+                    Post Announcement
                 </button>
             </div>
         </form>
@@ -1042,17 +1062,22 @@
             <input type="hidden" name="announcement_id" value="{{ announcement.pk }}">
 
             <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
-                <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
-                <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
-                    <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i> Delete
+
+                <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">
+                    Cancel
                 </button>
+
+                <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
+                    <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                    Delete
+                </button>
+
             </div>
         </form>
     </div>
 </div>
 
 {% endfor %}
-
 {% endif %}
 
 {% endblock %}

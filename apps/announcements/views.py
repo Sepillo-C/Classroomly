@@ -1,7 +1,10 @@
+
+from django.contrib.auth.decorators import login_required
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 
 from apps.subjects.views import _get_enrolled_subject_or_404
+from apps.sections.models import SectionEnrollment, SectionAnnouncement
 
 
 # ==========================================================
@@ -61,39 +64,21 @@ ANNOUNCEMENTS = {
 
 
 # ==========================================================
-# STUDENT SECTION ANNOUNCEMENT DATA
+# STUDENT SECTION ENROLLMENT HELPER
 # ==========================================================
 
-SECTION_ANNOUNCEMENTS = {
-    "G10-A": [
-        {
-            "id": 1,
-            "title": "Adjusted Dismissal Schedule",
-            "author": "Ms. Priya Nair",
-            "published_at": "November 28, 2026 · 9:00 AM",
-            "sort_date": "2026-11-28T09:00:00",
-            "content": (
-                "Please be informed that our dismissal time today "
-                "will be adjusted. Kindly wait for further instructions "
-                "from your class adviser."
-            ),
-            "attachments": [],
-        },
-        {
-            "id": 2,
-            "title": "Parent-Teacher Conference",
-            "author": "Ms. Priya Nair",
-            "published_at": "November 27, 2026 · 2:30 PM",
-            "sort_date": "2026-11-27T14:30:00",
-            "content": (
-                "A parent-teacher conference will be held next week. "
-                "Please inform your parents or guardians and wait "
-                "for the official schedule."
-            ),
-            "attachments": [],
-        },
-    ],
-}
+def get_student_section_enrollment(request):
+    return (
+        SectionEnrollment.objects
+        .filter(student=request.user)
+        .select_related(
+            "section",
+            "section__school_year",
+            "section__adviser",
+        )
+        .order_by("-enrolled_at")
+        .first()
+    )
 
 
 # ==========================================================
@@ -178,34 +163,30 @@ def announcement_detail(request, subject_code, announcement_id):
 # STUDENT SECTION ANNOUNCEMENTS VIEW
 # ==========================================================
 
+@login_required
 def section_announcements(request):
-    section_code = "G10-A"
+    enrollment = get_student_section_enrollment(request)
 
-    announcements = list(
-        SECTION_ANNOUNCEMENTS.get(section_code, [])
-    )
+    announcements = SectionAnnouncement.objects.none()
+    section = None
 
-    announcements.sort(
-        key=lambda announcement: announcement["sort_date"],
-        reverse=True,
-    )
+    if enrollment:
+        enrolled_section = enrollment.section
 
-    read_ids = request.session.get(
-        "read_section_announcements",
-        [],
-    )
-
-    for announcement in announcements:
-        announcement["is_read"] = (
-            announcement["id"] in read_ids
+        announcements = (
+            SectionAnnouncement.objects
+            .filter(section=enrolled_section)
+            .order_by("-created_at")
         )
 
+        section = {
+            "code": enrolled_section.enrollment_code,
+            "grade_level": enrolled_section.get_grade_level_display(),
+            "section_name": enrolled_section.name,
+        }
+
     context = {
-        "section": {
-            "code": section_code,
-            "grade_level": "Grade 10",
-            "section_name": "Section A",
-        },
+        "section": section,
         "announcements": announcements,
         "page_title": "Section Announcements",
     }
@@ -221,42 +202,29 @@ def section_announcements(request):
 # STUDENT SECTION ANNOUNCEMENT DETAILS VIEW
 # ==========================================================
 
+@login_required
 def section_announcement_detail(request, announcement_id):
-    section_code = "G10-A"
+    enrollment = get_student_section_enrollment(request)
 
-    announcements = SECTION_ANNOUNCEMENTS.get(
-        section_code,
-        []
+    if not enrollment:
+        raise Http404("You are not enrolled in a section.")
+
+    enrolled_section = enrollment.section
+
+    announcement = get_object_or_404(
+        SectionAnnouncement,
+        pk=announcement_id,
+        section=enrolled_section,
     )
 
-    announcement = next(
-        (
-            item
-            for item in announcements
-            if item["id"] == announcement_id
-        ),
-        None,
-    )
-
-    if announcement is None:
-        raise Http404("Section announcement not found.")
-
-    read_ids = request.session.get(
-        "read_section_announcements",
-        [],
-    )
-
-    if announcement_id not in read_ids:
-        read_ids.append(announcement_id)
-
-        request.session["read_section_announcements"] = read_ids
+    section = {
+        "code": enrolled_section.enrollment_code,
+        "grade_level": enrolled_section.get_grade_level_display(),
+        "section_name": enrolled_section.name,
+    }
 
     context = {
-        "section": {
-            "code": section_code,
-            "grade_level": "Grade 10",
-            "section_name": "Section A",
-        },
+        "section": section,
         "announcement": announcement,
         "page_title": "Announcement Details",
     }
