@@ -1,5 +1,3 @@
-
-from datetime import date
 from functools import wraps
 
 from django.db.models import Case, When, Value, IntegerField
@@ -67,7 +65,6 @@ def student_section(request):
         .first()
     )
 
-    # JOIN SECTION
     if request.method == "POST":
 
         code = request.POST.get("enrollment_code", "").strip().upper()
@@ -215,11 +212,7 @@ def class_schedule(request):
             ),
         }
     else:
-        section = {
-            "grade_level": "No section",
-            "section_name": "Not joined",
-            "school_year": "Not assigned",
-        }
+        section = None
 
     schedules = (
         SubjectSchedule.objects
@@ -241,6 +234,7 @@ def class_schedule(request):
             )
         )
         .order_by("day_order", "start_time")
+        .distinct()
     )
 
     total_subjects = Enrollment.objects.filter(
@@ -278,6 +272,7 @@ def class_schedule(request):
             "total_subjects": total_subjects,
             "school_days": school_days,
             "total_classes": schedules.count(),
+            "classroom": classroom,
         }
     )
 
@@ -289,55 +284,38 @@ def class_schedule(request):
 @login_required
 def student_directory(request):
 
-    section = {
-        "grade_level": "Grade 10",
-        "section_name": "Section A",
-        "school_year": "2026–2027",
-        "adviser": "Ms. Priya Nair",
-    }
+    enrollment = (
+        SectionEnrollment.objects
+        .filter(student=request.user)
+        .select_related("section", "section__school_year")
+        .order_by("-enrolled_at")
+        .first()
+    )
 
-    students = [
-        {
-            "student_id": "2026-1001",
-            "first_name": "Avery",
-            "last_name": "Morgan",
-        },
-        {
-            "student_id": "2026-1002",
-            "first_name": "Ethan",
-            "last_name": "Carter",
-        },
-        {
-            "student_id": "2026-1003",
-            "first_name": "Sophia",
-            "last_name": "Reyes",
-        },
-        {
-            "student_id": "2026-1004",
-            "first_name": "Liam",
-            "last_name": "Anderson",
-        },
-        {
-            "student_id": "2026-1005",
-            "first_name": "Isabella",
-            "last_name": "Garcia",
-        },
-        {
-            "student_id": "2026-1006",
-            "first_name": "Noah",
-            "last_name": "Williams",
-        },
-        {
-            "student_id": "2026-1007",
-            "first_name": "Mia",
-            "last_name": "Santos",
-        },
-        {
-            "student_id": "2026-1008",
-            "first_name": "Lucas",
-            "last_name": "Brown",
-        },
-    ]
+    if enrollment:
+        enrolled_section = enrollment.section
+
+        section = {
+            "grade_level": enrolled_section.get_grade_level_display(),
+            "section_name": enrolled_section.name,
+            "school_year": (
+                enrolled_section.school_year.name
+                if enrolled_section.school_year else "Not assigned"
+            ),
+        }
+
+        students = (
+            SectionEnrollment.objects
+            .filter(section=enrolled_section)
+            .select_related("student")
+            .order_by(
+                "student__first_name",
+                "student__last_name"
+            )
+        )
+    else:
+        section = None
+        students = SectionEnrollment.objects.none()
 
     return render(
         request,
@@ -346,7 +324,7 @@ def student_directory(request):
             "page_title": "Student Directory",
             "section": section,
             "students": students,
-            "student_count": len(students),
+            "student_count": students.count(),
         }
     )
 
@@ -399,13 +377,7 @@ def important_dates(request):
         )
 
     else:
-        section = {
-            "grade_level": "No section",
-            "section_name": "Not joined",
-            "school_year": "Not assigned",
-            "adviser": "No adviser assigned",
-        }
-
+        section = None
         events = ImportantDate.objects.none()
 
     return render(
@@ -426,47 +398,29 @@ def important_dates(request):
 @login_required
 def student_documents(request):
 
-    section = {
-        "grade_level": "Grade 10",
-        "section_name": "Section A",
-        "school_year": "2026–2027",
-        "adviser": "Ms. Priya Nair",
-    }
+    enrollment = (
+        SectionEnrollment.objects
+        .filter(student=request.user)
+        .select_related("section", "section__school_year")
+        .order_by("-enrolled_at")
+        .first()
+    )
 
-    documents = [
-        {
-            "title": "Class Schedule",
-            "file_name": "class_schedule.pdf",
-            "category": "Academic",
-            "file_type": "PDF",
-            "uploaded_by": "Ms. Priya Nair",
-            "date": "2026-11-20",
-        },
-        {
-            "title": "Student Handbook",
-            "file_name": "student_handbook.pdf",
-            "category": "Reference",
-            "file_type": "PDF",
-            "uploaded_by": "Ms. Priya Nair",
-            "date": "2026-11-18",
-        },
-        {
-            "title": "Science Project Guidelines",
-            "file_name": "science_project_guidelines.pdf",
-            "category": "Academic",
-            "file_type": "PDF",
-            "uploaded_by": "Mr. Daniel Cruz",
-            "date": "2026-11-15",
-        },
-        {
-            "title": "Class Officers List",
-            "file_name": "class_officers_list.docx",
-            "category": "Reference",
-            "file_type": "DOCX",
-            "uploaded_by": "Ms. Priya Nair",
-            "date": "2026-11-12",
-        },
-    ]
+    if enrollment:
+        enrolled_section = enrollment.section
+
+        section = {
+            "grade_level": enrolled_section.get_grade_level_display(),
+            "section_name": enrolled_section.name,
+            "school_year": (
+                enrolled_section.school_year.name
+                if enrolled_section.school_year else "Not assigned"
+            ),
+        }
+    else:
+        section = None
+
+    documents = []
 
     return render(
         request,
@@ -486,51 +440,29 @@ def student_documents(request):
 @login_required
 def student_activities(request):
 
-    section = {
-        "grade_level": "Grade 10",
-        "section_name": "Section A",
-        "school_year": "2026–2027",
-        "adviser": "Ms. Priya Nair",
-    }
+    enrollment = (
+        SectionEnrollment.objects
+        .filter(student=request.user)
+        .select_related("section", "section__school_year")
+        .order_by("-enrolled_at")
+        .first()
+    )
 
-    activities = [
-        {
-            "title": "Classroom Team Building",
-            "date": date(2026, 12, 5),
-            "day": "Saturday",
-            "category": "Class Activity",
-            "description": "A team-building activity for all students in the section.",
-            "location": "School Grounds",
-            "status": "Upcoming",
-        },
-        {
-            "title": "Science Quiz Bee",
-            "date": date(2026, 12, 11),
-            "day": "Friday",
-            "category": "Academic",
-            "description": "A friendly science competition among students.",
-            "location": "Science Laboratory",
-            "status": "Upcoming",
-        },
-        {
-            "title": "Christmas Party",
-            "date": date(2026, 12, 19),
-            "day": "Saturday",
-            "category": "Celebration",
-            "description": "Year-end Christmas celebration with classmates.",
-            "location": "Classroom",
-            "status": "Upcoming",
-        },
-        {
-            "title": "Sports Fest",
-            "date": date(2027, 1, 15),
-            "day": "Friday",
-            "category": "School Event",
-            "description": "Annual school sports festival.",
-            "location": "School Gymnasium",
-            "status": "Upcoming",
-        },
-    ]
+    if enrollment:
+        enrolled_section = enrollment.section
+
+        section = {
+            "grade_level": enrolled_section.get_grade_level_display(),
+            "section_name": enrolled_section.name,
+            "school_year": (
+                enrolled_section.school_year.name
+                if enrolled_section.school_year else "Not assigned"
+            ),
+        }
+    else:
+        section = None
+
+    activities = []
 
     return render(
         request,
@@ -877,6 +809,20 @@ def teacher_sections(request):
 
     section = get_teacher_section(request.user)
 
+    # STUDENT ROSTER
+    section_enrollments = SectionEnrollment.objects.none()
+
+    if section:
+        section_enrollments = (
+            SectionEnrollment.objects
+            .filter(section=section)
+            .select_related("student")
+            .order_by(
+                "student__first_name",
+                "student__last_name"
+            )
+        )
+
     announcements = get_section_announcements(section)
     class_schedules = get_class_schedules(section)
     important_dates = get_important_dates(section)
@@ -1063,6 +1009,9 @@ def teacher_sections(request):
             "form": form,
             "edit_form": edit_form,
             "edit_modal_open": edit_modal_open,
+
+            # STUDENT ROSTER
+            "section_enrollments": section_enrollments,
 
             # ANNOUNCEMENTS
             "announcements": announcements,

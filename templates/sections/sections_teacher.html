@@ -472,28 +472,34 @@
                     <i data-lucide="users" class="w-[17px] h-[17px] text-[#94A3B8]"></i>
                 </div>
 
-                {% if section and section.enrollments.exists %}
+                {% if section_enrollments %}
                 <div class="divide-y divide-[#E2E8F0]">
-                    {% for enrollment in section.enrollments.all %}
+                    {% for enrollment in section_enrollments.all %}
                     <div class="flex items-center gap-[10px] px-[18px] py-[12px]">
                         <div class="w-[34px] h-[34px] rounded-full bg-[#EEF4FF] flex items-center justify-center shrink-0">
                             <i data-lucide="user-round" class="w-[16px] h-[16px] text-[#2864F0]"></i>
                         </div>
+
                         <div class="min-w-0">
                             <p class="text-[12px] font-semibold text-[#1E293B] truncate">
                                 {{ enrollment.student.get_full_name|default:enrollment.student.username }}
                             </p>
-                            <p class="text-[10px] text-[#94A3B8]">{{ enrollment.student.username }}</p>
+                            <p class="text-[10px] text-[#94A3B8]">
+                                {{ enrollment.student.username }}
+                            </p>
                         </div>
                     </div>
                     {% endfor %}
                 </div>
+
                 {% else %}
                 <div class="px-[18px] py-[30px] flex flex-col items-center text-center">
                     <div class="w-[40px] h-[40px] rounded-full bg-[#F1F5F9] flex items-center justify-center mb-[10px]">
                         <i data-lucide="user-round" class="w-[19px] h-[19px] text-[#94A3B8]"></i>
                     </div>
+
                     <h3 class="text-[12px] font-semibold text-[#1E293B]">No students yet</h3>
+
                     <p class="text-[11px] text-[#718096] mt-[4px] max-w-[230px] leading-[1.6]">
                         Students who join your advisory class will appear here.
                     </p>
