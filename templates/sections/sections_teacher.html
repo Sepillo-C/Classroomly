@@ -468,26 +468,55 @@
                     <div>
                         <h2 class="text-[14px] font-bold text-[#1E293B]">Students</h2>
                         <p class="text-[11px] text-[#718096] mt-[2px]">Your advisory class roster.</p>
+                        <p class="text-[10px] text-[#2864F0] font-semibold mt-[5px]">
+                            {{ representative_count }}/{{ representative_limit }} representatives assigned
+                        </p>
                     </div>
                     <i data-lucide="users" class="w-[17px] h-[17px] text-[#94A3B8]"></i>
                 </div>
 
                 {% if section_enrollments %}
                 <div class="divide-y divide-[#E2E8F0]">
-                    {% for enrollment in section_enrollments.all %}
+                    {% for enrollment in section_enrollments %}
                     <div class="flex items-center gap-[10px] px-[18px] py-[12px]">
-                        <div class="w-[34px] h-[34px] rounded-full bg-[#EEF4FF] flex items-center justify-center shrink-0">
-                            <i data-lucide="user-round" class="w-[16px] h-[16px] text-[#2864F0]"></i>
+                        <div class="w-[34px] h-[34px] rounded-full {% if enrollment.is_representative %}bg-amber-50{% else %}bg-[#EEF4FF]{% endif %} flex items-center justify-center shrink-0">
+                            <i data-lucide="{% if enrollment.is_representative %}award{% else %}user-round{% endif %}" class="w-[16px] h-[16px] {% if enrollment.is_representative %}text-amber-600{% else %}text-[#2864F0]{% endif %}"></i>
                         </div>
 
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <p class="text-[12px] font-semibold text-[#1E293B] truncate">
                                 {{ enrollment.student.get_full_name|default:enrollment.student.username }}
                             </p>
                             <p class="text-[10px] text-[#94A3B8]">
                                 {{ enrollment.student.username }}
                             </p>
+                            {% if enrollment.is_representative %}
+                            <span class="inline-flex items-center gap-[4px] mt-[5px] px-[7px] py-[3px] rounded-full bg-amber-50 text-amber-700 text-[9px] font-semibold">
+                                <i data-lucide="badge-check" class="w-[10px] h-[10px]"></i>
+                                Representative
+                            </span>
+                            {% endif %}
                         </div>
+
+                        {% if enrollment.is_representative %}
+                        <form method="POST" action="{% url 'sections:teacher_sections' %}" class="shrink-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove_representative">
+                            <input type="hidden" name="enrollment_id" value="{{ enrollment.pk }}">
+                            <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-red-200 hover:bg-red-50 text-red-600 text-[9px] font-semibold transition-colors" title="Remove representative">
+                                Remove
+                            </button>
+                        </form>
+                        {% elif remaining_representative_slots > 0 %}
+                        <form method="POST" action="{% url 'sections:teacher_sections' %}" class="shrink-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="assign_representative">
+                            <input type="hidden" name="enrollment_id" value="{{ enrollment.pk }}">
+                            <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-[#BFDBFE] hover:bg-[#EEF4FF] text-[#2864F0] text-[9px] font-semibold transition-colors" title="Make representative">
+                                Make Rep
+                            </button>
+                        </form>
+                        {% endif %}
                     </div>
                     {% endfor %}
                 </div>

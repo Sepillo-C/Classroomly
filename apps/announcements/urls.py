@@ -34,6 +34,11 @@ urlpatterns = [
         name="section_announcements",
     ),
     path(
+        "section/add/",
+        views.section_announcement_create,
+        name="section_announcement_create",
+    ),
+    path(
         "section/<int:announcement_id>/",
         views.section_announcement_detail,
         name="section_announcement_detail",

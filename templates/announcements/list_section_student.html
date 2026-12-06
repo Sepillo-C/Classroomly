@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Section Announcements | Classroomly{% endblock %}
@@ -22,6 +21,7 @@
 
     <!-- PAGE HEADER -->
     <div class="mb-7">
+
         <a href="{% url 'sections:student_section' %}"
            class="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#2864F0]">
             <i data-lucide="arrow-left" class="h-4 w-4"></i>
@@ -29,11 +29,13 @@
         </a>
 
         <div class="flex flex-wrap items-start justify-between gap-4">
+
             <div>
                 <div class="mb-2 flex items-center gap-2">
                     <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#2864F0]">
                         {{ section.code }}
                     </span>
+
                     <span class="text-sm text-slate-400">
                         {{ section.grade_level }} · {{ section.section_name }}
                     </span>
@@ -48,12 +50,29 @@
                 </p>
             </div>
 
-            <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
-                <i data-lucide="megaphone" class="h-5 w-5 text-[#2864F0]"></i>
-                <span class="text-sm font-semibold text-slate-600">
-                    {{ announcements|length }} Announcements
-                </span>
+            <div class="flex flex-wrap items-center gap-3">
+
+                <!-- ANNOUNCEMENT COUNT -->
+                <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                    <i data-lucide="megaphone" class="h-5 w-5 text-[#2864F0]"></i>
+
+                    <span class="text-sm font-semibold text-slate-600">
+                        {{ announcements|length }} Announcements
+                    </span>
+                </div>
+
+                <!-- REPRESENTATIVE ONLY -->
+                {% if is_representative %}
+                    <button type="button"
+                            onclick="document.getElementById('announcementModal').showModal()"
+                            class="inline-flex items-center gap-2 rounded-xl bg-[#2864F0] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+                        <i data-lucide="plus" class="h-4 w-4"></i>
+                        Add Announcement
+                    </button>
+                {% endif %}
+
             </div>
+
         </div>
     </div>
 
@@ -126,5 +145,118 @@
     </div>
 
 </div>
+
+
+<!-- ======================================================
+     ADD ANNOUNCEMENT MODAL
+====================================================== -->
+
+{% if is_representative %}
+
+<dialog id="announcementModal"
+        class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-900/40">
+
+    <div class="border-b border-slate-100 px-6 py-5">
+
+        <div class="flex items-start justify-between">
+
+            <div>
+                <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#2864F0]">
+                    <i data-lucide="megaphone" class="h-5 w-5"></i>
+                </div>
+
+                <h2 class="text-lg font-bold text-slate-800">
+                    Add Announcement
+                </h2>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Share an important update with your section.
+                </p>
+            </div>
+
+            <button type="button"
+                    onclick="document.getElementById('announcementModal').close()"
+                    class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+                <i data-lucide="x" class="h-5 w-5"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <form method="POST"
+          action="{% url 'announcements:section_announcement_create' %}"
+          class="space-y-5 px-6 py-5">
+
+        {% csrf_token %}
+
+        {% if announcement_form.non_field_errors %}
+            <div class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+                {{ announcement_form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- TITLE -->
+        <div>
+            <label for="{{ announcement_form.title.id_for_label }}"
+                   class="mb-2 block text-sm font-semibold text-slate-700">
+                Announcement Title
+            </label>
+
+            {{ announcement_form.title }}
+
+            {% for error in announcement_form.title.errors %}
+                <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <!-- MESSAGE -->
+        <div>
+            <label for="{{ announcement_form.message.id_for_label }}"
+                   class="mb-2 block text-sm font-semibold text-slate-700">
+                Message
+            </label>
+
+            {{ announcement_form.message }}
+
+            {% for error in announcement_form.message.errors %}
+                <p class="mt-1 text-xs text-red-500">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+
+            <button type="button"
+                    onclick="document.getElementById('announcementModal').close()"
+                    class="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">
+                Cancel
+            </button>
+
+            <button type="submit"
+                    class="inline-flex items-center gap-2 rounded-lg bg-[#2864F0] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+                <i data-lucide="send" class="h-4 w-4"></i>
+                Publish
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+{% if show_announcement_modal %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modal = document.getElementById("announcementModal");
+
+        if (modal) {
+            modal.showModal();
+        }
+    });
+</script>
+{% endif %}
+
+{% endif %}
 
 {% endblock %}

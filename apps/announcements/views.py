@@ -265,6 +265,7 @@ def section_announcements(request):
 
     announcements = SectionAnnouncement.objects.none()
     section = None
+    is_representative = False
 
     if enrollment:
         enrolled_section = enrollment.section
@@ -281,12 +282,72 @@ def section_announcements(request):
             "section_name": enrolled_section.name,
         }
 
+        is_representative = enrollment.is_representative
+
     return render(
         request,
         "announcements/list_section_student.html",
         {
             "section": section,
             "announcements": announcements,
+            "is_representative": is_representative,
+            "announcement_form": AnnouncementForm(),
+            "page_title": "Section Announcements",
+        },
+    )
+
+
+# ==========================================================
+# STUDENT CREATE SECTION ANNOUNCEMENT
+# REPRESENTATIVES ONLY
+# ==========================================================
+
+@login_required
+@require_POST
+def section_announcement_create(request):
+    enrollment = get_student_section_enrollment(request)
+
+    if not enrollment:
+        raise Http404("You are not enrolled in a section.")
+
+    if not enrollment.is_representative:
+        raise Http404("You are not allowed to post announcements.")
+
+    form = AnnouncementForm(request.POST)
+
+    if form.is_valid():
+        announcement = form.save(commit=False)
+        announcement.section = enrollment.section
+        announcement.save()
+
+        messages.success(
+            request,
+            "Your section announcement was successfully published."
+        )
+
+        return redirect("announcements:section_announcements")
+
+    announcements = (
+        SectionAnnouncement.objects
+        .filter(section=enrollment.section)
+        .order_by("-created_at")
+    )
+
+    section = {
+        "code": enrollment.section.enrollment_code,
+        "grade_level": enrollment.section.get_grade_level_display(),
+        "section_name": enrollment.section.name,
+    }
+
+    return render(
+        request,
+        "announcements/list_section_student.html",
+        {
+            "section": section,
+            "announcements": announcements,
+            "is_representative": True,
+            "announcement_form": form,
+            "show_announcement_modal": True,
             "page_title": "Section Announcements",
         },
     )

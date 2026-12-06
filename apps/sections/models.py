@@ -146,6 +146,9 @@ class Section(models.Model):
 # ==========================================================
 
 class SectionEnrollment(models.Model):
+
+    MAX_REPRESENTATIVES = 5
+
     student = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -164,20 +167,25 @@ class SectionEnrollment(models.Model):
         related_name="student_enrollments"
     )
 
+    # SECTION REPRESENTATIVE
+    is_representative = models.BooleanField(default=False)
+
     enrolled_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-enrolled_at"]
+
         constraints = [
             models.UniqueConstraint(
                 fields=["student", "school_year"],
                 name="one_section_per_student_per_school_year"
-            )
+            ),
         ]
 
     def clean(self):
         super().clean()
 
+        # SCHOOL YEAR VALIDATION
         if self.section_id and self.school_year_id:
             if self.section.school_year_id != self.school_year_id:
                 raise ValidationError({
@@ -186,6 +194,29 @@ class SectionEnrollment(models.Model):
                         "the section's school year."
                     )
                 })
+
+        # REPRESENTATIVE LIMIT VALIDATION
+        if self.is_representative and self.section_id:
+
+            representatives = SectionEnrollment.objects.filter(
+                section_id=self.section_id,
+                is_representative=True
+            )
+
+            if self.pk:
+                representatives = representatives.exclude(pk=self.pk)
+
+            if representatives.count() >= self.MAX_REPRESENTATIVES:
+                raise ValidationError({
+                    "is_representative": (
+                        "This section already has the maximum of "
+                        f"{self.MAX_REPRESENTATIVES} representatives."
+                    )
+                })
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.student} - {self.section}"
@@ -230,7 +261,7 @@ class ClassSchedule(models.Model):
             and self.end_time <= self.start_time
         ):
             raise ValidationError({
-                "end_time": "The end time must be later than the start time."
+                "end_time": "The end time must be later than the starting time."
             })
 
     def __str__(self):

@@ -823,6 +823,15 @@ def teacher_sections(request):
             )
         )
 
+    representative_count = section_enrollments.filter(
+        is_representative=True
+    ).count()
+    representative_limit = SectionEnrollment.MAX_REPRESENTATIVES
+    remaining_representative_slots = max(
+        0,
+        representative_limit - representative_count
+    )
+
     announcements = get_section_announcements(section)
     class_schedules = get_class_schedules(section)
     important_dates = get_important_dates(section)
@@ -861,6 +870,71 @@ def teacher_sections(request):
     if request.method == "POST":
 
         action = request.POST.get("action")
+
+        # ASSIGN SECTION REPRESENTATIVE
+        if action == "assign_representative" and section:
+            try:
+                with transaction.atomic():
+                    locked_section = Section.objects.select_for_update().get(
+                        pk=section.pk,
+                        adviser=request.user,
+                    )
+                    enrollment = get_object_or_404(
+                        SectionEnrollment.objects.select_for_update(),
+                        pk=request.POST.get("enrollment_id"),
+                        section=locked_section,
+                    )
+
+                    if enrollment.is_representative:
+                        messages.info(
+                            request,
+                            "This student is already a section representative."
+                        )
+                    else:
+                        current_count = SectionEnrollment.objects.filter(
+                            section=locked_section,
+                            is_representative=True,
+                        ).count()
+
+                        if current_count >= SectionEnrollment.MAX_REPRESENTATIVES:
+                            messages.error(
+                                request,
+                                "This section already has the maximum of "
+                                f"{SectionEnrollment.MAX_REPRESENTATIVES} representatives."
+                            )
+                        else:
+                            enrollment.is_representative = True
+                            enrollment.save(update_fields=["is_representative"])
+                            messages.success(
+                                request,
+                                f"{enrollment.student.get_full_name() or enrollment.student.username} "
+                                "has been assigned as a section representative."
+                            )
+            except Section.DoesNotExist:
+                messages.error(request, "Your advisory section could not be found.")
+
+            return redirect("sections:teacher_sections")
+
+        # REMOVE SECTION REPRESENTATIVE
+        elif action == "remove_representative" and section:
+            enrollment = get_object_or_404(
+                SectionEnrollment.objects.select_related("student"),
+                pk=request.POST.get("enrollment_id"),
+                section=section,
+            )
+
+            if enrollment.is_representative:
+                enrollment.is_representative = False
+                enrollment.save(update_fields=["is_representative"])
+                messages.success(
+                    request,
+                    f"{enrollment.student.get_full_name() or enrollment.student.username} "
+                    "is no longer a section representative."
+                )
+            else:
+                messages.info(request, "This student is not a section representative.")
+
+            return redirect("sections:teacher_sections")
 
         # CREATE SECTION
         if action == "create":
@@ -1012,6 +1086,9 @@ def teacher_sections(request):
 
             # STUDENT ROSTER
             "section_enrollments": section_enrollments,
+            "representative_count": representative_count,
+            "representative_limit": representative_limit,
+            "remaining_representative_slots": remaining_representative_slots,
 
             # ANNOUNCEMENTS
             "announcements": announcements,
