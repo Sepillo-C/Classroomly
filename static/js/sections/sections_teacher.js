@@ -77,7 +77,10 @@
             }
 
 
+            // ==========================================
             // COPY ENROLLMENT CODE
+            // ==========================================
+
             const copyButton = event.target.closest("[data-copy-code]");
 
             if (copyButton) {
@@ -108,7 +111,10 @@
                         }, 1800);
                     })
                     .catch(function (error) {
-                        console.error("Unable to copy enrollment code:", error);
+                        console.error(
+                            "Unable to copy enrollment code:",
+                            error
+                        );
                     });
             }
 
@@ -120,6 +126,7 @@
         // ==========================================
 
         document.addEventListener("keydown", function (event) {
+
             if (event.key === "Escape") {
                 document.querySelectorAll("[data-modal].flex").forEach(
                     function (modal) {
@@ -127,6 +134,7 @@
                     }
                 );
             }
+
         });
 
 
@@ -142,6 +150,40 @@
 
 
         // ==========================================
+        // OPEN ANNOUNCEMENT MODAL FROM DASHBOARD
+        // ==========================================
+
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get("open_announcement") === "1") {
+
+            const announcementModal = document.getElementById(
+                "createAnnouncementModal"
+            );
+
+            if (announcementModal) {
+                openModal(announcementModal);
+            } else {
+                console.error(
+                    "Announcement modal not found: createAnnouncementModal"
+                );
+            }
+
+            // Remove the query parameter
+            params.delete("open_announcement");
+
+            const remainingParams = params.toString();
+
+            const newUrl =
+                window.location.pathname +
+                (remainingParams ? "?" + remainingParams : "") +
+                window.location.hash;
+
+            window.history.replaceState({}, "", newUrl);
+        }
+
+
+        // ==========================================
         // LUCIDE ICONS
         // ==========================================
 
@@ -153,7 +195,10 @@
 
 
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initializeSectionPage);
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeSectionPage
+        );
     } else {
         initializeSectionPage();
     }
