@@ -11,10 +11,11 @@ from apps.subjects.views import (
 )
 from apps.sections.models import SectionEnrollment
 
-from .models import SectionAnnouncement, SubjectAnnouncement
+from .models import SectionAnnouncement, SectionAnnouncementRead, SubjectAnnouncement
 from .forms import (
     AnnouncementForm,
     SubjectAnnouncementForm,
+    
 )
 
 
@@ -357,6 +358,7 @@ def section_announcement_create(request):
 # STUDENT SECTION ANNOUNCEMENT DETAILS
 # ==========================================================
 
+
 @login_required
 def section_announcement_detail(
     request,
@@ -375,6 +377,11 @@ def section_announcement_detail(
         SectionAnnouncement,
         pk=announcement_id,
         section=enrolled_section,
+    )
+
+    SectionAnnouncementRead.objects.get_or_create(
+        announcement=announcement,
+        student=request.user,
     )
 
     section = {

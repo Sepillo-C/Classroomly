@@ -1,129 +1,288 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Student Dashboard | Classroomly{% endblock %}
 
 {% block content %}
 
-<div class="mx-auto max-w-[1250px] p-[38px] max-[900px]:px-[22px] max-[900px]:py-[28px] max-[650px]:px-[15px] max-[650px]:py-[24px]">
+<div class="mx-auto max-w-[1250px] p-[34px] max-[900px]:px-[22px] max-[900px]:py-[26px] max-[650px]:px-[15px] max-[650px]:py-[22px]">
 
-    <!-- WELCOME SECTION -->
-    <section class="mb-[30px]">
-
-        <p class="mb-3 text-[11px] font-semibold tracking-[1px] text-[#8A94A6]">
-            MONDAY, SEPTEMBER 28
-        </p>
-
-        <h2 class="mb-[9px] text-[27px] font-bold text-[#1E293B] max-[650px]:text-[22px]">
-            Good morning, Avery
-        </h2>
-
-        <p class="text-[13px] text-[#718096]">
-            3 tasks due · 5 new updates · 6 classes today
-        </p>
-
+    <!-- WELCOME HEADER -->
+    <section class="mb-7">
+        {% include 'components/subject_header.html' with dashboard_mode=True %}
     </section>
 
 
-    <!-- NEW ANNOUNCEMENTS -->
-    <section class="mb-[22px] rounded-[11px] border border-[#E8ECF2] bg-white px-6 py-[22px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:px-[14px] max-[650px]:py-[17px]">
+    <!-- MAIN DASHBOARD GRID -->
+    <div class="grid grid-cols-2 items-stretch gap-5 max-[850px]:grid-cols-1">
 
-        <div class="mb-[18px] flex items-center justify-between">
 
-            <h3 class="text-[15px] font-[650] text-[#1E293B]">
-                New announcements
-            </h3>
+        <!-- UPCOMING TASKS -->
+        <section class="flex min-w-0 flex-col">
 
-            <a href="{% url 'announcements:section_announcements' %}" class="text-xs font-semibold text-primary no-underline">
-                View
-            </a>
+            <div class="mb-4 flex items-center justify-between">
 
-        </div>
+                <div>
+                    <div class="flex items-center gap-2">
 
-        <div class="flex flex-col">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] text-primary">
+                            <i data-lucide="calendar-days" class="h-[17px] w-[17px]"></i>
+                        </span>
 
-            {% for announcement in new_announcements %}
+                        <h3 class="text-[15px] font-bold text-[#1E293B]">
+                            Upcoming Tasks
+                        </h3>
 
-                <div class="flex items-center gap-[14px] border-t border-[#F0F2F5] py-[17px] max-[650px]:gap-[9px]">
+                    </div>
 
-                    <span class="h-2 w-2 min-w-2 rounded-full bg-primary"></span>
+                    <p class="mt-2 text-[11px] text-[#8A94A6]">
+                        Keep track of your approaching deadlines
+                    </p>
+                </div>
 
-                    <div class="min-w-0 flex-1">
+                {% if has_more_tasks %}
+                    <a href="{% url 'dashboard:upcoming_tasks' %}"
+                    class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
+                        View all →
+                    </a>
+                {% else %}
+                    <span class="shrink-0 rounded-full bg-[#EFF6FF] px-3 py-[5px] text-[10px] font-semibold text-primary">
+                        Due soon
+                    </span>
+                {% endif %}
 
-                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="mb-[7px] block text-[13px] font-semibold text-[#334155] no-underline hover:text-primary max-[650px]:text-xs">
-                            {{ announcement.title }}
-                        </a>
+            </div>
 
-                        <p class="text-[11px] text-[#8A94A6] max-[650px]:text-[10px]">
-                            {{ announcement.created_at|date:"M d, Y" }}
-                            <span class="mx-[5px]">·</span>
-                            {{ announcement.section }}
+
+            <!-- flex-1 + flex-col: card fills the grid cell so both cards end at the same baseline -->
+            <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#E8ECF2] bg-white shadow-[0_2px_6px_rgba(30,41,59,0.025)]">
+
+                {% for task in upcoming_tasks %}
+
+                    <!-- flex-1 + min-h: rows share the card height equally -->
+                    <a href="{% url 'subjects:task_detail' subject_code=task.subject.code task_id=task.id %}"
+                    class="flex min-h-[96px] flex-1 items-center gap-3 border-b border-[#F0F2F5] px-4 py-[15px] no-underline transition-colors last:border-b-0 hover:bg-[#F8FAFC]">
+
+                        <div class="flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-lg bg-[#EFF6FF]">
+
+                            <span class="text-[16px] font-bold leading-none text-primary">
+                                {{ task.due_date|date:"d" }}
+                            </span>
+
+                            <span class="mt-[4px] text-[9px] font-bold uppercase tracking-[0.5px] text-[#6485C4]">
+                                {{ task.due_date|date:"M" }}
+                            </span>
+
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+
+                            <p class="mb-1 truncate text-[12px] font-semibold text-[#334155] hover:text-primary">
+                                {{ task.title }}
+                            </p>
+
+                            <p class="truncate text-[10px] text-[#8A94A6]">
+                                {{ task.subject.name }}
+                            </p>
+
+                            <p class="mt-1 text-[10px] text-[#64748B]">
+                                {{ task.due_date|date:"h:i A" }}
+                            </p>
+
+                        </div>
+
+                        <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-[#B0BAC8]"></i>
+
+                    </a>
+
+                {% empty %}
+
+                    <div class="flex flex-1 flex-col items-center justify-center px-4 py-9 text-center">
+
+                        <span class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] text-[#94A3B8]">
+                            <i data-lucide="calendar-check" class="h-5 w-5"></i>
+                        </span>
+
+                        <p class="text-xs font-semibold text-[#475569]">
+                            No upcoming tasks
+                        </p>
+
+                        <p class="mt-1 text-[11px] text-[#8A94A6]">
+                            You're all caught up!
                         </p>
 
                     </div>
 
-                </div>
+                {% endfor %}
 
-            {% empty %}
+            </div>
 
-                <div class="border-t border-[#F0F2F5] py-[20px] text-center">
-                    <p class="text-xs text-[#8A94A6]">
-                        No announcements yet.
+        </section>
+
+
+        <!-- NEW ANNOUNCEMENTS -->
+        <section class="flex min-w-0 flex-col">
+
+            <div class="mb-4 flex items-center justify-between">
+
+                <div>
+                    <div class="flex items-center gap-2">
+
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] text-primary">
+                            <i data-lucide="megaphone" class="h-[17px] w-[17px]"></i>
+                        </span>
+
+                        <h3 class="text-[15px] font-bold text-[#1E293B]">
+                            New Announcements
+                        </h3>
+
+                    </div>
+
+                    <p class="mt-2 text-[11px] text-[#8A94A6]">
+                        The latest updates from your section
                     </p>
                 </div>
 
-            {% endfor %}
+                <a href="{% url 'announcements:section_announcements' %}"
+                class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
+                    View all →
+                </a>
 
-        </div>
+            </div>
 
-    </section>
+
+            <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#E8ECF2] bg-white shadow-[0_2px_6px_rgba(30,41,59,0.025)]">
+
+                {% for announcement in new_announcements %}
+
+                    <!-- same min-h + flex-1 as task rows; justify-center keeps content vertically centered -->
+                    <div class="flex min-h-[96px] flex-1 flex-col justify-center border-b border-[#F0F2F5] px-4 py-[15px] last:border-b-0">
+
+                        <div class="mb-2 flex items-center justify-between gap-3">
+
+                            <span class="flex items-center gap-2 text-[10px] font-semibold text-primary">
+                                <span class="h-[7px] w-[7px] shrink-0 rounded-full bg-primary"></span>
+                                Announcement
+                            </span>
+
+                            <span class="shrink-0 text-[10px] text-[#94A3B8]">
+                                {{ announcement.created_at|date:"M d, Y" }}
+                            </span>
+
+                        </div>
+
+                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="mb-2 block truncate text-[13px] font-semibold leading-[1.5] text-[#334155] no-underline hover:text-primary">
+                            {{ announcement.title }}
+                        </a>
+
+                        <div class="flex items-center justify-between gap-3">
+
+                            <p class="truncate text-[10px] text-[#8A94A6]">
+                                {{ announcement.section }}
+                            </p>
+
+                            <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="shrink-0 text-[10px] font-semibold text-primary no-underline hover:underline">
+                                Read more →
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="flex flex-1 flex-col items-center justify-center px-4 py-9 text-center">
+
+                        <span class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] text-[#94A3B8]">
+                            <i data-lucide="megaphone" class="h-5 w-5"></i>
+                        </span>
+
+                        <p class="text-xs font-semibold text-[#475569]">
+                            No new announcements
+                        </p>
+
+                        <p class="mt-1 text-[11px] text-[#8A94A6]">
+                            New section updates will appear here.
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </div>
 
 
     <!-- EARLIER ANNOUNCEMENTS -->
-    <section class="mb-[22px] rounded-[11px] border border-[#E8ECF2] bg-white px-6 py-[22px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:px-[14px] max-[650px]:py-[17px]">
+    <section class="mt-7">
 
-        <div class="mb-[18px] flex items-center justify-between">
+        <div class="mb-4 flex items-center justify-between">
 
-            <h3 class="text-[15px] font-[650] text-[#1E293B]">
-                Earlier announcements
-            </h3>
+            <div>
+                <div class="flex items-center gap-2">
 
-            <a href="{% url 'announcements:section_announcements' %}" class="text-xs font-semibold text-primary no-underline">
-                View all
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#64748B]">
+                        <i data-lucide="history" class="h-[17px] w-[17px]"></i>
+                    </span>
+
+                    <h3 class="text-[15px] font-bold text-[#1E293B]">
+                        Earlier Announcements
+                    </h3>
+
+                </div>
+
+                <p class="mt-2 text-[11px] text-[#8A94A6]">
+                    Previously posted section updates
+                </p>
+            </div>
+
+            <a href="{% url 'announcements:section_announcements' %}" class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
+                View all →
             </a>
 
         </div>
 
-        <div class="flex flex-col">
+
+        <div class="overflow-hidden rounded-xl border border-[#E8ECF2] bg-white shadow-[0_2px_6px_rgba(30,41,59,0.025)]">
 
             {% for announcement in earlier_announcements %}
 
-                <div class="flex items-center gap-[14px] border-t border-[#F0F2F5] py-[17px] max-[650px]:gap-[9px]">
+                <div class="flex items-center gap-3 border-b border-[#F0F2F5] px-4 py-[14px] last:border-b-0">
 
-                    <span class="h-2 w-2 min-w-2 rounded-full bg-[#CBD5E1]"></span>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#94A3B8]">
+                        <i data-lucide="file-text" class="h-4 w-4"></i>
+                    </span>
 
                     <div class="min-w-0 flex-1">
 
-                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="mb-[7px] block text-[13px] font-semibold text-[#334155] no-underline hover:text-primary max-[650px]:text-xs">
+                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="mb-1 block truncate text-[12px] font-semibold text-[#334155] no-underline hover:text-primary">
                             {{ announcement.title }}
                         </a>
 
-                        <p class="text-[11px] text-[#8A94A6] max-[650px]:text-[10px]">
-                            {{ announcement.created_at|date:"M d, Y" }}
-                            <span class="mx-[5px]">·</span>
+                        <p class="text-[10px] text-[#8A94A6]">
                             {{ announcement.section }}
+                            <span class="mx-1">·</span>
+                            {{ announcement.created_at|date:"M d, Y" }}
                         </p>
 
                     </div>
+
+                    <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="shrink-0 text-[10px] font-semibold text-primary no-underline hover:underline">
+                        Open
+                    </a>
 
                 </div>
 
             {% empty %}
 
-                <div class="border-t border-[#F0F2F5] py-[20px] text-center">
+                <div class="px-4 py-7 text-center">
+
                     <p class="text-xs text-[#8A94A6]">
                         No earlier announcements.
                     </p>
+
                 </div>
 
             {% endfor %}
