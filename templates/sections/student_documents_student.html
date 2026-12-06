@@ -1,4 +1,3 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Documents & Files | Classroomly{% endblock %}
@@ -38,16 +37,16 @@
 
             <div>
                 <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
-                    {{ section.grade_level }} · {{ section.section_name }}
+                    {% if section %}
+                        {{ section.grade_level }} · {{ section.section_name }}
+                    {% else %}
+                        No section assigned
+                    {% endif %}
                 </p>
 
                 <h3 class="text-[15px] font-semibold text-[#1E293B] mt-1">
-                    School Year {{ section.school_year }}
+                    School Year {{ section.school_year|default:"Not assigned" }}
                 </h3>
-
-                <p class="text-[12px] text-slate-500 mt-1">
-                    Class Adviser: {{ section.adviser }}
-                </p>
             </div>
 
         </div>
@@ -84,7 +83,7 @@
                 <div>
                     <p class="text-[11px] text-slate-400">Available Resources</p>
                     <h3 class="text-[14px] font-semibold text-[#1E293B]">
-                        Class Materials
+                        Subject Materials
                     </h3>
                 </div>
 
@@ -107,13 +106,13 @@
                     </h3>
 
                     <p class="text-[12px] text-slate-400 mt-1">
-                        Files shared with your section.
+                        Learning materials shared by your subject teachers.
                     </p>
                 </div>
 
                 <div class="flex items-center gap-2 text-[11px] text-slate-400">
                     <i data-lucide="info" class="w-4 h-4"></i>
-                    <span>Sample files for frontend development</span>
+                    <span>Only materials from your enrolled subjects</span>
                 </div>
 
             </div>
@@ -129,23 +128,39 @@
 
                 <!-- FILE ICON -->
                 <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-50 flex items-center justify-center">
+
                     {% if document.file_type == "PDF" %}
                         <i data-lucide="file-text" class="w-5 h-5 text-red-500"></i>
-                    {% elif document.file_type == "DOCX" %}
+
+                    {% elif document.file_type == "DOCX" or document.file_type == "DOC" %}
                         <i data-lucide="file-type" class="w-5 h-5 text-blue-600"></i>
+
+                    {% elif document.file_type == "PPT" or document.file_type == "PPTX" %}
+                        <i data-lucide="presentation" class="w-5 h-5 text-orange-500"></i>
+
+                    {% elif document.file_type == "XLS" or document.file_type == "XLSX" %}
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600"></i>
+
+                    {% elif document.file_type == "JPG" or document.file_type == "JPEG" or document.file_type == "PNG" or document.file_type == "GIF" or document.file_type == "WEBP" %}
+                        <i data-lucide="image" class="w-5 h-5 text-purple-500"></i>
+
+                    {% elif document.file_type == "ZIP" %}
+                        <i data-lucide="file-archive" class="w-5 h-5 text-amber-500"></i>
+
                     {% else %}
                         <i data-lucide="file" class="w-5 h-5 text-slate-500"></i>
                     {% endif %}
+
                 </div>
 
                 <!-- FILE DETAILS -->
                 <div class="flex-1 min-w-0">
 
-                    <h4 class="text-[13px] font-semibold text-[#1E293B]">
+                    <h4 class="text-[13px] font-semibold text-[#1E293B] break-words">
                         {{ document.title }}
                     </h4>
 
-                    <p class="text-[11px] text-slate-400 mt-1">
+                    <p class="text-[11px] text-slate-400 mt-1 break-all">
                         {{ document.file_name }}
                     </p>
 
@@ -158,7 +173,7 @@
                         <span class="text-slate-300">·</span>
 
                         <span class="text-[10px] text-slate-500">
-                            {{ document.date }}
+                            {{ document.date|date:"M d, Y" }}
                         </span>
 
                     </div>
@@ -166,7 +181,7 @@
                 </div>
 
                 <!-- CATEGORY AND FILE TYPE -->
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
 
                     <span class="px-3 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-medium">
                         {{ document.category }}
@@ -177,6 +192,16 @@
                     </span>
 
                 </div>
+
+                <!-- DOWNLOAD -->
+                <a
+                    href="{{ document.url }}"
+                    download
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#2864F0] hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shrink-0"
+                >
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Download
+                </a>
 
             </div>
 
@@ -191,7 +216,7 @@
                 </p>
 
                 <p class="text-[11px] text-slate-400 mt-1">
-                    Documents shared with your section will appear here.
+                    Materials uploaded by your subject teachers will appear here.
                 </p>
 
             </div>
@@ -215,7 +240,7 @@
     <div class="flex items-start gap-2 mt-5 text-[11px] text-slate-400">
         <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
         <p>
-            These are sample document records. Actual file uploads and downloads are not implemented yet.
+            Documents are shared by teachers through your enrolled subjects.
         </p>
     </div>
 
