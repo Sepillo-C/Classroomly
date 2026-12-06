@@ -1,4 +1,5 @@
-from django.contrib.auth import login
+
+from django.contrib.auth import login, get_user_model
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import render, redirect
 from django.urls import reverse
@@ -25,9 +26,20 @@ class ClassroomlyLoginView(LoginView):
         if self.request.method == 'POST':
             data = kwargs['data'].copy()
 
-            data['username'] = (
-                data.get('username', '').strip().lower()
-            )
+            email = data.get('username', '').strip()
+
+            User = get_user_model()
+
+            # Authenticate using email only
+            matched_user = User.objects.filter(
+                email__iexact=email
+            ).first()
+
+            if matched_user:
+                data['username'] = matched_user.get_username()
+            else:
+                # Prevent username-based login fallback
+                data['username'] = ''
 
             kwargs['data'] = data
 
