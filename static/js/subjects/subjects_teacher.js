@@ -111,6 +111,19 @@
 
 
     // ==========================================
+    // SUBJECT MATERIALS MODAL
+    // ==========================================
+
+    window.openMaterialModal = function () {
+        openModal("materialModal");
+    };
+
+    window.closeMaterialModal = function () {
+        closeModal("materialModal");
+    };
+
+
+    // ==========================================
     // SUBJECT ANNOUNCEMENT MODAL
     // ==========================================
 
@@ -531,6 +544,7 @@
         const subjectModal = document.getElementById("subjectModal");
         const taskModal = document.getElementById("taskModal");
         const editTaskModal = document.getElementById("editTaskModal");
+        const materialModal = document.getElementById("materialModal");
         const announcementModal = document.getElementById("announcementModal");
 
         if (subjectModal && subjectModal.dataset.show === "true") {
@@ -543,6 +557,10 @@
 
         if (editTaskModal && editTaskModal.dataset.show === "true") {
             openModal("editTaskModal");
+        }
+
+        if (materialModal && materialModal.dataset.show === "true") {
+            openModal("materialModal");
         }
 
         if (announcementModal && announcementModal.dataset.show === "true") {
@@ -576,12 +594,15 @@
             return;
         }
 
-        if (
-            event.target.id === "subjectModal" ||
-            event.target.id === "taskModal" ||
-            event.target.id === "editTaskModal" ||
-            event.target.id === "announcementModal"
-        ) {
+        const modalIds = [
+            "subjectModal",
+            "taskModal",
+            "editTaskModal",
+            "materialModal",
+            "announcementModal"
+        ];
+
+        if (modalIds.includes(event.target.id)) {
             closeModal(event.target.id);
             return;
         }
@@ -647,6 +668,7 @@
         closeModal("subjectModal");
         closeModal("taskModal");
         closeModal("editTaskModal");
+        closeModal("materialModal");
         closeModal("announcementModal");
         closeDeleteModal();
     });

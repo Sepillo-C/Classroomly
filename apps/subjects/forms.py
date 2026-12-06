@@ -2,7 +2,13 @@ import re
 
 from django import forms
 
-from .models import Subject, Task, Submission, SubjectSchedule
+from .models import (
+    Subject,
+    Task,
+    Submission,
+    SubjectSchedule,
+    SubjectMaterial,
+)
 
 
 # ==========================================================
@@ -243,6 +249,39 @@ class TaskForm(forms.ModelForm):
 
 
 # ==========================================================
+# SUBJECT MATERIAL FORM
+# ==========================================================
+
+class SubjectMaterialForm(forms.ModelForm):
+
+    files = MultipleFileField(
+        required=True,
+        widget=MultipleFileInput(attrs={
+            "id": "subject-material-files",
+            "multiple": True,
+            "accept": (
+                ".pdf,.doc,.docx,.ppt,.pptx,"
+                ".xls,.xlsx,.txt,"
+                ".jpg,.jpeg,.png,.gif,.webp,.zip"
+            ),
+            "class": "hidden",
+        }),
+    )
+
+    class Meta:
+        model = SubjectMaterial
+        fields = []
+
+    def clean_files(self):
+        uploaded_files = self.cleaned_data.get(
+            "files",
+            [],
+        )
+
+        return validate_uploaded_files(uploaded_files)
+
+
+# ==========================================================
 # STUDENT TASK SUBMISSION FORM
 # ==========================================================
 
@@ -287,6 +326,7 @@ class SubmissionForm(forms.ModelForm):
         )
 
         return validate_uploaded_files(uploaded_files)
+
 
 # ==========================================================
 # SUBJECT SCHEDULE FORM
