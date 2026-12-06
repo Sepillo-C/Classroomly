@@ -22,3 +22,7 @@ Thumbs.db
 
 # Generated CSS
 static/css/output.css
+
+# Media Files
+media/*
+!media/.gitkeep

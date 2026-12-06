@@ -33,11 +33,6 @@
             <!-- MAIN APPLICATION AREA -->
             <div class="ml-[205px] flex h-screen min-w-0 flex-1 flex-col">
 
-                <!-- FIXED TOPBAR -->
-                {% block topbar %}
-                    {% include 'components/topbar.html' %}
-                {% endblock %}
-
                 <!-- SCROLLABLE PAGE CONTENT -->
                 <main class="min-h-0 flex-1 overflow-y-auto">
                     {% block content %}{% endblock %}
