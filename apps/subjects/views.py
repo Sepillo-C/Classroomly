@@ -9,12 +9,12 @@ from django.views.decorators.http import require_POST
 from .models import (
     Subject, Task, Enrollment,
     TaskAttachment, Submission, SubmissionFile,
-    SubjectSchedule,
+    SubjectSchedule, SubjectMaterial,
 )
 
 from .forms import (
     SubjectForm, TaskForm, SubmissionForm,
-    SubjectScheduleForm,
+    SubjectScheduleForm, SubjectMaterialForm,
 )
 
 from apps.announcements.models import SubjectAnnouncement
@@ -57,6 +57,8 @@ def _get_teacher_overview_context(
     edit_announcement=None,
     edit_announcement_form=None,
     show_edit_announcement_modal=False,
+    material_form=None,
+    show_material_modal=False,
 ):
     tasks = subject.tasks.all().prefetch_related(
         "attachments",
@@ -106,6 +108,15 @@ def _get_teacher_overview_context(
             if edit_announcement else None
         ),
         "show_edit_announcement_modal": show_edit_announcement_modal,
+
+        # SUBJECT MATERIALS
+        "subject_materials": subject.materials.all(),
+        "material_form": (
+            material_form
+            if material_form is not None
+            else SubjectMaterialForm()
+        ),
+        "show_material_modal": show_material_modal,
     }
 
 
@@ -214,10 +225,16 @@ def subject_detail(request, subject_code):
         status=Task.Status.PUBLISHED
     ).order_by("due_date")
 
+    subject_materials = subject.materials.all()
+
     return render(
         request,
         "subjects/overview_student.html",
-        {"subject": subject, "tasks": tasks},
+        {
+            "subject": subject,
+            "tasks": tasks,
+            "subject_materials": subject_materials,
+        },
     )
 
 
@@ -381,6 +398,83 @@ def teacher_subject_overview(request, subject_code):
         request,
         "subjects/subjects_overview_teacher.html",
         _get_teacher_overview_context(subject),
+    )
+
+
+# ==========================================================
+# TEACHER SUBJECT MATERIALS
+# ==========================================================
+
+@login_required
+@require_POST
+def teacher_material_upload(request, subject_code):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    form = SubjectMaterialForm(
+        request.POST,
+        request.FILES,
+    )
+
+    if form.is_valid():
+        uploaded_files = form.cleaned_data.get("files", [])
+
+        with transaction.atomic():
+            for uploaded_file in uploaded_files:
+                SubjectMaterial.objects.create(
+                    subject=subject,
+                    title=uploaded_file.name,
+                    file=uploaded_file,
+                )
+
+        messages.success(
+            request,
+            f"{len(uploaded_files)} subject material(s) uploaded successfully."
+        )
+
+        return redirect(
+            "subjects:teacher_overview",
+            subject_code=subject.code,
+        )
+
+    context = _get_teacher_overview_context(
+        subject,
+        material_form=form,
+        show_material_modal=True,
+    )
+
+    return render(
+        request,
+        "subjects/subjects_overview_teacher.html",
+        context,
+    )
+
+
+@login_required
+@require_POST
+def teacher_material_delete(request, subject_code, material_id):
+    subject = _get_teacher_subject_or_404(request, subject_code)
+
+    material = get_object_or_404(
+        SubjectMaterial,
+        pk=material_id,
+        subject=subject,
+    )
+
+    material_title = material.title or material.file.name
+
+    if material.file:
+        material.file.delete(save=False)
+
+    material.delete()
+
+    messages.success(
+        request,
+        f'"{material_title}" was successfully deleted.'
+    )
+
+    return redirect(
+        "subjects:teacher_overview",
+        subject_code=subject.code,
     )
 
 

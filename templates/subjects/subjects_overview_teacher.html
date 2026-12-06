@@ -284,9 +284,7 @@
         </div>
     </section>
 
-    <!-- ==================================================
-         SUBJECT ANNOUNCEMENTS
-    ================================================== -->
+    <!-- SUBJECT ANNOUNCEMENTS -->
     <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] mb-[25px]">
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-[20px]">
@@ -377,29 +375,117 @@
         </div>
     </section>
 
-    <!-- SUMMARY CARDS -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 gap-[16px] mb-[25px]">
+    <!-- TASK SUMMARY + SUBJECT MATERIALS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-[16px] mb-[25px]">
 
+        <!-- COMBINED TASK SUMMARY -->
         <div class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px]">
-            <div class="flex items-center justify-between mb-[15px]">
-                <p class="text-[13px] font-medium text-[#718096]">Total Tasks</p>
+            <div class="flex items-center gap-[10px] mb-[20px]">
                 <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] flex items-center justify-center">
                     <i data-lucide="clipboard-list" class="w-[19px] h-[19px] text-[#2864F0]"></i>
                 </div>
-            </div>
-            <h3 class="text-[27px] font-bold text-[#1E293B]">{{ total_tasks }}</h3>
-            <p class="text-[12px] text-[#718096] mt-[4px]">Tasks created for this subject</p>
-        </div>
-
-        <div class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px]">
-            <div class="flex items-center justify-between mb-[15px]">
-                <p class="text-[13px] font-medium text-[#718096]">Published Tasks</p>
-                <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EAFBF2] flex items-center justify-center">
-                    <i data-lucide="check-circle" class="w-[19px] h-[19px] text-[#16A36A]"></i>
+                <div>
+                    <h2 class="text-[15px] font-bold text-[#1E293B]">Tasks Summary</h2>
+                    <p class="text-[12px] text-[#718096] mt-[3px]">Overview of subject tasks</p>
                 </div>
             </div>
-            <h3 class="text-[27px] font-bold text-[#1E293B]">{{ published_tasks }}</h3>
-            <p class="text-[12px] text-[#718096] mt-[4px]">Available to students</p>
+
+            <div class="grid grid-cols-2 divide-x divide-[#E2E8F0]">
+                <div class="pr-[15px]">
+                    <p class="text-[12px] font-medium text-[#718096] mb-[9px]">Total Tasks</p>
+                    <h3 class="text-[29px] font-bold text-[#1E293B]">{{ total_tasks }}</h3>
+                    <p class="text-[11px] text-[#718096] mt-[5px]">Tasks created</p>
+                </div>
+
+                <div class="pl-[20px]">
+                    <p class="text-[12px] font-medium text-[#718096] mb-[9px]">Published Tasks</p>
+                    <h3 class="text-[29px] font-bold text-[#16A36A]">{{ published_tasks }}</h3>
+                    <p class="text-[11px] text-[#718096] mt-[5px]">Available to students</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SUBJECT MATERIALS -->
+        <div class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px]">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px] mb-[17px]">
+                <div class="flex items-center gap-[10px]">
+                    <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
+                        <i data-lucide="folder-open" class="w-[19px] h-[19px] text-[#2864F0]"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-[15px] font-bold text-[#1E293B]">Subject Materials</h2>
+                        <p class="text-[12px] text-[#718096] mt-[3px]">Files shared with your students</p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    onclick="openMaterialModal()"
+                    class="inline-flex items-center justify-center gap-[6px] px-[12px] py-[9px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[11px] font-semibold rounded-[7px] transition shrink-0"
+                >
+                    <i data-lucide="upload" class="w-[14px] h-[14px]"></i>
+                    Upload Files
+                </button>
+            </div>
+
+            <div class="space-y-[8px] max-h-[210px] overflow-y-auto">
+                {% for material in subject_materials %}
+                    <div class="flex items-center gap-[10px] p-[10px] border border-[#E2E8F0] rounded-[8px] hover:bg-[#F8FAFC] transition">
+                        <div class="w-[34px] h-[34px] rounded-[7px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
+                            <i data-lucide="file" class="w-[16px] h-[16px] text-[#2864F0]"></i>
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[12px] font-semibold text-[#1E293B] truncate">
+                                {{ material.title|default:material.file.name }}
+                            </p>
+                            <p class="text-[10px] text-[#94A3B8] mt-[3px]">
+                                Uploaded {{ material.uploaded_at|date:"M d, Y" }}
+                            </p>
+                        </div>
+
+                        <a
+                            href="{{ material.file.url }}"
+                            target="_blank"
+                            rel="noopener"
+                            download
+                            title="Download material"
+                            class="w-[30px] h-[30px] flex items-center justify-center rounded-[6px] text-[#718096] hover:text-[#2864F0] hover:bg-[#EEF4FF] transition shrink-0"
+                        >
+                            <i data-lucide="download" class="w-[15px] h-[15px]"></i>
+                        </a>
+
+                        <form
+                            method="POST"
+                            action="{% url 'subjects:teacher_material_delete' subject.code material.pk %}"
+                            data-delete-confirm
+                            data-delete-title="Delete Subject Material?"
+                            data-delete-message="Are you sure you want to delete '{{ material.title|escapejs }}'? Students will no longer be able to access this file."
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                title="Delete material"
+                                class="w-[30px] h-[30px] flex items-center justify-center rounded-[6px] text-[#A0AEC0] hover:text-red-600 hover:bg-red-50 transition"
+                            >
+                                <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                            </button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <div class="border border-dashed border-[#CBD5E1] rounded-[9px] py-[24px] text-center">
+                        <div class="w-[38px] h-[38px] rounded-full bg-[#F5F7FB] flex items-center justify-center mx-auto mb-[8px]">
+                            <i data-lucide="folder-open" class="w-[18px] h-[18px] text-[#A0AEC0]"></i>
+                        </div>
+                        <p class="text-[12px] font-semibold text-[#475569]">No materials uploaded yet</p>
+                        <p class="text-[11px] text-[#94A3B8] mt-[4px]">Upload files to share them with your students.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <p class="text-[10px] text-[#94A3B8] mt-[12px]">
+                Students enrolled in this subject can access these materials.
+            </p>
         </div>
     </section>
 
@@ -544,10 +630,7 @@
 </div>
 
 
-<!-- ======================================================
-     ADD TASK MODAL
-====================================================== -->
-
+<!-- ADD TASK MODAL -->
 <div id="taskModal" data-show="{% if show_task_modal %}true{% else %}false{% endif %}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-[20px]">
     <div class="w-full max-w-[550px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
@@ -629,10 +712,7 @@
 </div>
 
 
-<!-- ======================================================
-     EDIT TASK MODAL
-====================================================== -->
-
+<!-- EDIT TASK MODAL -->
 <div id="editTaskModal" data-show="{% if show_edit_modal %}true{% else %}false{% endif %}" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/40 p-[20px]">
     <div class="w-full max-w-[550px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
@@ -739,10 +819,103 @@
 </div>
 
 
-<!-- ======================================================
-     CREATE / EDIT ANNOUNCEMENT MODAL
-====================================================== -->
+<!-- UPLOAD SUBJECT MATERIALS MODAL -->
+<div
+    id="materialModal"
+    data-show="{% if show_material_modal %}true{% else %}false{% endif %}"
+    class="fixed inset-0 z-[130] hidden items-center justify-center bg-black/40 p-[20px]"
+>
+    <div class="w-full max-w-[500px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
 
+        <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
+            <div>
+                <h2 class="text-[18px] font-bold text-[#1E293B]">Upload Subject Materials</h2>
+                <p class="text-[12px] text-[#718096] mt-[3px]">Share learning resources with {{ subject.name }} students.</p>
+            </div>
+
+            <button
+                type="button"
+                onclick="closeMaterialModal()"
+                class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition"
+            >
+                <i data-lucide="x" class="w-[19px] h-[19px]"></i>
+            </button>
+        </div>
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            action="{% url 'subjects:teacher_material_upload' subject.code %}"
+            class="p-[22px]"
+        >
+            {% csrf_token %}
+
+            {% if material_form.non_field_errors %}
+                <div class="mb-[15px] p-[11px] rounded-[7px] bg-red-50 text-red-600 text-[12px]">
+                    {{ material_form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="mb-[18px]">
+                <label class="block text-[13px] font-semibold text-[#1E293B] mb-[8px]">
+                    Select Files
+                </label>
+
+                <label
+                    for="subject-material-files"
+                    class="flex flex-col items-center justify-center w-full min-h-[155px] px-[15px] py-[22px] border-2 border-dashed border-[#CBD5E1] rounded-[9px] bg-[#F8FAFC] hover:border-[#2864F0] hover:bg-[#EEF4FF] transition cursor-pointer"
+                >
+                    <div class="w-[42px] h-[42px] rounded-full bg-[#EEF4FF] flex items-center justify-center mb-[10px]">
+                        <i data-lucide="upload-cloud" class="w-[21px] h-[21px] text-[#2864F0]"></i>
+                    </div>
+
+                    <p class="text-[13px] font-semibold text-[#1E293B]">
+                        Click to select files
+                    </p>
+
+                    <p class="text-[11px] text-[#718096] mt-[5px] text-center">
+                        PDF, Word, PowerPoint, Excel, images or ZIP
+                    </p>
+
+                    <p class="text-[11px] text-[#A0AEC0] mt-[4px]">
+                        Maximum 10 MB per file
+                    </p>
+                </label>
+
+                {{ material_form.files }}
+
+                {% for error in material_form.files.errors %}
+                    <p class="text-[12px] text-red-500 mt-[7px]">{{ error }}</p>
+                {% endfor %}
+
+                <p class="text-[11px] text-[#94A3B8] mt-[9px]">
+                    You can select multiple files. All uploaded files will be available to students enrolled in this subject.
+                </p>
+            </div>
+
+            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
+                <button
+                    type="button"
+                    onclick="closeMaterialModal()"
+                    class="px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] hover:bg-[#F5F7FB] rounded-[7px] transition"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="inline-flex items-center gap-[7px] px-[17px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[13px] font-semibold rounded-[7px] transition"
+                >
+                    <i data-lucide="upload" class="w-[15px] h-[15px]"></i>
+                    Upload Materials
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<!-- CREATE / EDIT ANNOUNCEMENT MODAL -->
 <div
     id="announcementModal"
     data-show="{% if show_announcement_modal %}true{% else %}false{% endif %}"
@@ -810,10 +983,7 @@
 </div>
 
 
-<!-- ======================================================
-     DELETE CONFIRMATION MODAL
-====================================================== -->
-
+<!-- DELETE CONFIRMATION MODAL -->
 <div id="deleteConfirmModal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/50 p-[20px]">
     <div class="w-full max-w-[420px] bg-white rounded-[13px] shadow-xl overflow-hidden">
         <div class="p-[24px]">
@@ -840,5 +1010,5 @@
 
 {% block extra_js %}
     {{ block.super }}
-    <script src="{% static 'js/subjects/subjects_teacher.js' %}?v=18"></script>
+    <script src="{% static 'js/subjects/subjects_teacher.js' %}?v=19"></script>
 {% endblock %}

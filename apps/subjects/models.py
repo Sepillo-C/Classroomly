@@ -135,6 +135,32 @@ class TaskAttachment(models.Model):
 
 
 # ==========================================================
+# SUBJECT MATERIALS (TEACHER UPLOADS)
+# ==========================================================
+
+class SubjectMaterial(models.Model):
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.CASCADE,
+        related_name="materials",
+    )
+    title = models.CharField(
+        max_length=200,
+        blank=True,
+    )
+    file = models.FileField(
+        upload_to="subject_materials/%Y/%m/%d/",
+    )
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-uploaded_at"]
+
+    def __str__(self):
+        return self.title or self.file.name
+
+
+# ==========================================================
 # STUDENT SUBMISSIONS
 # ==========================================================
 
@@ -202,6 +228,11 @@ class SubmissionFile(models.Model):
 
     def __str__(self):
         return self.file.name
+
+
+# ==========================================================
+# SUBJECT SCHEDULE
+# ==========================================================
 
 class SubjectSchedule(models.Model):
 
