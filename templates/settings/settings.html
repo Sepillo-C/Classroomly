@@ -86,98 +86,110 @@
     <!-- PROFILE AND PASSWORD -->
     <div class="grid grid-cols-2 gap-[18px] max-[850px]:grid-cols-1">
 
-        <!-- PROFILE DETAILS -->
-        <section
-            class="rounded-[12px] border border-[#E8ECF2] bg-white p-[23px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:p-[17px]">
+        
+<!-- PROFILE DETAILS -->
+<section
+    class="rounded-[12px] border border-[#E8ECF2] bg-white p-[23px] shadow-[0_2px_7px_rgba(30,41,59,0.025)] max-[650px]:p-[17px]">
 
-            <div class="mb-[22px] flex items-center gap-[12px]">
-                <div
-                    class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF2FF] text-[#2864F0]">
-                    <i data-lucide="user-round" class="h-[19px] w-[19px]"></i>
-                </div>
+    <div class="mb-[22px] flex items-center gap-[12px]">
+        <div class="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[10px] bg-[#EEF2FF] text-[#2864F0]">
+            <i data-lucide="user-round" class="h-[19px] w-[19px]"></i>
+        </div>
 
-                <div>
-                    <h3 class="text-[15px] font-bold text-[#1E293B]">
-                        Profile Details
-                    </h3>
-
-                    <p class="mt-[3px] text-[11px] text-[#8A94A6]">
-                        Your account information
-                    </p>
-                </div>
-            </div>
-
-
-            <!-- PROFILE AVATAR -->
-            <div class="mb-[22px] flex items-center gap-[13px]">
-                <div
-                    class="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[#E8EEFF] text-[17px] font-bold text-[#2864F0]">
-                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
-                </div>
-
-                <div class="min-w-0">
-                    <h4 class="truncate text-[14px] font-semibold text-[#1E293B]">
-                        {{ user.get_full_name|default:user.username }}
-                    </h4>
-
-                    <p class="mt-[4px] text-[11px] text-[#718096]">
-                        {% if profile.role == 'teacher' %}
-                        Teacher / Professor
-                        {% else %}
-                        Student
-                        {% endif %}
-                    </p>
-                </div>
-            </div>
-
-
-            <!-- FULL NAME -->
-            <div class="mb-[16px]">
-                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
-                    First Name
-                </label>
-
-                <input type="text" value="{{ user.first_name }}" readonly
-                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
-            </div>
-
-
-            <div class="mb-[16px]">
-                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
-                    Last Name
-                </label>
-
-                <input type="text" value="{{ user.last_name }}" readonly
-                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
-            </div>
-
-
-            <!-- EMAIL -->
-            <div class="mb-[16px]">
-                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
-                    Email Address
-                </label>
-
-                <input type="email" value="{{ user.email }}" readonly
-                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
-            </div>
-
-
-            <!-- ROLE -->
-            <div>
-                <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
-                    Account Type
-                </label>
-
-                <input type="text" value="{{ profile.get_role_display }}" readonly
-                    class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
-            </div>
-
-            <p class="mt-[15px] text-[11px] text-[#94A3B8]">
-                Profile information is currently read-only.
+        <div>
+            <h3 class="text-[15px] font-bold text-[#1E293B]">
+                Profile Details
+            </h3>
+            <p class="mt-[3px] text-[11px] text-[#8A94A6]">
+                Manage your personal information
             </p>
+        </div>
+    </div>
 
-        </section>
+    <!-- PROFILE AVATAR -->
+    <div class="mb-[22px] flex items-center gap-[13px]">
+        <div class="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[#E8EEFF] text-[17px] font-bold text-[#2864F0]">
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+        </div>
+
+        <div class="min-w-0">
+            <h4 class="truncate text-[14px] font-semibold text-[#1E293B]">
+                {{ user.get_full_name|default:user.username }}
+            </h4>
+
+            <p class="mt-[4px] text-[11px] text-[#718096]">
+                {% if profile.role == 'teacher' %}
+                    Teacher / Professor
+                {% else %}
+                    Student
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- EDIT PROFILE FORM -->
+    <form method="POST" action="{% url 'settings:home' %}">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="update_profile">
+
+        <!-- FIRST NAME -->
+        <div class="mb-[16px]">
+            <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                First Name
+            </label>
+
+            <input type="text" name="first_name"
+                value="{{ user.first_name }}"
+                required
+                class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-[12px] text-[13px] text-[#475569] outline-none transition focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+        </div>
+
+        <!-- LAST NAME -->
+        <div class="mb-[16px]">
+            <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                Last Name
+            </label>
+
+            <input type="text" name="last_name"
+                value="{{ user.last_name }}"
+                required
+                class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-[12px] text-[13px] text-[#475569] outline-none transition focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+        </div>
+
+        <!-- EMAIL -->
+        <div class="mb-[16px]">
+            <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                Email Address
+            </label>
+
+            <input type="email" name="email"
+                value="{{ user.email }}"
+                required
+                class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-white px-[12px] text-[13px] text-[#475569] outline-none transition focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+        </div>
+
+        <!-- ACCOUNT TYPE -->
+        <div class="mb-[20px]">
+            <label class="mb-[7px] block text-[12px] font-semibold text-[#475569]">
+                Account Type
+            </label>
+
+            <input type="text"
+                value="{{ profile.get_role_display }}"
+                readonly
+                class="h-[43px] w-full rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] px-[12px] text-[13px] text-[#475569] outline-none">
+        </div>
+
+        <!-- SAVE BUTTON -->
+        <button type="submit"
+            class="flex h-[43px] w-full items-center justify-center gap-[8px] rounded-[8px] bg-[#2864F0] text-[12px] font-semibold text-white transition hover:bg-blue-700">
+            <i data-lucide="save" class="h-[15px] w-[15px]"></i>
+            Save Changes
+        </button>
+
+    </form>
+</section>
+
 
 
         <!-- CHANGE PASSWORD -->
