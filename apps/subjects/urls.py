@@ -1,3 +1,4 @@
+
 from django.urls import path
 from . import views
 
@@ -11,9 +12,13 @@ urlpatterns = [
     path("teacher/<slug:subject_code>/delete/", views.teacher_subject_delete, name="teacher_subject_delete"),
 
     # TEACHER SCHEDULE
-    path("teacher/<slug:subject_code>/schedule/add/", views.teacher_schedule_create,name="teacher_schedule_create",),
-    path("teacher/<slug:subject_code>/schedule/<int:schedule_id>/edit/", views.teacher_schedule_edit, name="teacher_schedule_edit",),
-    path("teacher/<slug:subject_code>/schedule/<int:schedule_id>/delete/", views.teacher_schedule_delete, name="teacher_schedule_delete",),
+    path("teacher/<slug:subject_code>/schedule/add/", views.teacher_schedule_create, name="teacher_schedule_create"),
+    path("teacher/<slug:subject_code>/schedule/<int:schedule_id>/edit/", views.teacher_schedule_edit, name="teacher_schedule_edit"),
+    path("teacher/<slug:subject_code>/schedule/<int:schedule_id>/delete/", views.teacher_schedule_delete, name="teacher_schedule_delete"),
+
+    # TEACHER SUBJECT MATERIALS
+    path("teacher/<slug:subject_code>/materials/upload/", views.teacher_material_upload, name="teacher_material_upload"),
+    path("teacher/<slug:subject_code>/materials/<int:material_id>/delete/", views.teacher_material_delete, name="teacher_material_delete"),
 
     # TEACHER TASKS
     path("teacher/<slug:subject_code>/tasks/add/", views.teacher_task_create, name="teacher_task_create"),

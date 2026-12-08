@@ -289,18 +289,25 @@
                     <p class="text-[12px] text-[#718096] mt-[3px]">Important messages for your advisory students.</p>
                 </div>
 
-                {% if section %}
-                    <button type="button" data-modal-open="createAnnouncementModal"
-                    class="inline-flex items-center gap-[7px] px-[13px] py-[9px] bg-[#2864F0] hover:bg-blue-700 text-white text-[13px] font-semibold rounded-[7px] transition-colors">
-                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
-                    Post Announcement
-                </button>
-                {% endif %}
+                <div class="flex items-center gap-[8px] shrink-0">
+                    <button type="button" data-modal-open="allAnnouncementsModal"
+                        class="inline-flex items-center gap-[5px] px-[11px] py-[9px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold rounded-[7px] transition-colors">
+                            View All
+                    </button>
+
+                    {% if section %}
+                        <button type="button" data-modal-open="createAnnouncementModal"
+                        class="inline-flex items-center gap-[7px] px-[13px] py-[9px] bg-[#2864F0] hover:bg-blue-700 text-white text-[13px] font-semibold rounded-[7px] transition-colors">
+                            <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
+                            Post Announcement
+                        </button>
+                    {% endif %}
+                </div>
             </div>
 
             {% if announcements %}
                 <div class="divide-y divide-[#E2E8F0]">
-                    {% for announcement in announcements %}
+                    {% for announcement in announcements|slice:":3" %}
                         <article class="px-[22px] py-[19px]">
                             <div class="flex items-start justify-between gap-[15px]">
                                 <div class="min-w-0">
@@ -317,13 +324,13 @@
                                     <button type="button" data-modal-open="editAnnouncement{{ announcement.pk }}"
                                     class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#64748B]"
                                     title="Edit announcement">
-                                    <i data-lucide="pencil" class="w-[14px] h-[14px]"></i>
-                                </button>
+                                        <i data-lucide="pencil" class="w-[14px] h-[14px]"></i>
+                                    </button>
                                     <button type="button" data-modal-open="deleteAnnouncement{{ announcement.pk }}"
                                     class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-red-200 hover:bg-red-50 text-red-500"
                                     title="Delete announcement">
-                                    <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
-                                </button>
+                                        <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                                    </button>
                                 </div>
                             </div>
 
@@ -331,7 +338,7 @@
                         </article>
                     {% endfor %}
                 </div>
-                {% else %}
+            {% else %}
                 <div class="py-[55px] px-[20px] flex flex-col items-center justify-center text-center">
                     <div class="w-[46px] h-[46px] rounded-full bg-[#F1F5F9] flex items-center justify-center mb-[12px]">
                         <i data-lucide="message-square" class="w-[21px] h-[21px] text-[#718096]"></i>
@@ -343,9 +350,9 @@
                     {% if section %}
                         <button type="button" data-modal-open="createAnnouncementModal"
                         class="inline-flex items-center gap-[6px] mt-[16px] px-[13px] py-[8px] rounded-[8px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold transition-colors">
-                        <i data-lucide="plus" class="w-[13px] h-[13px]"></i>
-                        Create Announcement
-                    </button>
+                            <i data-lucide="plus" class="w-[13px] h-[13px]"></i>
+                            Create Announcement
+                        </button>
                     {% endif %}
                 </div>
             {% endif %}
@@ -393,24 +400,27 @@
                             {{ representative_count }}/{{ representative_limit }} representatives assigned
                         </p>
                     </div>
-                    <i data-lucide="users" class="w-[17px] h-[17px] text-[#94A3B8]"></i>
+                    <div class="flex items-center gap-[8px]">
+                        <button type="button" data-modal-open="allStudentsModal"
+                            class="px-[10px] py-[7px] rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[10px] font-semibold transition-colors">
+                                View All
+                        </button>
+                        <i data-lucide="users" class="w-[17px] h-[17px] text-[#94A3B8]"></i>
+                    </div>
                 </div>
 
                 {% if section_enrollments %}
                     <div class="divide-y divide-[#E2E8F0]">
-                        {% for enrollment in section_enrollments %}
+                        {% for enrollment in section_enrollments|slice:":5" %}
                             <div class="flex items-center gap-[10px] px-[18px] py-[12px]">
                                 <div class="w-[34px] h-[34px] rounded-full {% if enrollment.is_representative %}bg-amber-50{% else %}bg-[#EEF4FF]{% endif %} flex items-center justify-center shrink-0">
                                     <i data-lucide="{% if enrollment.is_representative %}award{% else %}user-round{% endif %}" class="w-[16px] h-[16px] {% if enrollment.is_representative %}text-amber-600{% else %}text-[#2864F0]{% endif %}"></i>
                                 </div>
-
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[12px] font-semibold text-[#1E293B] truncate">
                                         {{ enrollment.student.get_full_name|default:enrollment.student.username }}
                                     </p>
-                                    <p class="text-[10px] text-[#94A3B8]">
-                                        {{ enrollment.student.username }}
-                                    </p>
+                                    <p class="text-[10px] text-[#94A3B8]">{{ enrollment.student.username }}</p>
                                     {% if enrollment.is_representative %}
                                         <span class="inline-flex items-center gap-[4px] mt-[5px] px-[7px] py-[3px] rounded-full bg-amber-50 text-amber-700 text-[9px] font-semibold">
                                             <i data-lucide="badge-check" class="w-[10px] h-[10px]"></i>
@@ -418,38 +428,30 @@
                                         </span>
                                     {% endif %}
                                 </div>
-
                                 {% if enrollment.is_representative %}
                                     <form method="POST" action="{% url 'sections:teacher_sections' %}" class="shrink-0">
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="remove_representative">
                                         <input type="hidden" name="enrollment_id" value="{{ enrollment.pk }}">
-                                        <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-red-200 hover:bg-red-50 text-red-600 text-[9px] font-semibold transition-colors" title="Remove representative">
-                                            Remove
-                                        </button>
+                                        <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-red-200 hover:bg-red-50 text-red-600 text-[9px] font-semibold transition-colors" title="Remove representative">Remove</button>
                                     </form>
-                                    {% elif remaining_representative_slots > 0 %}
+                                {% elif remaining_representative_slots > 0 %}
                                     <form method="POST" action="{% url 'sections:teacher_sections' %}" class="shrink-0">
                                         {% csrf_token %}
                                         <input type="hidden" name="action" value="assign_representative">
                                         <input type="hidden" name="enrollment_id" value="{{ enrollment.pk }}">
-                                        <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-[#BFDBFE] hover:bg-[#EEF4FF] text-[#2864F0] text-[9px] font-semibold transition-colors" title="Make representative">
-                                            Make Rep
-                                        </button>
+                                        <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-[#BFDBFE] hover:bg-[#EEF4FF] text-[#2864F0] text-[9px] font-semibold transition-colors" title="Make representative">Make Rep</button>
                                     </form>
                                 {% endif %}
                             </div>
                         {% endfor %}
                     </div>
-
-                    {% else %}
+                {% else %}
                     <div class="px-[18px] py-[30px] flex flex-col items-center text-center">
                         <div class="w-[40px] h-[40px] rounded-full bg-[#F1F5F9] flex items-center justify-center mb-[10px]">
                             <i data-lucide="user-round" class="w-[19px] h-[19px] text-[#94A3B8]"></i>
                         </div>
-
                         <h3 class="text-[12px] font-semibold text-[#1E293B]">No students yet</h3>
-
                         <p class="text-[11px] text-[#718096] mt-[4px] max-w-[230px] leading-[1.6]">
                             Students who join your advisory class will appear here.
                         </p>
@@ -941,7 +943,101 @@
         </div>
 
         <!-- EDIT AND DELETE ANNOUNCEMENT MODALS -->
-        {% for announcement in announcements %}
+                <!-- ALL ANNOUNCEMENTS MODAL -->
+        <div id="allAnnouncementsModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
+                <div class="w-full max-w-[760px] max-h-[85vh] bg-white rounded-[14px] shadow-2xl overflow-hidden flex flex-col">
+                    <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0] shrink-0">
+                        <div>
+                            <h2 class="text-[17px] font-bold text-[#1E293B]">All Announcements</h2>
+                            <p class="text-[12px] text-[#718096] mt-[3px]">{{ announcements|length }} announcement{{ announcements|length|pluralize }}</p>
+                        </div>
+                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                            <i data-lucide="x" class="w-[17px] h-[17px]"></i>
+                        </button>
+                    </div>
+                    <div class="overflow-y-auto divide-y divide-[#E2E8F0]">
+                        {% for announcement in announcements %}
+                            <article class="px-[22px] py-[18px]">
+                                <div class="flex items-start justify-between gap-[15px]">
+                                    <div class="min-w-0">
+                                        <h3 class="text-[14px] font-bold text-[#1E293B]">{{ announcement.title }}</h3>
+                                        <p class="text-[10px] text-[#94A3B8] mt-[5px]">
+                                            Posted {{ announcement.created_at|date:"M d, Y" }} at {{ announcement.created_at|date:"g:i A" }}
+                                            {% if announcement.updated_at != announcement.created_at %}<span class="ml-[5px]">(Edited)</span>{% endif %}
+                                        </p>
+                                    </div>
+                                    <div class="flex items-center gap-[6px] shrink-0">
+                                        <button type="button" data-modal-open="editAnnouncement{{ announcement.pk }}" class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#64748B]" title="Edit announcement">
+                                            <i data-lucide="pencil" class="w-[14px] h-[14px]"></i>
+                                        </button>
+                                        <button type="button" data-modal-open="deleteAnnouncement{{ announcement.pk }}" class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-red-200 hover:bg-red-50 text-red-500" title="Delete announcement">
+                                            <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-[12px] text-[#475569] mt-[12px] leading-[1.8] whitespace-pre-line">{{ announcement.message }}</p>
+                            </article>
+                        {% endfor %}
+                    </div>
+                    <div class="flex justify-end px-[22px] py-[14px] bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
+                        <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Close</button>
+                    </div>
+                </div>
+        </div>
+
+        <!-- ALL STUDENTS MODAL -->
+        <div id="allStudentsModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
+                <div class="w-full max-w-[620px] max-h-[85vh] bg-white rounded-[14px] shadow-2xl overflow-hidden flex flex-col">
+                    <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0] shrink-0">
+                        <div>
+                            <h2 class="text-[17px] font-bold text-[#1E293B]">Student Roster</h2>
+                            <p class="text-[12px] text-[#718096] mt-[3px]">{{ section_enrollments|length }} student{{ section_enrollments|length|pluralize }} · {{ representative_count }}/{{ representative_limit }} representatives assigned</p>
+                        </div>
+                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                            <i data-lucide="x" class="w-[17px] h-[17px]"></i>
+                        </button>
+                    </div>
+                    <div class="overflow-y-auto divide-y divide-[#E2E8F0]">
+                        {% for enrollment in section_enrollments %}
+                            <div class="flex items-center gap-[10px] px-[20px] py-[12px]">
+                                <div class="w-[36px] h-[36px] rounded-full {% if enrollment.is_representative %}bg-amber-50{% else %}bg-[#EEF4FF]{% endif %} flex items-center justify-center shrink-0">
+                                    <i data-lucide="{% if enrollment.is_representative %}award{% else %}user-round{% endif %}" class="w-[16px] h-[16px] {% if enrollment.is_representative %}text-amber-600{% else %}text-[#2864F0]{% endif %}"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-[12px] font-semibold text-[#1E293B] truncate">{{ enrollment.student.get_full_name|default:enrollment.student.username }}</p>
+                                    <p class="text-[10px] text-[#94A3B8]">{{ enrollment.student.username }}</p>
+                                    {% if enrollment.is_representative %}
+                                        <span class="inline-flex items-center gap-[4px] mt-[5px] px-[7px] py-[3px] rounded-full bg-amber-50 text-amber-700 text-[9px] font-semibold">
+                                            <i data-lucide="badge-check" class="w-[10px] h-[10px]"></i>
+                                            Representative
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                {% if enrollment.is_representative %}
+                                    <form method="POST" action="{% url 'sections:teacher_sections' %}" class="shrink-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="remove_representative">
+                                        <input type="hidden" name="enrollment_id" value="{{ enrollment.pk }}">
+                                        <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-red-200 hover:bg-red-50 text-red-600 text-[9px] font-semibold transition-colors">Remove</button>
+                                    </form>
+                                {% elif remaining_representative_slots > 0 %}
+                                    <form method="POST" action="{% url 'sections:teacher_sections' %}" class="shrink-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="assign_representative">
+                                        <input type="hidden" name="enrollment_id" value="{{ enrollment.pk }}">
+                                        <button type="submit" class="px-[8px] py-[6px] rounded-[6px] border border-[#BFDBFE] hover:bg-[#EEF4FF] text-[#2864F0] text-[9px] font-semibold transition-colors">Make Rep</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="flex justify-end px-[22px] py-[14px] bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
+                        <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Close</button>
+                    </div>
+                </div>
+            </div>
+
+{% for announcement in announcements %}
 
             <div id="editAnnouncement{{ announcement.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}data-reopen="true"{% endif %}>
                 <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
@@ -1034,8 +1130,9 @@
             </div>
 
         {% endfor %}
+    
     {% endif %}
-
+            
 {% endblock %}
 
 

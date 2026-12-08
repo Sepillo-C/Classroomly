@@ -25,7 +25,11 @@ from .forms import (
 from apps.announcements.models import SectionAnnouncement
 from apps.announcements.forms import AnnouncementForm
 
-from apps.subjects.models import Enrollment, SubjectSchedule
+from apps.subjects.models import (
+    Enrollment,
+    SubjectSchedule,
+    SubjectMaterial,
+)
 
 
 # ==========================================================
@@ -420,7 +424,44 @@ def student_documents(request):
     else:
         section = None
 
+    # GET MATERIALS FROM SUBJECTS THE STUDENT IS ENROLLED IN
+    materials = (
+        SubjectMaterial.objects
+        .filter(subject__enrollments__student=request.user)
+        .select_related(
+            "subject",
+            "subject__teacher",
+        )
+        .order_by("-uploaded_at")
+        .distinct()
+    )
+
     documents = []
+
+    for material in materials:
+
+        filename = material.file.name.split("/")[-1]
+
+        file_type = (
+            filename.rsplit(".", 1)[-1].upper()
+            if "." in filename
+            else "FILE"
+        )
+
+        teacher = material.subject.teacher
+
+        documents.append({
+            "title": material.title or filename,
+            "file_name": filename,
+            "uploaded_by": (
+                teacher.get_full_name() or teacher.username
+            ),
+            "date": material.uploaded_at,
+            "category": material.subject.name,
+            "file_type": file_type,
+            "url": material.file.url,
+            "subject_code": material.subject.code,
+        })
 
     return render(
         request,
@@ -456,7 +497,8 @@ def student_activities(request):
             "section_name": enrolled_section.name,
             "school_year": (
                 enrolled_section.school_year.name
-                if enrolled_section.school_year else "Not assigned"
+                if enrolled_section.school_year
+                else "Not assigned"
             ),
         }
     else:
