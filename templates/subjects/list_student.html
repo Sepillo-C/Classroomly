@@ -4,9 +4,9 @@
 
 {% block content %}
 
-<div class="min-h-screen bg-slate-50 px-5 py-6 md:px-8">
+<div class="min-h-screen bg-slate-50 px-4 py-5 sm:px-5 sm:py-6 md:px-8">
 
-    <div class="mx-auto max-w-[1500px]">
+    <div class="mx-auto max-w-[1500px] min-w-0">
 
         <!-- PAGE HEADING -->
         <div class="mb-6">
@@ -26,7 +26,7 @@
 
             {% for message in messages %}
 
-            <div class="rounded-lg border px-4 py-3 text-sm
+            <div class="rounded-lg border px-4 py-3 text-sm break-words
                 {% if message.tags == 'success' %}
                     border-green-200 bg-green-50 text-green-700
                 {% elif message.tags == 'warning' %}
@@ -45,14 +45,14 @@
 
 
         <!-- JOIN SUBJECT -->
-        <div class="mb-7 rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm">
+        <div class="mb-7 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
 
             <div class="mb-4 flex items-start gap-3">
                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50">
                     <i data-lucide="plus" class="h-4 w-4 text-[#2864F0]"></i>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <h3 class="text-sm font-bold text-slate-800">
                         Join a subject
                     </h3>
@@ -72,12 +72,12 @@
                     maxlength="30"
                     placeholder="Enter subject code"
                     required
-                    class="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                    class="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
                 >
 
                 <button
                     type="submit"
-                    class="shrink-0 rounded-lg bg-[#2864F0] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
+                    class="w-full shrink-0 rounded-lg bg-[#2864F0] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] sm:w-auto"
                 >
                     Join Subject
                 </button>
@@ -88,9 +88,9 @@
 
 
         <!-- ENROLLED SUBJECTS HEADER -->
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
 
-            <div>
+            <div class="min-w-0">
                 <h3 class="text-sm font-bold text-slate-800">
                     Enrolled subjects
                 </h3>
@@ -99,7 +99,7 @@
                 </p>
             </div>
 
-            <span class="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500">
+            <span class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-500">
                 {{ subjects|length }} subject{{ subjects|length|pluralize }}
             </span>
 
@@ -113,42 +113,42 @@
 
             <a
                 href="{% url 'subjects:detail' subject.code %}"
-                class="group block rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                class="group block min-w-0 rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 sm:p-5"
             >
 
-                <div class="flex items-start justify-between gap-4">
+                <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 
                     <div class="min-w-0">
 
-                        <h3 class="text-sm font-bold text-slate-800 transition group-hover:text-[#2864F0]">
+                        <h3 class="break-words text-sm font-bold text-slate-800 transition group-hover:text-[#2864F0]">
                             {{ subject.name }}
                         </h3>
 
-                        <span class="mt-1.5 inline-flex rounded-md bg-blue-50 px-2 py-1 text-[11px] font-semibold tracking-wide text-blue-600">
+                        <span class="mt-1.5 inline-flex max-w-full break-all rounded-md bg-blue-50 px-2 py-1 text-[11px] font-semibold tracking-wide text-blue-600">
                             {{ subject.code }}
                         </span>
 
                         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
 
-                            <p class="flex items-center gap-1.5 text-xs text-slate-500">
-                                <i data-lucide="user-round" class="h-3.5 w-3.5 text-slate-400"></i>
-                                {{ subject.teacher.get_full_name|default:subject.teacher.username }}
+                            <p class="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+                                <i data-lucide="user-round" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>
+                                <span class="break-words">{{ subject.teacher.get_full_name|default:subject.teacher.username }}</span>
                             </p>
 
                             <p class="flex items-center gap-1.5 text-xs text-slate-500">
-                                <i data-lucide="calendar-days" class="h-3.5 w-3.5 text-slate-400"></i>
+                                <i data-lucide="calendar-days" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>
                                 {{ subject.term }}
                             </p>
 
                             <p class="flex items-center gap-1.5 text-xs text-slate-500">
-                                <i data-lucide="clipboard-list" class="h-3.5 w-3.5 text-slate-400"></i>
+                                <i data-lucide="clipboard-list" class="h-3.5 w-3.5 shrink-0 text-slate-400"></i>
                                 {{ subject.tasks.count }} task{{ subject.tasks.count|pluralize }}
                             </p>
 
                         </div>
 
                         {% if subject.description %}
-                        <p class="mt-3 max-w-3xl text-xs leading-relaxed text-slate-500">
+                        <p class="mt-3 max-w-3xl break-words text-xs leading-relaxed text-slate-500">
                             {{ subject.description }}
                         </p>
                         {% endif %}
@@ -157,10 +157,12 @@
 
                             {% if latest_task %}
 
-                            <p class="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
-                                <i data-lucide="clock-3" class="h-3.5 w-3.5 text-slate-400"></i>
-                                <span class="font-medium text-slate-600">Latest:</span>
-                                {{ latest_task.title }}
+                            <p class="mt-3 flex min-w-0 items-start gap-1.5 text-xs text-slate-500">
+                                <i data-lucide="clock-3" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400"></i>
+                                <span class="min-w-0 break-words">
+                                    <span class="font-medium text-slate-600">Latest:</span>
+                                    {{ latest_task.title }}
+                                </span>
                             </p>
 
                             {% else %}
@@ -175,7 +177,7 @@
 
                     </div>
 
-                    <span class="mt-1 flex shrink-0 items-center gap-1.5 text-xs font-semibold text-blue-600 transition group-hover:gap-2">
+                    <span class="flex shrink-0 items-center gap-1.5 self-start text-xs font-semibold text-blue-600 transition group-hover:gap-2 sm:mt-1 sm:self-auto">
                         Open Subject
                         <i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i>
                     </span>

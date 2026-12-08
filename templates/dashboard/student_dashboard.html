@@ -4,27 +4,25 @@
 
 {% block content %}
 
-<div class="mx-auto max-w-[1250px] p-[34px] max-[900px]:px-[22px] max-[900px]:py-[26px] max-[650px]:px-[15px] max-[650px]:py-[22px]">
+<div class="mx-auto w-full max-w-[1250px] p-[34px] max-[900px]:px-[22px] max-[900px]:py-[26px] max-[650px]:px-[15px] max-[650px]:py-[22px]">
 
     <!-- WELCOME HEADER -->
     <section class="mb-7">
         {% include 'components/subject_header.html' with dashboard_mode=True %}
     </section>
 
-
     <!-- MAIN DASHBOARD GRID -->
-    <div class="grid grid-cols-2 items-stretch gap-5 max-[850px]:grid-cols-1">
-
+    <div class="grid grid-cols-2 items-stretch gap-5 max-[850px]:grid-cols-1 max-[650px]:gap-6">
 
         <!-- UPCOMING TASKS -->
         <section class="flex min-w-0 flex-col">
 
-            <div class="mb-4 flex items-center justify-between">
+            <div class="mb-4 flex items-center justify-between gap-3 max-[400px]:items-start">
 
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2">
 
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] text-primary">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-primary">
                             <i data-lucide="calendar-days" class="h-[17px] w-[17px]"></i>
                         </span>
 
@@ -41,7 +39,7 @@
 
                 {% if has_more_tasks %}
                     <a href="{% url 'dashboard:upcoming_tasks' %}"
-                    class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
+                       class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
                         View all →
                     </a>
                 {% else %}
@@ -52,15 +50,13 @@
 
             </div>
 
-
-            <!-- flex-1 + flex-col: card fills the grid cell so both cards end at the same baseline -->
+            <!-- UPCOMING TASKS CARD -->
             <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#E8ECF2] bg-white shadow-[0_2px_6px_rgba(30,41,59,0.025)]">
 
                 {% for task in upcoming_tasks %}
 
-                    <!-- flex-1 + min-h: rows share the card height equally -->
                     <a href="{% url 'subjects:task_detail' subject_code=task.subject.code task_id=task.id %}"
-                    class="flex min-h-[96px] flex-1 items-center gap-3 border-b border-[#F0F2F5] px-4 py-[15px] no-underline transition-colors last:border-b-0 hover:bg-[#F8FAFC]">
+                       class="flex min-h-[96px] flex-1 items-center gap-3 border-b border-[#F0F2F5] px-4 py-[15px] no-underline transition-colors last:border-b-0 hover:bg-[#F8FAFC] max-[400px]:gap-2 max-[400px]:px-3">
 
                         <div class="flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-lg bg-[#EFF6FF]">
 
@@ -118,16 +114,15 @@
 
         </section>
 
-
         <!-- NEW ANNOUNCEMENTS -->
         <section class="flex min-w-0 flex-col">
 
-            <div class="mb-4 flex items-center justify-between">
+            <div class="mb-4 flex items-center justify-between gap-3 max-[400px]:items-start">
 
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2">
 
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] text-primary">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EFF6FF] text-primary">
                             <i data-lucide="megaphone" class="h-[17px] w-[17px]"></i>
                         </span>
 
@@ -143,18 +138,17 @@
                 </div>
 
                 <a href="{% url 'announcements:section_announcements' %}"
-                class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
+                   class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
                     View all →
                 </a>
 
             </div>
 
-
+            <!-- NEW ANNOUNCEMENTS CARD -->
             <div class="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#E8ECF2] bg-white shadow-[0_2px_6px_rgba(30,41,59,0.025)]">
 
                 {% for announcement in new_announcements %}
 
-                    <!-- same min-h + flex-1 as task rows; justify-center keeps content vertically centered -->
                     <div class="flex min-h-[96px] flex-1 flex-col justify-center border-b border-[#F0F2F5] px-4 py-[15px] last:border-b-0">
 
                         <div class="mb-2 flex items-center justify-between gap-3">
@@ -170,17 +164,19 @@
 
                         </div>
 
-                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="mb-2 block truncate text-[13px] font-semibold leading-[1.5] text-[#334155] no-underline hover:text-primary">
+                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}"
+                           class="mb-2 block truncate text-[13px] font-semibold leading-[1.5] text-[#334155] no-underline hover:text-primary">
                             {{ announcement.title }}
                         </a>
 
                         <div class="flex items-center justify-between gap-3">
 
-                            <p class="truncate text-[10px] text-[#8A94A6]">
+                            <p class="min-w-0 truncate text-[10px] text-[#8A94A6]">
                                 {{ announcement.section }}
                             </p>
 
-                            <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="shrink-0 text-[10px] font-semibold text-primary no-underline hover:underline">
+                            <a href="{% url 'announcements:section_announcement_detail' announcement.id %}"
+                               class="shrink-0 text-[10px] font-semibold text-primary no-underline hover:underline">
                                 Read more →
                             </a>
 
@@ -214,16 +210,15 @@
 
     </div>
 
-
     <!-- EARLIER ANNOUNCEMENTS -->
     <section class="mt-7">
 
-        <div class="mb-4 flex items-center justify-between">
+        <div class="mb-4 flex items-center justify-between gap-3 max-[400px]:items-start">
 
-            <div>
+            <div class="min-w-0">
                 <div class="flex items-center gap-2">
 
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#64748B]">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#64748B]">
                         <i data-lucide="history" class="h-[17px] w-[17px]"></i>
                     </span>
 
@@ -238,18 +233,19 @@
                 </p>
             </div>
 
-            <a href="{% url 'announcements:section_announcements' %}" class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
+            <a href="{% url 'announcements:section_announcements' %}"
+               class="shrink-0 text-[11px] font-semibold text-primary no-underline hover:underline">
                 View all →
             </a>
 
         </div>
 
-
+        <!-- EARLIER ANNOUNCEMENTS CARD -->
         <div class="overflow-hidden rounded-xl border border-[#E8ECF2] bg-white shadow-[0_2px_6px_rgba(30,41,59,0.025)]">
 
             {% for announcement in earlier_announcements %}
 
-                <div class="flex items-center gap-3 border-b border-[#F0F2F5] px-4 py-[14px] last:border-b-0">
+                <div class="flex items-center gap-3 border-b border-[#F0F2F5] px-4 py-[14px] last:border-b-0 max-[400px]:gap-2 max-[400px]:px-3">
 
                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#94A3B8]">
                         <i data-lucide="file-text" class="h-4 w-4"></i>
@@ -257,11 +253,12 @@
 
                     <div class="min-w-0 flex-1">
 
-                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="mb-1 block truncate text-[12px] font-semibold text-[#334155] no-underline hover:text-primary">
+                        <a href="{% url 'announcements:section_announcement_detail' announcement.id %}"
+                           class="mb-1 block truncate text-[12px] font-semibold text-[#334155] no-underline hover:text-primary">
                             {{ announcement.title }}
                         </a>
 
-                        <p class="text-[10px] text-[#8A94A6]">
+                        <p class="truncate text-[10px] text-[#8A94A6]">
                             {{ announcement.section }}
                             <span class="mx-1">·</span>
                             {{ announcement.created_at|date:"M d, Y" }}
@@ -269,7 +266,8 @@
 
                     </div>
 
-                    <a href="{% url 'announcements:section_announcement_detail' announcement.id %}" class="shrink-0 text-[10px] font-semibold text-primary no-underline hover:underline">
+                    <a href="{% url 'announcements:section_announcement_detail' announcement.id %}"
+                       class="shrink-0 text-[10px] font-semibold text-primary no-underline hover:underline">
                         Open
                     </a>
 

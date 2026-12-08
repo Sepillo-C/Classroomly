@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<div class="min-h-screen bg-[#F5F7FB] px-8 py-7">
+<div class="min-h-screen bg-[#F5F7FB] px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
 
     <!-- BREADCRUMB -->
     <div class="flex items-center gap-2 text-[12px] text-slate-400 mb-5">
@@ -16,27 +16,27 @@
     </div>
 
     <!-- PAGE HEADER -->
-    <div class="mb-7">
-        <h2 class="text-[24px] font-bold text-[#1E293B]">
+    <div class="mb-6 sm:mb-7">
+        <h2 class="text-[22px] sm:text-[24px] font-bold text-[#1E293B]">
             Documents & Files
         </h2>
 
-        <p class="text-[13px] text-slate-500 mt-1">
+        <p class="text-[12px] sm:text-[13px] text-slate-500 mt-1">
             Access important class documents, learning materials, and reference files.
         </p>
     </div>
 
     <!-- SECTION INFORMATION -->
-    <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6">
+    <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 mb-5 sm:mb-6">
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3 sm:gap-4">
 
-            <div class="w-12 h-12 rounded-xl bg-[#EEF2FF] flex items-center justify-center">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-[#EEF2FF] flex items-center justify-center">
                 <i data-lucide="folder-open" class="w-6 h-6 text-[#2864F0]"></i>
             </div>
 
-            <div>
-                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
+            <div class="min-w-0">
+                <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium uppercase tracking-wide">
                     {% if section %}
                         {{ section.grade_level }} · {{ section.section_name }}
                     {% else %}
@@ -44,7 +44,7 @@
                     {% endif %}
                 </p>
 
-                <h3 class="text-[15px] font-semibold text-[#1E293B] mt-1">
+                <h3 class="text-[14px] sm:text-[15px] font-semibold text-[#1E293B] mt-1">
                     School Year {{ section.school_year|default:"Not assigned" }}
                 </h3>
             </div>
@@ -54,16 +54,16 @@
     </div>
 
     <!-- SUMMARY -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 mb-5 sm:mb-6">
 
-        <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
             <div class="flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                     <i data-lucide="files" class="w-5 h-5 text-[#2864F0]"></i>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <p class="text-[11px] text-slate-400">Total Documents</p>
                     <h3 class="text-[20px] font-bold text-[#1E293B]">
                         {{ documents|length }}
@@ -73,14 +73,14 @@
             </div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
             <div class="flex items-center gap-3">
 
-                <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
                     <i data-lucide="folder-check" class="w-5 h-5 text-emerald-600"></i>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <p class="text-[11px] text-slate-400">Available Resources</p>
                     <h3 class="text-[14px] font-semibold text-[#1E293B]">
                         Subject Materials
@@ -93,10 +93,10 @@
     </div>
 
     <!-- DOCUMENT LIST -->
-    <div class="bg-white border border-slate-200 rounded-xl">
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
 
         <!-- HEADER -->
-        <div class="p-5 border-b border-slate-100">
+        <div class="p-4 sm:p-5 border-b border-slate-100">
 
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 
@@ -111,7 +111,7 @@
                 </div>
 
                 <div class="flex items-center gap-2 text-[11px] text-slate-400">
-                    <i data-lucide="info" class="w-4 h-4"></i>
+                    <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
                     <span>Only materials from your enrolled subjects</span>
                 </div>
 
@@ -124,7 +124,7 @@
 
             {% for document in documents %}
 
-            <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-5 hover:bg-slate-50 transition-colors">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4 sm:p-5 hover:bg-slate-50 transition-colors">
 
                 <!-- FILE ICON -->
                 <div class="w-11 h-11 shrink-0 rounded-xl bg-blue-50 flex items-center justify-center">
@@ -197,7 +197,7 @@
                 <a
                     href="{{ document.url }}"
                     download
-                    class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#2864F0] hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shrink-0"
+                    class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 rounded-lg bg-[#2864F0] hover:bg-blue-700 text-white text-[11px] font-medium transition-colors shrink-0"
                 >
                     <i data-lucide="download" class="w-4 h-4"></i>
                     Download
@@ -207,7 +207,7 @@
 
             {% empty %}
 
-            <div class="px-5 py-12 text-center">
+            <div class="px-4 sm:px-5 py-12 text-center">
 
                 <i data-lucide="folder-x" class="w-9 h-9 text-slate-300 mx-auto mb-3"></i>
 
@@ -226,7 +226,7 @@
         </div>
 
         <!-- FOOTER -->
-        <div class="px-5 py-4 border-t border-slate-100">
+        <div class="px-4 sm:px-5 py-4 border-t border-slate-100">
 
             <p class="text-[11px] text-slate-400">
                 Showing {{ documents|length }} documents

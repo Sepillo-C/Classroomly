@@ -5,32 +5,32 @@
 
 {% block content %}
 
-<div class="min-h-screen bg-slate-50 px-5 py-6 md:px-8">
+<div class="min-h-screen bg-slate-50 px-4 py-5 sm:px-5 sm:py-6 md:px-8">
 
-    <div class="mx-auto max-w-[1100px]">
+    <div class="mx-auto max-w-[1100px] min-w-0">
 
         <!-- BACK LINK -->
         <a
             href="{% url 'subjects:tasks' subject.code %}"
-            class="mb-5 inline-flex items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-[#2864F0]"
+            class="mb-5 inline-flex max-w-full items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-[#2864F0]"
         >
-            <i data-lucide="arrow-left" class="h-4 w-4"></i>
-            Back to {{ subject.name }} tasks
+            <i data-lucide="arrow-left" class="h-4 w-4 shrink-0"></i>
+            <span class="break-words">Back to {{ subject.name }} tasks</span>
         </a>
 
         <!-- TASK DETAILS CARD -->
-        <article class="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+        <article class="min-w-0 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
 
             <!-- CARD HEADER -->
-            <div class="border-b border-slate-100 p-5 md:p-7">
+            <div class="border-b border-slate-100 p-4 sm:p-5 md:p-7">
 
                 <div class="mb-4 flex flex-wrap items-center gap-2">
 
-                    <span class="rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-[#2864F0]">
+                    <span class="max-w-full break-words rounded-full bg-blue-50 px-3 py-1.5 text-[11px] font-semibold text-[#2864F0]">
                         {{ subject.name }}
                     </span>
 
-                    <span class="rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-600">
+                    <span class="max-w-full break-all rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-600">
                         {{ subject.code }}
                     </span>
 
@@ -40,41 +40,41 @@
 
                 </div>
 
-                <h1 class="text-xl font-bold leading-snug text-slate-800 md:text-2xl">
+                <h1 class="break-words text-xl font-bold leading-snug text-slate-800 md:text-2xl">
                     {{ task.title }}
                 </h1>
 
                 <div class="mt-5 flex flex-wrap gap-x-6 gap-y-3">
 
                     <!-- TEACHER -->
-                    <div class="flex items-center gap-2.5">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50">
                             <i data-lucide="user-round" class="h-4 w-4 text-[#2864F0]"></i>
                         </div>
 
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[10px] font-medium text-slate-400">
                                 Posted by
                             </p>
 
-                            <p class="text-xs font-semibold text-slate-700">
+                            <p class="break-words text-xs font-semibold text-slate-700">
                                 {{ subject.teacher.get_full_name|default:subject.teacher.username }}
                             </p>
                         </div>
                     </div>
 
                     <!-- DUE DATE -->
-                    <div class="flex items-center gap-2.5">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-amber-50">
+                    <div class="flex min-w-0 items-center gap-2.5">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-50">
                             <i data-lucide="calendar-clock" class="h-4 w-4 text-amber-600"></i>
                         </div>
 
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[10px] font-medium text-slate-400">
                                 Due date
                             </p>
 
-                            <p class="text-xs font-semibold text-slate-700">
+                            <p class="break-words text-xs font-semibold text-slate-700">
                                 {% if task.due_date %}
                                     {{ task.due_date|date:"M d, Y · h:i A" }}
                                 {% else %}
@@ -89,10 +89,10 @@
             </div>
 
             <!-- TASK INSTRUCTIONS -->
-            <div class="p-5 md:p-7">
+            <div class="p-4 sm:p-5 md:p-7">
 
                 <div class="mb-4 flex items-center gap-2">
-                    <i data-lucide="file-text" class="h-4 w-4 text-[#2864F0]"></i>
+                    <i data-lucide="file-text" class="h-4 w-4 shrink-0 text-[#2864F0]"></i>
 
                     <h2 class="text-sm font-bold text-slate-800">
                         Instructions
@@ -101,7 +101,7 @@
 
                 {% if task.instructions %}
 
-                    <div class="whitespace-pre-line text-sm leading-7 text-slate-600">
+                    <div class="whitespace-pre-line break-words text-sm leading-7 text-slate-600">
                         {{ task.instructions }}
                     </div>
 
@@ -121,10 +121,10 @@
             {% with task_attachments=task.attachments.all %}
                 {% if task_attachments %}
 
-                    <div class="border-t border-slate-100 p-5 md:p-7">
+                    <div class="border-t border-slate-100 p-4 sm:p-5 md:p-7">
 
-                        <div class="mb-4 flex items-center gap-2">
-                            <i data-lucide="paperclip" class="h-4 w-4 text-[#2864F0]"></i>
+                        <div class="mb-4 flex flex-wrap items-center gap-2">
+                            <i data-lucide="paperclip" class="h-4 w-4 shrink-0 text-[#2864F0]"></i>
 
                             <h2 class="text-sm font-bold text-slate-800">
                                 Attached Files
@@ -139,14 +139,14 @@
 
                             {% for attachment in task_attachments %}
 
-                                <div class="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-200 hover:bg-blue-50/40">
+                                <div class="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-blue-200 hover:bg-blue-50/40">
 
                                     <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-100">
                                         <i data-lucide="file" class="h-5 w-5 text-[#2864F0]"></i>
                                     </div>
 
                                     <div class="min-w-0 flex-1">
-                                        <p class="truncate text-xs font-semibold text-slate-700">
+                                        <p class="break-all text-xs font-semibold text-slate-700">
                                             {{ attachment.file.name|cut:"task_attachments/" }}
                                         </p>
 
@@ -155,13 +155,13 @@
                                         </p>
                                     </div>
 
-                                    <div class="flex shrink-0 items-center gap-2">
+                                    <div class="flex w-full shrink-0 items-center gap-2 sm:w-auto">
 
                                         <a
                                             href="{{ attachment.file.url }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-[#2864F0] transition hover:border-blue-200 hover:bg-blue-50"
+                                            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-[#2864F0] transition hover:border-blue-200 hover:bg-blue-50 sm:flex-none"
                                         >
                                             <i data-lucide="eye" class="h-3.5 w-3.5"></i>
                                             View
@@ -170,7 +170,7 @@
                                         <a
                                             href="{{ attachment.file.url }}"
                                             download
-                                            class="inline-flex items-center gap-1.5 rounded-lg bg-[#2864F0] px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-blue-700"
+                                            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#2864F0] px-3 py-2 text-[10px] font-semibold text-white transition hover:bg-blue-700 sm:flex-none"
                                         >
                                             <i data-lucide="download" class="h-3.5 w-3.5"></i>
                                             Download
@@ -195,15 +195,15 @@
         <!-- GRADE AND FEEDBACK -->
         {% if submission %}
 
-            <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <section class="mt-6 min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                <div class="border-b border-slate-100 px-5 py-5 md:px-7">
+                <div class="border-b border-slate-100 px-4 py-5 sm:px-5 md:px-7">
 
                     <div class="flex flex-wrap items-center justify-between gap-3">
 
-                        <div>
+                        <div class="min-w-0">
                             <div class="flex items-center gap-2">
-                                <i data-lucide="graduation-cap" class="h-5 w-5 text-[#2864F0]"></i>
+                                <i data-lucide="graduation-cap" class="h-5 w-5 shrink-0 text-[#2864F0]"></i>
 
                                 <h2 class="text-base font-bold text-slate-800">
                                     Grade & Feedback
@@ -216,12 +216,12 @@
                         </div>
 
                         {% if submission.points != None %}
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-700">
+                            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-700">
                                 <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
                                 Graded
                             </span>
                         {% else %}
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-semibold text-amber-700">
+                            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-semibold text-amber-700">
                                 <i data-lucide="clock" class="h-3.5 w-3.5"></i>
                                 Pending review
                             </span>
@@ -231,12 +231,12 @@
 
                 </div>
 
-                <div class="p-5 md:p-7">
+                <div class="p-4 sm:p-5 md:p-7">
 
                     {% if submission.points != None %}
 
                         <!-- GRADE DISPLAY -->
-                        <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-5">
+                        <div class="rounded-xl border border-emerald-100 bg-emerald-50/60 p-4 sm:p-5">
 
                             <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
                                 Your score
@@ -276,7 +276,7 @@
                                 <i data-lucide="hourglass" class="h-4 w-4 text-amber-600"></i>
                             </div>
 
-                            <div>
+                            <div class="min-w-0">
                                 <p class="text-xs font-bold text-amber-800">
                                     Your submission is awaiting evaluation.
                                 </p>
@@ -295,7 +295,7 @@
                     <div class="mt-5">
 
                         <div class="mb-3 flex items-center gap-2">
-                            <i data-lucide="message-square-text" class="h-4 w-4 text-[#2864F0]"></i>
+                            <i data-lucide="message-square-text" class="h-4 w-4 shrink-0 text-[#2864F0]"></i>
 
                             <h3 class="text-xs font-bold text-slate-800">
                                 Teacher Feedback
@@ -306,7 +306,7 @@
 
                             <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
 
-                                <p class="whitespace-pre-line text-sm leading-7 text-slate-600">{{ submission.feedback }}</p>
+                                <p class="whitespace-pre-line break-words text-sm leading-7 text-slate-600">{{ submission.feedback }}</p>
 
                             </div>
 
@@ -338,16 +338,16 @@
 
 
         <!-- STUDENT SUBMISSION -->
-        <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section class="mt-6 min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
             <!-- SECTION HEADER -->
-            <div class="border-b border-slate-100 px-5 py-5 md:px-7">
+            <div class="border-b border-slate-100 px-4 py-5 sm:px-5 md:px-7">
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
 
-                    <div>
+                    <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <i data-lucide="upload-cloud" class="h-5 w-5 text-[#2864F0]"></i>
+                            <i data-lucide="upload-cloud" class="h-5 w-5 shrink-0 text-[#2864F0]"></i>
 
                             <h2 class="text-base font-bold text-slate-800">
                                 Your Submission
@@ -360,12 +360,12 @@
                     </div>
 
                     {% if submission %}
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-700">
+                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[10px] font-semibold text-emerald-700">
                             <i data-lucide="check-circle-2" class="h-3.5 w-3.5"></i>
                             Submitted
                         </span>
                     {% else %}
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-semibold text-amber-700">
+                        <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[10px] font-semibold text-amber-700">
                             <i data-lucide="clock" class="h-3.5 w-3.5"></i>
                             Not submitted
                         </span>
@@ -380,7 +380,7 @@
             <form
                 method="POST"
                 enctype="multipart/form-data"
-                class="p-5 md:p-7"
+                class="p-4 sm:p-5 md:p-7"
             >
 
                 {% csrf_token %}
@@ -390,19 +390,19 @@
                     <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4">
 
                         <div class="flex items-center gap-2 text-sm font-semibold text-red-700">
-                            <i data-lucide="alert-circle" class="h-4 w-4"></i>
+                            <i data-lucide="alert-circle" class="h-4 w-4 shrink-0"></i>
                             Please check your submission.
                         </div>
 
                         <div class="mt-2 space-y-1 text-xs text-red-600">
                             {% for field in form %}
                                 {% for error in field.errors %}
-                                    <p>{{ error }}</p>
+                                    <p class="break-words">{{ error }}</p>
                                 {% endfor %}
                             {% endfor %}
 
                             {% for error in form.non_field_errors %}
-                                <p>{{ error }}</p>
+                                <p class="break-words">{{ error }}</p>
                             {% endfor %}
                         </div>
 
@@ -423,14 +423,14 @@
 
                             {% for attachment in submission.files.all %}
 
-                                <div class="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                <div class="flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
 
                                     <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50">
                                         <i data-lucide="file" class="h-4 w-4 text-[#2864F0]"></i>
                                     </div>
 
                                     <div class="min-w-0 flex-1">
-                                        <p class="truncate text-xs font-semibold text-slate-700">
+                                        <p class="break-all text-xs font-semibold text-slate-700">
                                             {{ attachment.file.name|cut:"submissions/" }}
                                         </p>
 
@@ -464,7 +464,7 @@
 
 
                 <!-- FILE UPLOAD -->
-                <div>
+                <div class="min-w-0">
 
                     <label class="mb-3 block text-xs font-bold text-slate-700">
                         Attach your files
@@ -473,7 +473,7 @@
                     <label
                         for="submission-files"
                         id="drop-zone"
-                        class="group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-10 text-center transition hover:border-[#2864F0] hover:bg-blue-50/50"
+                        class="group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center transition hover:border-[#2864F0] hover:bg-blue-50/50 sm:px-5 sm:py-10"
                     >
 
                         <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 transition group-hover:scale-105">
@@ -484,7 +484,7 @@
                             Click to browse or drag files here
                         </p>
 
-                        <p class="mt-1 text-xs text-slate-400">
+                        <p class="mt-1 max-w-full text-xs text-slate-400">
                             Upload documents, images, presentations, and ZIP files.
                         </p>
 
@@ -499,7 +499,7 @@
                     <!-- SELECTED FILES -->
                     <div id="selected-files" class="mt-3 hidden">
 
-                        <div class="mb-2 flex items-center justify-between">
+                        <div class="mb-2 flex items-center justify-between gap-3">
                             <p class="text-xs font-bold text-slate-700">
                                 Selected files
                             </p>
@@ -507,7 +507,7 @@
                             <button
                                 type="button"
                                 id="clear-files"
-                                class="text-[10px] font-semibold text-red-500 hover:text-red-700"
+                                class="shrink-0 text-[10px] font-semibold text-red-500 hover:text-red-700"
                             >
                                 Clear all
                             </button>
@@ -521,7 +521,7 @@
 
 
                 <!-- COMMENT -->
-                <div class="mt-6">
+                <div class="mt-6 min-w-0">
 
                     <label
                         for="{{ form.comment.id_for_label }}"
@@ -545,7 +545,7 @@
 
                     <button
                         type="submit"
-                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2864F0] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100"
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#2864F0] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-100 sm:w-auto"
                     >
                         <i data-lucide="send" class="h-4 w-4"></i>
 
