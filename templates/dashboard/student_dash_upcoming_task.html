@@ -1,0 +1,94 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Upcoming Tasks | Classroomly{% endblock %}
+
+{% block content %}
+
+<div class="mx-auto max-w-[1250px] p-[34px] max-[900px]:px-[22px] max-[900px]:py-[26px] max-[650px]:px-[15px] max-[650px]:py-[22px]">
+
+    <!-- PAGE HEADER -->
+    <section class="mb-7">
+
+        <a href="{% url 'dashboard:home' %}"
+           class="mb-4 inline-flex items-center gap-2 text-[11px] font-semibold text-primary no-underline hover:underline">
+            <i data-lucide="arrow-left" class="h-4 w-4"></i>
+            Back to Dashboard
+        </a>
+
+        <h2 class="text-[24px] font-bold text-[#1E293B]">
+            Upcoming Tasks
+        </h2>
+
+        <p class="mt-2 text-[12px] text-[#718096]">
+            All your published tasks due within the next 7 days.
+        </p>
+
+    </section>
+
+
+    <!-- TASK LIST -->
+    <section class="overflow-hidden rounded-xl border border-[#E8ECF2] bg-white shadow-[0_2px_6px_rgba(30,41,59,0.025)]">
+
+        {% for task in upcoming_tasks %}
+
+            <a href="{% url 'subjects:task_detail' subject_code=task.subject.code task_id=task.id %}"
+               class="flex items-center gap-3 border-b border-[#F0F2F5] px-4 py-[15px] no-underline transition-colors last:border-b-0 hover:bg-[#F8FAFC]">
+
+                <div class="flex h-[46px] w-[46px] shrink-0 flex-col items-center justify-center rounded-lg bg-[#EFF6FF]">
+
+                    <span class="text-[16px] font-bold leading-none text-primary">
+                        {{ task.due_date|date:"d" }}
+                    </span>
+
+                    <span class="mt-[4px] text-[9px] font-bold uppercase tracking-[0.5px] text-[#6485C4]">
+                        {{ task.due_date|date:"M" }}
+                    </span>
+
+                </div>
+
+                <div class="min-w-0 flex-1">
+
+                    <p class="mb-1 truncate text-[12px] font-semibold text-[#334155]">
+                        {{ task.title }}
+                    </p>
+
+                    <p class="truncate text-[10px] text-[#8A94A6]">
+                        {{ task.subject.name }}
+                    </p>
+
+                    <p class="mt-1 text-[10px] text-[#64748B]">
+                        Due {{ task.due_date|date:"M d, Y" }} · {{ task.due_date|date:"h:i A" }}
+                    </p>
+
+                </div>
+
+                <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-[#B0BAC8]"></i>
+
+            </a>
+
+        {% empty %}
+
+            <div class="px-4 py-12 text-center">
+
+                <span class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F1F5F9] text-[#94A3B8]">
+                    <i data-lucide="calendar-check" class="h-5 w-5"></i>
+                </span>
+
+                <p class="text-xs font-semibold text-[#475569]">
+                    No upcoming tasks
+                </p>
+
+                <p class="mt-1 text-[11px] text-[#8A94A6]">
+                    You're all caught up!
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+</div>
+
+{% endblock %}
