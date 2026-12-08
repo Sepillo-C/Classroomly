@@ -4,9 +4,9 @@
 
 {% block content %}
 
-<div class="min-h-screen bg-slate-50 px-5 py-6 md:px-8">
+<div class="min-h-screen bg-slate-50 px-4 py-5 sm:px-5 sm:py-6 md:px-8">
 
-    <div class="mx-auto max-w-[1500px]">
+    <div class="mx-auto max-w-[1500px] min-w-0">
 
         <!-- BACK BUTTON -->
         <a
@@ -19,27 +19,27 @@
 
 
         <!-- SUBJECT HEADER -->
-        <div class="mb-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm md:p-6">
+        <div class="mb-6 min-w-0 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5 md:p-6">
 
             {% include 'components/subject_header.html' with active='overview' %}
 
             <!-- SUBJECT DETAILS -->
             <div class="mt-5 flex flex-wrap items-center gap-3">
 
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#2864F0]">
-                    <i data-lucide="hash" class="h-3.5 w-3.5"></i>
+                <span class="inline-flex max-w-full items-center gap-1.5 break-all rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#2864F0]">
+                    <i data-lucide="hash" class="h-3.5 w-3.5 shrink-0"></i>
                     {{ subject.code }}
                 </span>
 
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
-                    <i data-lucide="calendar" class="h-3.5 w-3.5"></i>
+                    <i data-lucide="calendar" class="h-3.5 w-3.5 shrink-0"></i>
                     {{ subject.term }}
                 </span>
 
             </div>
 
             {% if subject.description %}
-            <p class="mt-4 max-w-3xl text-sm leading-relaxed text-slate-500">
+            <p class="mt-4 max-w-3xl break-words text-sm leading-relaxed text-slate-500">
                 {{ subject.description }}
             </p>
             {% endif %}
@@ -49,16 +49,16 @@
 
                 <div class="flex items-center gap-3">
 
-                    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50">
                         <i data-lucide="user-round" class="h-4 w-4 text-[#2864F0]"></i>
                     </div>
 
-                    <div>
+                    <div class="min-w-0">
                         <p class="text-[11px] font-medium text-slate-400">
                             Subject teacher
                         </p>
 
-                        <p class="text-sm font-semibold text-slate-700">
+                        <p class="break-words text-sm font-semibold text-slate-700">
                             {{ subject.teacher.get_full_name|default:subject.teacher.username }}
                         </p>
                     </div>
@@ -83,13 +83,13 @@
 
 
         <!-- TASKS SECTION -->
-        <div class="mb-6 rounded-xl border border-slate-100 bg-white p-5 shadow-sm">
+        <div class="mb-6 min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
 
-            <div class="mb-5 flex items-center justify-between">
+            <div class="mb-5 flex items-center justify-between gap-3">
 
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50">
                             <i data-lucide="clipboard-list" class="h-4.5 w-4.5 text-[#2864F0]"></i>
                         </div>
 
@@ -120,7 +120,7 @@
 
                 <a
                     href="{% url 'subjects:task_detail' subject.code task.id %}"
-                    class="group flex items-center justify-between gap-4 rounded-lg border border-slate-100 p-4 transition hover:border-blue-200 hover:bg-blue-50/30"
+                    class="group flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-100 p-3 transition hover:border-blue-200 hover:bg-blue-50/30 sm:gap-4 sm:p-4"
                 >
 
                     <div class="flex min-w-0 items-center gap-3">
@@ -131,11 +131,11 @@
 
                         <div class="min-w-0">
 
-                            <h4 class="truncate text-sm font-semibold text-slate-800 transition group-hover:text-[#2864F0]">
+                            <h4 class="break-words text-sm font-semibold text-slate-800 transition group-hover:text-[#2864F0]">
                                 {{ task.title }}
                             </h4>
 
-                            <p class="mt-1 text-xs text-slate-500">
+                            <p class="mt-1 break-words text-xs text-slate-500">
                                 {% if task.due_date %}
                                     Due {{ task.due_date|date:"M d, Y · h:i A" }}
                                 {% else %}
@@ -179,23 +179,23 @@
         <!-- ANNOUNCEMENTS SECTION -->
         <a
             href="{% url 'announcements:subject_announcements' subject.code %}"
-            class="group block rounded-xl border border-slate-100 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md"
+            class="group block min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-5"
         >
 
-            <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center justify-between gap-3">
 
-                <div class="flex items-center gap-3">
+                <div class="flex min-w-0 items-center gap-3">
 
                     <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50">
                         <i data-lucide="megaphone" class="h-5 w-5 text-amber-600"></i>
                     </div>
 
-                    <div>
+                    <div class="min-w-0">
                         <h3 class="text-sm font-bold text-slate-800">
                             Announcements
                         </h3>
 
-                        <p class="mt-1 text-xs text-slate-500">
+                        <p class="mt-1 break-words text-xs text-slate-500">
                             Important notices and messages from your teacher.
                         </p>
                     </div>

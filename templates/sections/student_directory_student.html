@@ -1,11 +1,10 @@
-
 {% extends 'base.html' %}
 
 {% block title %}Student Directory | Classroomly{% endblock %}
 
 {% block content %}
 
-<div class="min-h-screen bg-[#F5F7FB] px-8 py-7">
+<div class="min-h-screen bg-[#F5F7FB] px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
 
     <!-- BREADCRUMB -->
     <div class="flex items-center gap-2 text-[12px] text-slate-400 mb-5">
@@ -17,19 +16,19 @@
     </div>
 
     <!-- PAGE HEADER -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-7">
 
-        <div>
-            <h2 class="text-[24px] font-bold text-[#1E293B]">
+        <div class="min-w-0">
+            <h2 class="text-[22px] sm:text-[24px] font-bold text-[#1E293B]">
                 Student Directory
             </h2>
 
-            <p class="text-[13px] text-slate-500 mt-1">
+            <p class="text-[12px] sm:text-[13px] text-slate-500 mt-1">
                 Browse the students in your section.
             </p>
         </div>
 
-        <div class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-lg">
+        <div class="flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-lg self-start shrink-0">
             <i data-lucide="users-round" class="w-4 h-4 text-[#2864F0]"></i>
             <span class="text-[12px] font-semibold text-slate-600">
                 {{ student_count }} Students
@@ -39,24 +38,24 @@
     </div>
 
     <!-- SECTION INFORMATION -->
-    <div class="bg-white border border-slate-200 rounded-xl p-5 mb-6">
+    <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 mb-5 sm:mb-6">
 
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3 sm:gap-4">
 
-            <div class="w-12 h-12 rounded-xl bg-[#EEF2FF] flex items-center justify-center">
+            <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-xl bg-[#EEF2FF] flex items-center justify-center">
                 <i data-lucide="graduation-cap" class="w-6 h-6 text-[#2864F0]"></i>
             </div>
 
-            <div>
-                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
+            <div class="min-w-0">
+                <p class="text-[10px] sm:text-[11px] text-slate-400 font-medium uppercase tracking-wide">
                     {{ section.grade_level }} · {{ section.section_name }}
                 </p>
 
-                <h3 class="text-[15px] font-semibold text-[#1E293B] mt-1">
+                <h3 class="text-[14px] sm:text-[15px] font-semibold text-[#1E293B] mt-1">
                     School Year {{ section.school_year }}
                 </h3>
 
-                <p class="text-[12px] text-slate-500 mt-1">
+                <p class="text-[11px] sm:text-[12px] text-slate-500 mt-1">
                     Class Adviser: {{ section.adviser }}
                 </p>
             </div>
@@ -66,10 +65,10 @@
     </div>
 
     <!-- DIRECTORY CONTENT -->
-    <div class="bg-white border border-slate-200 rounded-xl">
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
 
         <!-- DIRECTORY HEADER -->
-        <div class="p-5 border-b border-slate-100">
+        <div class="p-4 sm:p-5 border-b border-slate-100">
 
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
 
@@ -108,15 +107,15 @@
             {% for student in students %}
 
             <div
-                class="student-row flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50 transition-colors"
+                class="student-row flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-4 hover:bg-slate-50 transition-colors"
                 data-name="{{ student.first_name }} {{ student.last_name }}"
                 data-id="{{ student.student_id }}"
             >
 
-                <div class="flex items-center gap-4 min-w-0">
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0">
 
                     <!-- STUDENT AVATAR -->
-                    <div class="w-11 h-11 shrink-0 rounded-full bg-[#EEF2FF] flex items-center justify-center">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-[#EEF2FF] flex items-center justify-center">
 
                         <span class="text-[13px] font-semibold text-[#2864F0]">
                             {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
@@ -127,11 +126,11 @@
                     <!-- STUDENT DETAILS -->
                     <div class="min-w-0">
 
-                        <h4 class="text-[13px] font-semibold text-[#1E293B] truncate">
+                        <h4 class="text-[12px] sm:text-[13px] font-semibold text-[#1E293B] truncate">
                             {{ student.first_name }} {{ student.last_name }}
                         </h4>
 
-                        <p class="text-[11px] text-slate-400 mt-1">
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 mt-1 break-words">
                             Student ID: {{ student.student_id }}
                         </p>
 
@@ -140,7 +139,7 @@
                 </div>
 
                 <div class="shrink-0">
-                    <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-medium">
+                    <span class="inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-medium">
                         Student
                     </span>
                 </div>
@@ -177,7 +176,7 @@
         </div>
 
         <!-- DIRECTORY FOOTER -->
-        <div class="px-5 py-4 border-t border-slate-100">
+        <div class="px-4 sm:px-5 py-4 border-t border-slate-100">
             <p class="text-[11px] text-slate-400" id="studentCount">
                 Showing {{ student_count }} students
             </p>
@@ -195,6 +194,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const studentRows = document.querySelectorAll(".student-row");
     const noResults = document.getElementById("noSearchResults");
     const studentCount = document.getElementById("studentCount");
+
+    if (!searchInput || !noResults || !studentCount) return;
 
     searchInput.addEventListener("input", function () {
 

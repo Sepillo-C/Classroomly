@@ -5,13 +5,13 @@
 
 {% block content %}
 
-<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+<div class="mx-auto w-full max-w-[1500px] px-[30px] py-[26px] max-[900px]:px-[22px] max-[650px]:px-[15px] max-[650px]:py-[20px]">
 
     <!-- PAGE HEADER -->
-    <section class="flex items-center justify-between mb-[20px]">
+    <section class="mb-[20px] flex items-center justify-between gap-4 max-[550px]:flex-col max-[550px]:items-start">
 
-        <div>
-            <h1 class="text-[25px] font-bold text-[#1E293B] mb-[5px]">
+        <div class="min-w-0">
+            <h1 class="mb-[5px] text-[25px] font-bold text-[#1E293B]">
                 My Subjects
             </h1>
 
@@ -24,28 +24,28 @@
         <button
             type="button"
             onclick="openSubjectModal()"
-            class="h-[40px] px-[16px] flex items-center gap-[8px] bg-[#2864F0] text-white text-[12px] font-semibold rounded-[8px] hover:bg-blue-700 transition-colors shadow-sm shrink-0 cursor-pointer"
+            class="flex h-[40px] shrink-0 cursor-pointer items-center gap-[8px] rounded-[8px] bg-[#2864F0] px-[16px] text-[12px] font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 max-[550px]:w-full max-[550px]:justify-center"
         >
-            <i data-lucide="plus" class="w-[16px] h-[16px]"></i>
+            <i data-lucide="plus" class="h-[16px] w-[16px]"></i>
             Add Subject
         </button>
 
     </section>
-
 
     <!-- SEARCH AND FILTER -->
     <form
         id="subjectSearchForm"
         method="GET"
         action="{% url 'subjects:teacher_subjects' %}"
-        class="w-full h-[42px] bg-white border border-[#E2E8F0] rounded-[10px] flex items-center mb-[20px] shadow-sm"
+        class="mb-[20px] flex h-[42px] w-full items-center rounded-[10px] border border-[#E2E8F0] bg-white shadow-sm max-[550px]:h-auto max-[550px]:flex-col max-[550px]:items-stretch"
     >
 
-        <div class="flex items-center gap-[10px] px-[14px] flex-1 min-w-0">
+        <!-- SEARCH INPUT -->
+        <div class="flex min-w-0 flex-1 items-center gap-[10px] px-[14px] max-[550px]:h-[44px]">
 
             <i
                 data-lucide="search"
-                class="w-[16px] h-[16px] text-[#718096] shrink-0"
+                class="h-[16px] w-[16px] shrink-0 text-[#718096]"
             ></i>
 
             <input
@@ -54,24 +54,25 @@
                 value="{{ search_query }}"
                 placeholder="Search subjects"
                 autocomplete="off"
-                class="w-full bg-transparent outline-none text-[13px] text-[#1E293B] placeholder:text-[#718096]"
+                class="w-full min-w-0 bg-transparent text-[13px] text-[#1E293B] outline-none placeholder:text-[#718096]"
             >
 
         </div>
 
-        <div class="h-[23px] w-px bg-[#E2E8F0]"></div>
+        <div class="h-[23px] w-px bg-[#E2E8F0] max-[550px]:hidden"></div>
 
-        <div class="px-[14px] flex items-center gap-[8px]">
+        <!-- TERM FILTER -->
+        <div class="flex shrink-0 items-center gap-[8px] px-[14px] max-[550px]:h-[42px] max-[550px]:border-t max-[550px]:border-[#E2E8F0]">
 
             <i
                 data-lucide="calendar"
-                class="w-[15px] h-[15px] text-[#718096]"
+                class="h-[15px] w-[15px] text-[#718096]"
             ></i>
 
             <select
                 name="term"
                 onchange="this.form.submit()"
-                class="bg-transparent outline-none text-[12px] text-[#718096] cursor-pointer"
+                class="w-full cursor-pointer bg-transparent text-[12px] text-[#718096] outline-none"
             >
 
                 <option value="">All terms</option>
@@ -95,23 +96,22 @@
 
     </form>
 
-
     <!-- SUBJECT CARDS -->
     <section
         id="subjectResults"
-        class="grid grid-cols-1 md:grid-cols-2 gap-[16px]"
+        class="grid grid-cols-1 gap-[16px] md:grid-cols-2"
     >
 
         {% for subject in subjects %}
 
             <a
                 href="{% url 'subjects:teacher_overview' subject.code %}"
-                class="group block min-w-0 bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm hover:shadow-md hover:border-[#2864F0] transition-all"
+                class="group block min-w-0 rounded-[12px] border border-[#E2E8F0] bg-white p-[20px] shadow-sm transition-all hover:border-[#2864F0] hover:shadow-md"
             >
 
-                <div class="bg-[#EEF2FF] rounded-[7px] px-[11px] py-[9px] mb-[15px]">
+                <div class="mb-[15px] rounded-[7px] bg-[#EEF2FF] px-[11px] py-[9px]">
 
-                    <p class="text-[11px] font-medium text-[#2864F0]">
+                    <p class="break-words text-[11px] font-medium text-[#2864F0]">
                         {{ subject.code }}
                         <span class="mx-[4px]">·</span>
                         Academic year {{ subject.term }}
@@ -119,11 +119,11 @@
 
                 </div>
 
-                <h2 class="text-[20px] font-bold text-[#1E293B] mb-[10px] group-hover:text-[#2864F0] transition-colors">
+                <h2 class="mb-[10px] break-words text-[20px] font-bold text-[#1E293B] transition-colors group-hover:text-[#2864F0]">
                     {{ subject.name }}
                 </h2>
 
-                <p class="text-[13px] text-[#718096] mb-[17px]">
+                <p class="mb-[17px] break-words text-[13px] text-[#718096]">
                     {% if subject.description %}
                         {{ subject.description }}
                     {% else %}
@@ -131,13 +131,13 @@
                     {% endif %}
                 </p>
 
-                <div class="w-full h-[39px] flex items-center justify-between px-[12px] border border-[#DCE4F0] rounded-[7px] text-[12px] font-semibold text-[#2864F0] group-hover:bg-[#EEF4FF] group-hover:border-[#2864F0] transition-colors">
+                <div class="flex h-[39px] w-full items-center justify-between gap-2 rounded-[7px] border border-[#DCE4F0] px-[12px] text-[12px] font-semibold text-[#2864F0] transition-colors group-hover:border-[#2864F0] group-hover:bg-[#EEF4FF]">
 
                     <span>Open &amp; manage subject</span>
 
                     <i
                         data-lucide="arrow-right"
-                        class="w-[16px] h-[16px]"
+                        class="h-[16px] w-[16px] shrink-0"
                     ></i>
 
                 </div>
@@ -146,18 +146,18 @@
 
         {% empty %}
 
-            <div class="col-span-full bg-white border border-[#E2E8F0] rounded-[12px] py-[60px] px-[20px] text-center">
+            <div class="col-span-full rounded-[12px] border border-[#E2E8F0] bg-white px-[20px] py-[60px] text-center">
 
-                <div class="w-[50px] h-[50px] rounded-full bg-[#EEF2FF] flex items-center justify-center mx-auto mb-[14px]">
+                <div class="mx-auto mb-[14px] flex h-[50px] w-[50px] items-center justify-center rounded-full bg-[#EEF2FF]">
 
                     <i
                         data-lucide="book-open"
-                        class="w-[23px] h-[23px] text-[#2864F0]"
+                        class="h-[23px] w-[23px] text-[#2864F0]"
                     ></i>
 
                 </div>
 
-                <h3 class="text-[17px] font-semibold text-[#1E293B] mb-[6px]">
+                <h3 class="mb-[6px] text-[17px] font-semibold text-[#1E293B]">
                     No subjects found
                 </h3>
 
@@ -181,47 +181,45 @@
 <div
     id="subjectModal"
     data-show="{% if show_subject_modal %}true{% else %}false{% endif %}"
-    class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-[20px]"
+    class="fixed inset-0 z-[100] hidden items-center justify-center overflow-y-auto bg-black/40 p-[12px] sm:p-[20px]"
 >
 
-    <div class="w-full max-w-[520px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
+    <div class="my-auto max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-[13px] bg-white shadow-xl">
 
         <!-- MODAL HEADER -->
-        <div class="px-[22px] py-[18px] border-b border-[#E2E8F0]">
+        <div class="border-b border-[#E2E8F0] px-[22px] py-[18px]">
 
             <h2 class="text-[18px] font-bold text-[#1E293B]">
                 Add Subject
             </h2>
 
-            <p class="text-[12px] text-[#718096] mt-[3px]">
+            <p class="mt-[3px] text-[12px] text-[#718096]">
                 Create a new subject for your classes.
             </p>
 
         </div>
 
-
         <!-- ADD SUBJECT FORM -->
         <form
             method="POST"
             action="{% url 'subjects:teacher_subject_create' %}"
-            class="p-[22px]"
+            class="p-[22px] max-[400px]:p-[16px]"
         >
 
             {% csrf_token %}
 
             {% if form.non_field_errors %}
-                <div class="mb-[15px] p-[11px] rounded-[7px] bg-red-50 text-red-600 text-[13px]">
+                <div class="mb-[15px] rounded-[7px] bg-red-50 p-[11px] text-[13px] text-red-600">
                     {{ form.non_field_errors }}
                 </div>
             {% endif %}
-
 
             <!-- SUBJECT NAME -->
             <div class="mb-[17px]">
 
                 <label
                     for="{{ form.name.id_for_label }}"
-                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
+                    class="mb-[7px] block text-[13px] font-semibold text-[#1E293B]"
                 >
                     Subject Name
                 </label>
@@ -229,20 +227,19 @@
                 {{ form.name }}
 
                 {% for error in form.name.errors %}
-                    <p class="text-[12px] text-red-500 mt-[5px]">
+                    <p class="mt-[5px] text-[12px] text-red-500">
                         {{ error }}
                     </p>
                 {% endfor %}
 
             </div>
 
-
             <!-- ACADEMIC TERM -->
             <div class="mb-[17px]">
 
                 <label
                     for="{{ form.term.id_for_label }}"
-                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
+                    class="mb-[7px] block text-[13px] font-semibold text-[#1E293B]"
                 >
                     Academic Term
                 </label>
@@ -250,20 +247,19 @@
                 {{ form.term }}
 
                 {% for error in form.term.errors %}
-                    <p class="text-[12px] text-red-500 mt-[5px]">
+                    <p class="mt-[5px] text-[12px] text-red-500">
                         {{ error }}
                     </p>
                 {% endfor %}
 
             </div>
 
-
             <!-- DESCRIPTION -->
             <div class="mb-[22px]">
 
                 <label
                     for="{{ form.description.id_for_label }}"
-                    class="block text-[13px] font-semibold text-[#1E293B] mb-[7px]"
+                    class="mb-[7px] block text-[13px] font-semibold text-[#1E293B]"
                 >
                     Description
                     <span class="font-normal text-[#A0AEC0]">(Optional)</span>
@@ -272,30 +268,29 @@
                 {{ form.description }}
 
                 {% for error in form.description.errors %}
-                    <p class="text-[12px] text-red-500 mt-[5px]">
+                    <p class="mt-[5px] text-[12px] text-red-500">
                         {{ error }}
                     </p>
                 {% endfor %}
 
             </div>
 
-
             <!-- MODAL ACTIONS -->
-            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
+            <div class="flex flex-wrap items-center justify-end gap-[10px] border-t border-[#E2E8F0] pt-[16px]">
 
                 <button
                     type="button"
                     onclick="closeSubjectModal()"
-                    class="px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] hover:bg-[#F5F7FB] rounded-[7px] transition cursor-pointer"
+                    class="cursor-pointer rounded-[7px] px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] transition hover:bg-[#F5F7FB]"
                 >
                     Cancel
                 </button>
 
                 <button
                     type="submit"
-                    class="inline-flex items-center gap-[7px] px-[17px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[13px] font-semibold rounded-[7px] transition"
+                    class="inline-flex items-center gap-[7px] rounded-[7px] bg-[#2864F0] px-[17px] py-[10px] text-[13px] font-semibold text-white transition hover:bg-[#1F54D6]"
                 >
-                    <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
+                    <i data-lucide="plus" class="h-[15px] w-[15px]"></i>
                     Create Subject
                 </button>
 

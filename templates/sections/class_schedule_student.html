@@ -4,10 +4,10 @@
 
 {% block content %}
 
-<div class="min-h-screen bg-[#F5F7FB] px-8 py-7">
+<div class="min-h-screen bg-[#F5F7FB] px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
 
     <!-- PAGE HEADER -->
-    <div class="mb-7">
+    <div class="mb-6 sm:mb-7">
 
         <div class="flex items-center gap-2 text-[12px] text-slate-400 mb-3">
             <a href="{% url 'sections:student_section' %}" class="hover:text-[#2864F0]">
@@ -17,21 +17,21 @@
             <span class="text-[#2864F0] font-medium">Class Schedule</span>
         </div>
 
-        <div class="flex items-start justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
 
-            <div>
-                <h2 class="text-[24px] font-bold text-[#1E293B]">
+            <div class="min-w-0">
+                <h2 class="text-[22px] sm:text-[24px] font-bold text-[#1E293B]">
                     Class Schedule
                 </h2>
 
-                <p class="text-[13px] text-slate-500 mt-1">
+                <p class="text-[12px] sm:text-[13px] text-slate-500 mt-1 leading-relaxed">
                     {{ section.grade_level }} · {{ section.section_name }}
                     <span class="mx-1">|</span>
                     School Year {{ section.school_year }}
                 </p>
             </div>
 
-            <div class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg">
+            <div class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg self-start shrink-0">
                 <i data-lucide="calendar-days" class="w-4 h-4 text-[#2864F0]"></i>
                 <span class="text-[12px] font-semibold text-slate-600">
                     Weekly Timetable
@@ -42,15 +42,15 @@
     </div>
 
     <!-- SCHEDULE SUMMARY -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5 sm:mb-6">
 
-        <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
                     <i data-lucide="book-open" class="w-5 h-5 text-[#2864F0]"></i>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <p class="text-[11px] text-slate-400">Total Subjects</p>
                     <h3 class="text-[20px] font-bold text-[#1E293B]">
                         {{ total_subjects }}
@@ -59,13 +59,13 @@
             </div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
                     <i data-lucide="clock" class="w-5 h-5 text-emerald-600"></i>
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <p class="text-[11px] text-slate-400">School Days</p>
                     <h3 class="text-[20px] font-bold text-[#1E293B]">
                         {{ school_days }} Days
@@ -74,29 +74,29 @@
             </div>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-lg bg-violet-50 flex items-center justify-center">
+                <div class="w-10 h-10 rounded-lg bg-violet-50 flex items-center justify-center shrink-0">
                     <i data-lucide="calendar-check" class="w-5 h-5 text-violet-600"></i>
                 </div>
 
-        <div>
-            <p class="text-[11px] text-slate-400">Scheduled Classes</p>
-                <h3 class="text-[20px] font-bold text-[#1E293B]">
-                    {{ total_classes }} Classes
-                </h3>
+                <div class="min-w-0">
+                    <p class="text-[11px] text-slate-400">Scheduled Classes</p>
+                    <h3 class="text-[20px] font-bold text-[#1E293B]">
+                        {{ total_classes }} Classes
+                    </h3>
+                </div>
             </div>
         </div>
-    </div>
 
     </div>
 
     <!-- WEEKLY SCHEDULE -->
     <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
 
-        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-100">
 
-            <div>
+            <div class="min-w-0">
                 <h3 class="text-[15px] font-semibold text-[#1E293B]">
                     Weekly Timetable
                 </h3>
@@ -106,7 +106,7 @@
                 </p>
             </div>
 
-            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+            <div class="flex items-center gap-2 text-[11px] text-slate-500 shrink-0">
                 <span class="w-2 h-2 rounded-full bg-[#2864F0]"></span>
                 Regular Class
             </div>
@@ -203,7 +203,7 @@
 
         </div>
 
-        <div class="px-5 py-3 border-t border-slate-100">
+        <div class="px-4 sm:px-5 py-3 border-t border-slate-100">
             <p class="text-[10px] text-slate-400">
                 Schedules are based on the subjects you have enrolled in.
             </p>

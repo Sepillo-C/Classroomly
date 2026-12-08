@@ -5,12 +5,12 @@
 
 {% block content %}
 
-    <div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+    <div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px] max-[900px]:px-[22px] max-[650px]:px-[15px] max-[650px]:py-[20px]">
 
         <!-- PAGE HEADER -->
         <section class="flex items-center justify-between gap-[16px] mb-[24px]">
-            <div>
-                <h1 class="text-[25px] font-bold text-[#1E293B]">My Advisory Class</h1>
+            <div class="min-w-0">
+                <h1 class="text-[25px] font-bold text-[#1E293B] max-[650px]:text-[22px]">My Advisory Class</h1>
                 <p class="text-[13px] text-[#718096] mt-[4px]">
                     Manage your advisory classroom and communicate with your students.
                 </p>
@@ -34,10 +34,10 @@
     {% endif %}
 
     <!-- ADVISORY CLASS OVERVIEW -->
-    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] shadow-sm mb-[20px]">
+    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] shadow-sm mb-[20px] max-[400px]:p-[16px]">
 
-        <div class="flex items-center justify-between gap-[15px] mb-[20px]">
-            <div>
+        <div class="flex items-center justify-between gap-[15px] mb-[20px] max-[550px]:flex-col max-[550px]:items-start">
+            <div class="min-w-0">
                 <h2 class="text-[16px] font-bold text-[#1E293B]">Advisory Class Overview</h2>
                 <p class="text-[12px] text-[#718096] mt-[3px]">
                     Your assigned classroom and enrollment information.
@@ -45,15 +45,15 @@
             </div>
 
             {% if section %}
-                <div class="flex items-center gap-[8px]">
+                <div class="flex items-center gap-[8px] max-[550px]:w-full">
                     <button type="button" data-modal-open="editSectionModal"
-                    class="inline-flex items-center gap-[6px] px-[12px] py-[8px] rounded-[8px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold transition-colors">
+                    class="inline-flex items-center gap-[6px] px-[12px] py-[8px] rounded-[8px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold transition-colors max-[550px]:flex-1 max-[550px]:justify-center">
                     <i data-lucide="pencil" class="w-[13px] h-[13px]"></i>
                     Edit Section
                 </button>
 
                     <button type="button" data-modal-open="deleteSectionModal"
-                    class="inline-flex items-center gap-[6px] px-[12px] py-[8px] rounded-[8px] border border-red-200 hover:bg-red-50 text-red-600 text-[11px] font-semibold transition-colors">
+                    class="inline-flex items-center gap-[6px] px-[12px] py-[8px] rounded-[8px] border border-red-200 hover:bg-red-50 text-red-600 text-[11px] font-semibold transition-colors max-[550px]:flex-1 max-[550px]:justify-center">
                     <i data-lucide="trash-2" class="w-[13px] h-[13px]"></i>
                     Delete
                 </button>
@@ -67,7 +67,7 @@
 
                 <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-[16px]">
                     <p class="text-[11px] text-[#718096] mb-[6px]">Section Name</p>
-                    <h3 class="text-[17px] font-bold text-[#1E293B]">{{ section.name }}</h3>
+                    <h3 class="text-[17px] font-bold text-[#1E293B] break-words">{{ section.name }}</h3>
                 </div>
 
                 <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-[16px]">
@@ -77,7 +77,7 @@
 
                 <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-[16px]">
                     <p class="text-[11px] text-[#718096] mb-[6px]">School Year</p>
-                    <h3 class="text-[17px] font-bold text-[#1E293B]">
+                    <h3 class="text-[17px] font-bold text-[#1E293B] break-words">
                         {% if section.school_year %}
                             {{ section.school_year.name }}
                             {% else %}
@@ -89,7 +89,7 @@
             </div>
 
             <div class="flex items-center gap-[8px] mt-[16px] text-[12px] text-[#718096]">
-                <i data-lucide="users" class="w-[15px] h-[15px]"></i>
+                <i data-lucide="users" class="w-[15px] h-[15px] shrink-0"></i>
                 <span>
                     {{ section.enrollments.count }} enrolled student{{ section.enrollments.count|pluralize }}
                 </span>
@@ -98,7 +98,7 @@
             {% else %}
 
             <!-- CREATE ADVISORY SECTION -->
-            <div class="border border-dashed border-[#CBD5E1] rounded-[10px] py-[32px] px-[20px] flex flex-col items-center justify-center text-center">
+            <div class="border border-dashed border-[#CBD5E1] rounded-[10px] py-[32px] px-[20px] max-[400px]:px-[14px] flex flex-col items-center justify-center text-center">
 
                 <div class="w-[50px] h-[50px] rounded-full bg-[#EEF4FF] flex items-center justify-center mb-[13px]">
                     <i data-lucide="graduation-cap" class="w-[23px] h-[23px] text-[#2864F0]"></i>
@@ -129,7 +129,7 @@
                         <input type="text" name="{{ form.name.html_name }}" id="{{ form.name.id_for_label }}"
                         value="{{ form.name.value|default_if_none:'' }}" placeholder="e.g. Section A"
                         maxlength="50" required
-                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                        class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                         {% for error in form.name.errors %}
                             <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
                         {% endfor %}
@@ -140,7 +140,7 @@
                             Grade Level
                         </label>
                         <select name="{{ form.grade_level.html_name }}" id="{{ form.grade_level.id_for_label }}" required
-                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                        class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                         <option value="">Select grade level</option>
                         {% for value, label in form.grade_level.field.choices %}
                             {% if value %}
@@ -157,12 +157,12 @@
 
                     <div class="mb-[18px]">
                         <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">School Year</label>
-                        <div class="grid grid-cols-2 gap-[12px]">
+                        <div class="grid grid-cols-2 gap-[12px] max-[360px]:grid-cols-1">
 
-                            <div>
+                            <div class="min-w-0">
                                 <label for="{{ form.start_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">Starting Year</label>
                                 <select name="{{ form.start_year.html_name }}" id="{{ form.start_year.id_for_label }}" required
-                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                                class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                                 {% for value, label in form.start_year.field.choices %}
                                     <option value="{{ value }}" {% if form.start_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
                                 {% endfor %}
@@ -172,10 +172,10 @@
                                 {% endfor %}
                             </div>
 
-                            <div>
+                            <div class="min-w-0">
                                 <label for="{{ form.end_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">Ending Year</label>
                                 <select name="{{ form.end_year.html_name }}" id="{{ form.end_year.id_for_label }}" required
-                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                                class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                                 {% for value, label in form.end_year.field.choices %}
                                     <option value="{{ value }}" {% if form.end_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
                                 {% endfor %}
@@ -200,23 +200,22 @@
 
     {% if section %}
 
-
         <!-- IMPORTANT DATES -->
         <section class="bg-white border border-[#E2E8F0] rounded-[12px] shadow-sm overflow-hidden mb-[20px]">
 
-            <div class="flex items-center justify-between gap-[12px] px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                <div class="flex items-center gap-[11px]">
-                    <div class="w-[36px] h-[36px] rounded-[9px] bg-amber-50 flex items-center justify-center">
+            <div class="flex items-center justify-between gap-[12px] px-[22px] py-[18px] border-b border-[#E2E8F0] max-[650px]:px-[16px] max-[650px]:flex-col max-[650px]:items-start">
+                <div class="flex items-center gap-[11px] min-w-0">
+                    <div class="w-[36px] h-[36px] rounded-[9px] bg-amber-50 flex items-center justify-center shrink-0">
                         <i data-lucide="calendar-check" class="w-[18px] h-[18px] text-amber-600"></i>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <h2 class="text-[16px] font-bold text-[#1E293B]">Important Dates</h2>
                         <p class="text-[12px] text-[#718096] mt-[3px]">Keep track of upcoming examinations, deadlines, and activities.</p>
                     </div>
                 </div>
 
                 <button type="button" data-modal-open="createImportantDateModal"
-                class="inline-flex items-center gap-[7px] px-[13px] py-[9px] bg-[#2864F0] hover:bg-blue-700 text-white text-[12px] font-semibold rounded-[7px] transition-colors">
+                class="inline-flex items-center gap-[7px] px-[13px] py-[9px] bg-[#2864F0] hover:bg-blue-700 text-white text-[12px] font-semibold rounded-[7px] transition-colors max-[650px]:w-full max-[650px]:justify-center">
                 <i data-lucide="plus" class="w-[14px] h-[14px]"></i>
                 Add Important Date
             </button>
@@ -225,7 +224,7 @@
             {% if important_dates %}
                 <div class="divide-y divide-[#E2E8F0]">
                     {% for important_date in important_dates %}
-                        <article class="flex items-start gap-[15px] px-[22px] py-[17px]">
+                        <article class="flex items-start gap-[15px] px-[22px] py-[17px] max-[650px]:px-[16px] max-[450px]:gap-[10px]">
 
                             <div class="w-[48px] h-[51px] rounded-[9px] bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col items-center justify-center shrink-0">
                                 <span class="text-[9px] font-bold uppercase text-[#718096]">{{ important_date.date|date:"M" }}</span>
@@ -234,7 +233,7 @@
 
                             <div class="flex-1 min-w-0">
                                 <div class="flex flex-wrap items-center gap-[7px]">
-                                    <h3 class="text-[13px] font-bold text-[#1E293B]">{{ important_date.title }}</h3>
+                                    <h3 class="text-[13px] font-bold text-[#1E293B] break-words">{{ important_date.title }}</h3>
                                     <span class="px-[7px] py-[3px] rounded-full bg-[#EEF4FF] text-[#2864F0] text-[9px] font-semibold">
                                         {{ important_date.get_category_display }}
                                     </span>
@@ -245,11 +244,11 @@
                                 </p>
 
                                 {% if important_date.description %}
-                                    <p class="text-[11px] text-[#475569] mt-[7px] leading-[1.7] whitespace-pre-line">{{ important_date.description }}</p>
+                                    <p class="text-[11px] text-[#475569] mt-[7px] leading-[1.7] whitespace-pre-line break-words">{{ important_date.description }}</p>
                                 {% endif %}
                             </div>
 
-                            <div class="flex items-center gap-[6px] shrink-0">
+                            <div class="flex items-center gap-[6px] shrink-0 max-[380px]:flex-col">
                                 <button type="button" data-modal-open="editImportantDate{{ important_date.pk }}"
                                 class="w-[30px] h-[30px] flex items-center justify-center rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#64748B]"
                                 title="Edit important date">
@@ -281,23 +280,23 @@
     <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] gap-[20px]">
 
         <!-- ANNOUNCEMENTS -->
-        <section class="bg-white border border-[#E2E8F0] rounded-[12px] shadow-sm overflow-hidden">
+        <section class="bg-white border border-[#E2E8F0] rounded-[12px] shadow-sm overflow-hidden min-w-0">
 
-            <div class="flex items-center justify-between gap-[12px] px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                <div>
+            <div class="flex items-center justify-between gap-[12px] px-[22px] py-[18px] border-b border-[#E2E8F0] max-[650px]:px-[16px] max-[650px]:flex-col max-[650px]:items-start">
+                <div class="min-w-0">
                     <h2 class="text-[16px] font-bold text-[#1E293B]">Announcements & Updates</h2>
                     <p class="text-[12px] text-[#718096] mt-[3px]">Important messages for your advisory students.</p>
                 </div>
 
-                <div class="flex items-center gap-[8px] shrink-0">
+                <div class="flex items-center gap-[8px] shrink-0 max-[650px]:w-full">
                     <button type="button" data-modal-open="allAnnouncementsModal"
-                        class="inline-flex items-center gap-[5px] px-[11px] py-[9px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold rounded-[7px] transition-colors">
+                        class="inline-flex items-center justify-center gap-[5px] px-[11px] py-[9px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[11px] font-semibold rounded-[7px] transition-colors max-[650px]:flex-1">
                             View All
                     </button>
 
                     {% if section %}
                         <button type="button" data-modal-open="createAnnouncementModal"
-                        class="inline-flex items-center gap-[7px] px-[13px] py-[9px] bg-[#2864F0] hover:bg-blue-700 text-white text-[13px] font-semibold rounded-[7px] transition-colors">
+                        class="inline-flex items-center justify-center gap-[7px] px-[13px] py-[9px] bg-[#2864F0] hover:bg-blue-700 text-white text-[13px] font-semibold rounded-[7px] transition-colors max-[650px]:flex-1">
                             <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
                             Post Announcement
                         </button>
@@ -308,10 +307,10 @@
             {% if announcements %}
                 <div class="divide-y divide-[#E2E8F0]">
                     {% for announcement in announcements|slice:":3" %}
-                        <article class="px-[22px] py-[19px]">
+                        <article class="px-[22px] py-[19px] max-[650px]:px-[16px]">
                             <div class="flex items-start justify-between gap-[15px]">
                                 <div class="min-w-0">
-                                    <h3 class="text-[14px] font-bold text-[#1E293B]">{{ announcement.title }}</h3>
+                                    <h3 class="text-[14px] font-bold text-[#1E293B] break-words">{{ announcement.title }}</h3>
                                     <p class="text-[10px] text-[#94A3B8] mt-[5px]">
                                         Posted {{ announcement.created_at|date:"M d, Y" }} at {{ announcement.created_at|date:"g:i A" }}
                                         {% if announcement.updated_at != announcement.created_at %}
@@ -320,7 +319,7 @@
                                     </p>
                                 </div>
 
-                                <div class="flex items-center gap-[6px] shrink-0">
+                                <div class="flex items-center gap-[6px] shrink-0 max-[380px]:flex-col">
                                     <button type="button" data-modal-open="editAnnouncement{{ announcement.pk }}"
                                     class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#64748B]"
                                     title="Edit announcement">
@@ -334,7 +333,7 @@
                                 </div>
                             </div>
 
-                            <p class="text-[12px] text-[#475569] mt-[13px] leading-[1.8] whitespace-pre-line">{{ announcement.message }}</p>
+                            <p class="text-[12px] text-[#475569] mt-[13px] leading-[1.8] whitespace-pre-line break-words">{{ announcement.message }}</p>
                         </article>
                     {% endfor %}
                 </div>
@@ -359,15 +358,15 @@
         </section>
 
         <!-- RIGHT SIDEBAR -->
-        <div class="flex flex-col gap-[20px]">
+        <div class="flex flex-col gap-[20px] min-w-0">
 
             <!-- ENROLLMENT INFORMATION -->
-            <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm">
+            <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] shadow-sm max-[400px]:p-[16px]">
                 <div class="flex items-center gap-[9px] mb-[15px]">
-                    <div class="w-[32px] h-[32px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center">
+                    <div class="w-[32px] h-[32px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
                         <i data-lucide="key-round" class="w-[16px] h-[16px] text-[#2864F0]"></i>
                     </div>
-                    <div>
+                    <div class="min-w-0">
                         <h2 class="text-[14px] font-bold text-[#1E293B]">Enrollment Code</h2>
                         <p class="text-[10px] text-[#718096]">Let students join your class.</p>
                     </div>
@@ -376,7 +375,7 @@
                 {% if section %}
                     <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[9px] px-[12px] py-[18px] text-center">
                         <p class="text-[10px] text-[#94A3B8] mb-[6px]">Your section enrollment code</p>
-                        <p class="text-[22px] font-bold tracking-[3px] text-[#2864F0]">{{ section.enrollment_code }}</p>
+                        <p class="text-[22px] font-bold tracking-[3px] text-[#2864F0] break-all">{{ section.enrollment_code }}</p>
                     </div>
                     <button type="button" data-copy-code="{{ section.enrollment_code }}"
                     class="w-full mt-[12px] flex items-center justify-center gap-[7px] px-[12px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[11px] font-semibold transition-colors">
@@ -391,16 +390,16 @@
             </section>
 
             <!-- STUDENT ROSTER -->
-            <section class="bg-white border border-[#E2E8F0] rounded-[12px] shadow-sm overflow-hidden">
-                <div class="flex items-center justify-between px-[18px] py-[16px] border-b border-[#E2E8F0]">
-                    <div>
+            <section class="bg-white border border-[#E2E8F0] rounded-[12px] shadow-sm overflow-hidden min-w-0">
+                <div class="flex items-center justify-between gap-[8px] px-[18px] py-[16px] border-b border-[#E2E8F0] max-[380px]:px-[14px]">
+                    <div class="min-w-0">
                         <h2 class="text-[14px] font-bold text-[#1E293B]">Students</h2>
                         <p class="text-[11px] text-[#718096] mt-[2px]">Your advisory class roster.</p>
                         <p class="text-[10px] text-[#2864F0] font-semibold mt-[5px]">
                             {{ representative_count }}/{{ representative_limit }} representatives assigned
                         </p>
                     </div>
-                    <div class="flex items-center gap-[8px]">
+                    <div class="flex items-center gap-[8px] shrink-0">
                         <button type="button" data-modal-open="allStudentsModal"
                             class="px-[10px] py-[7px] rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#475569] text-[10px] font-semibold transition-colors">
                                 View All
@@ -412,7 +411,7 @@
                 {% if section_enrollments %}
                     <div class="divide-y divide-[#E2E8F0]">
                         {% for enrollment in section_enrollments|slice:":5" %}
-                            <div class="flex items-center gap-[10px] px-[18px] py-[12px]">
+                            <div class="flex items-center gap-[10px] px-[18px] py-[12px] max-[380px]:px-[12px]">
                                 <div class="w-[34px] h-[34px] rounded-full {% if enrollment.is_representative %}bg-amber-50{% else %}bg-[#EEF4FF]{% endif %} flex items-center justify-center shrink-0">
                                     <i data-lucide="{% if enrollment.is_representative %}award{% else %}user-round{% endif %}" class="w-[16px] h-[16px] {% if enrollment.is_representative %}text-amber-600{% else %}text-[#2864F0]{% endif %}"></i>
                                 </div>
@@ -420,7 +419,7 @@
                                     <p class="text-[12px] font-semibold text-[#1E293B] truncate">
                                         {{ enrollment.student.get_full_name|default:enrollment.student.username }}
                                     </p>
-                                    <p class="text-[10px] text-[#94A3B8]">{{ enrollment.student.username }}</p>
+                                    <p class="text-[10px] text-[#94A3B8] break-all">{{ enrollment.student.username }}</p>
                                     {% if enrollment.is_representative %}
                                         <span class="inline-flex items-center gap-[4px] mt-[5px] px-[7px] py-[3px] rounded-full bg-amber-50 text-amber-700 text-[9px] font-semibold">
                                             <i data-lucide="badge-check" class="w-[10px] h-[10px]"></i>
@@ -469,17 +468,17 @@
         <!-- EDIT SECTION MODAL -->
         <div
         id="editSectionModal"
-        class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto"
         data-modal {% if edit_modal_open %}data-reopen="true"{% endif %}>
-        <div class="w-full max-w-[480px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
+        <div class="w-full max-w-[480px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
 
-            <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                <div>
+            <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0]">
+                <div class="min-w-0">
                     <h2 class="text-[17px] font-bold text-[#1E293B]">Edit Advisory Class</h2>
                     <p class="text-[12px] text-[#718096] mt-[3px]">Update your section information.</p>
                 </div>
 
-                <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569] transition-colors">
+                <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569] transition-colors shrink-0">
                     <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                 </button>
             </div>
@@ -488,7 +487,7 @@
                 {% csrf_token %}
                 <input type="hidden" name="action" value="edit">
 
-                <div class="px-[22px] py-[22px]">
+                <div class="px-[16px] sm:px-[22px] py-[22px]">
                     {% if edit_form.non_field_errors %}
                         <div class="mb-[16px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
                             {% for error in edit_form.non_field_errors %}
@@ -501,7 +500,7 @@
                         <label for="{{ edit_form.name.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">Section Name</label>
                         <input type="text" name="{{ edit_form.name.html_name }}" id="{{ edit_form.name.id_for_label }}"
                         value="{{ edit_form.name.value|default_if_none:'' }}" maxlength="50" required
-                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                        class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                         {% for error in edit_form.name.errors %}
                             <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
                         {% endfor %}
@@ -510,7 +509,7 @@
                     <div class="mb-[17px]">
                         <label for="{{ edit_form.grade_level.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">Grade Level</label>
                         <select name="{{ edit_form.grade_level.html_name }}" id="{{ edit_form.grade_level.id_for_label }}" required
-                        class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                        class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                         {% for value, label in edit_form.grade_level.field.choices %}
                             {% if value %}
                                 <option value="{{ value }}" {% if edit_form.grade_level.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
@@ -524,11 +523,11 @@
 
                     <div>
                         <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">School Year</label>
-                        <div class="grid grid-cols-2 gap-[12px]">
-                            <div>
+                        <div class="grid grid-cols-2 gap-[12px] max-[360px]:grid-cols-1">
+                            <div class="min-w-0">
                                 <label for="{{ edit_form.start_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">Starting Year</label>
                                 <select name="{{ edit_form.start_year.html_name }}" id="{{ edit_form.start_year.id_for_label }}" required
-                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                                class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                                 {% for value, label in edit_form.start_year.field.choices %}
                                     <option value="{{ value }}" {% if edit_form.start_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
                                 {% endfor %}
@@ -537,10 +536,10 @@
                                     <p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>
                                 {% endfor %}
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <label for="{{ edit_form.end_year.id_for_label }}" class="block text-[11px] text-[#718096] mb-[6px]">Ending Year</label>
                                 <select name="{{ edit_form.end_year.html_name }}" id="{{ edit_form.end_year.id_for_label }}" required
-                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                                class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                                 {% for value, label in edit_form.end_year.field.choices %}
                                     <option value="{{ value }}" {% if edit_form.end_year.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
                                 {% endfor %}
@@ -553,7 +552,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                <div class="flex items-center justify-end gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
                     <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors">
                         Cancel
                     </button>
@@ -571,11 +570,11 @@
         <!-- DELETE SECTION MODAL -->
         <div
         id="deleteSectionModal"
-        class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]"
+        class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto"
         data-modal
         >
-        <div class="w-full max-w-[420px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-            <div class="px-[24px] pt-[25px] pb-[20px] text-center">
+        <div class="w-full max-w-[420px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+            <div class="px-[18px] sm:px-[24px] pt-[25px] pb-[20px] text-center">
                 <div class="w-[52px] h-[52px] rounded-full bg-red-50 flex items-center justify-center mx-auto mb-[15px]">
                     <i data-lucide="trash-2" class="w-[23px] h-[23px] text-red-600"></i>
                 </div>
@@ -591,12 +590,12 @@
             <form method="POST" action="{% url 'sections:teacher_sections' %}">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="delete">
-                <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
-                    <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors">
+                <div class="flex items-center justify-center gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                    <button type="button" data-modal-close class="flex-1 min-w-[100px] px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors">
                         Cancel
                     </button>
 
-                    <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold transition-colors">
+                    <button type="submit" class="flex-1 min-w-[140px] inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold transition-colors">
                         <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
                         Delete Section
                     </button>
@@ -611,14 +610,14 @@
     {% if section %}
 
         <!-- CREATE SCHEDULE MODAL -->
-        <div id="createScheduleModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal {% if schedule_modal_open %}data-reopen="true"{% endif %}>
-            <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                    <div>
+        <div id="createScheduleModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal {% if schedule_modal_open %}data-reopen="true"{% endif %}>
+            <div class="w-full max-w-[500px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0]">
+                    <div class="min-w-0">
                         <h2 class="text-[17px] font-bold text-[#1E293B]">Add Class Schedule</h2>
                         <p class="text-[12px] text-[#718096] mt-[3px]">Add a class to your advisory timetable.</p>
                     </div>
-                    <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                    <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 shrink-0">
                         <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                     </button>
                 </div>
@@ -627,7 +626,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="add_schedule">
 
-                    <div class="px-[22px] py-[22px]">
+                    <div class="px-[16px] sm:px-[22px] py-[22px]">
                         {% if schedule_form.non_field_errors %}
                             <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
                                 {% for error in schedule_form.non_field_errors %}<p class="text-[12px] text-red-600">{{ error }}</p>{% endfor %}
@@ -643,7 +642,7 @@
                         {% endfor %}
                     </div>
 
-                    <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                    <div class="flex items-center justify-end gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
                         <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
                         <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
                             <i data-lucide="plus" class="w-[14px] h-[14px]"></i> Add Schedule
@@ -656,14 +655,14 @@
         <!-- EDIT AND DELETE SCHEDULE MODALS -->
         {% for schedule in class_schedules %}
 
-            <div id="editSchedule{{ schedule.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal {% if edit_schedule_modal_open and editing_schedule.pk == schedule.pk %}data-reopen="true"{% endif %}>
-                <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                    <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                        <div>
+            <div id="editSchedule{{ schedule.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal {% if edit_schedule_modal_open and editing_schedule.pk == schedule.pk %}data-reopen="true"{% endif %}>
+                <div class="w-full max-w-[500px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                    <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0]">
+                        <div class="min-w-0">
                             <h2 class="text-[17px] font-bold text-[#1E293B]">Edit Class Schedule</h2>
                             <p class="text-[12px] text-[#718096] mt-[3px]">Update this schedule entry.</p>
                         </div>
-                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 shrink-0">
                             <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                         </button>
                     </div>
@@ -673,7 +672,7 @@
                         <input type="hidden" name="action" value="edit_schedule">
                         <input type="hidden" name="schedule_id" value="{{ schedule.pk }}">
 
-                        <div class="px-[22px] py-[22px]">
+                        <div class="px-[16px] sm:px-[22px] py-[22px]">
                             {% if edit_schedule_modal_open and editing_schedule.pk == schedule.pk %}
                                 {% if edit_schedule_form.non_field_errors %}
                                     <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
@@ -690,26 +689,26 @@
                                         {% for error in field.errors %}<p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>{% endfor %}
                                         {% else %}
                                         {% if field.name == "subject" %}
-                                            <input type="text" name="subject" value="{{ schedule.subject }}" required class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0]">
+                                            <input type="text" name="subject" value="{{ schedule.subject }}" required class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0]">
                                             {% elif field.name == "day" %}
-                                            <select name="day" required class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B]">
+                                            <select name="day" required class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B]">
                                                 {% for value, label in field.field.choices %}
                                                     <option value="{{ value }}" {% if schedule.day == value %}selected{% endif %}>{{ label }}</option>
                                                 {% endfor %}
                                             </select>
                                             {% elif field.name == "start_time" %}
-                                            <input type="time" name="start_time" value="{{ schedule.start_time|time:'H:i' }}" required class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B]">
+                                            <input type="time" name="start_time" value="{{ schedule.start_time|time:'H:i' }}" required class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B]">
                                             {% elif field.name == "end_time" %}
-                                            <input type="time" name="end_time" value="{{ schedule.end_time|time:'H:i' }}" required class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B]">
+                                            <input type="time" name="end_time" value="{{ schedule.end_time|time:'H:i' }}" required class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B]">
                                             {% elif field.name == "room" %}
-                                            <input type="text" name="room" value="{{ schedule.room }}" class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B]">
+                                            <input type="text" name="room" value="{{ schedule.room }}" class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B]">
                                         {% endif %}
                                     {% endif %}
                                 </div>
                             {% endfor %}
                         </div>
 
-                        <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                        <div class="flex items-center justify-end gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
                             <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
                             <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
                                 <i data-lucide="save" class="w-[14px] h-[14px]"></i> Save Changes
@@ -719,9 +718,9 @@
                 </div>
             </div>
 
-            <div id="deleteSchedule{{ schedule.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
-                <div class="w-full max-w-[420px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                    <div class="px-[24px] pt-[25px] pb-[20px] text-center">
+            <div id="deleteSchedule{{ schedule.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal>
+                <div class="w-full max-w-[420px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                    <div class="px-[18px] sm:px-[24px] pt-[25px] pb-[20px] text-center">
                         <div class="w-[52px] h-[52px] rounded-full bg-red-50 flex items-center justify-center mx-auto mb-[15px]">
                             <i data-lucide="trash-2" class="w-[23px] h-[23px] text-red-600"></i>
                         </div>
@@ -734,9 +733,9 @@
                         {% csrf_token %}
                         <input type="hidden" name="action" value="delete_schedule">
                         <input type="hidden" name="schedule_id" value="{{ schedule.pk }}">
-                        <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
-                            <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
-                            <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
+                        <div class="flex items-center justify-center gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                            <button type="button" data-modal-close class="flex-1 min-w-[100px] px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
+                            <button type="submit" class="flex-1 min-w-[100px] inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
                                 <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i> Delete
                             </button>
                         </div>
@@ -748,14 +747,14 @@
 
 
         <!-- CREATE IMPORTANT DATE MODAL -->
-        <div id="createImportantDateModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal {% if important_date_modal_open %}data-reopen="true"{% endif %}>
-            <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                    <div>
+        <div id="createImportantDateModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal {% if important_date_modal_open %}data-reopen="true"{% endif %}>
+            <div class="w-full max-w-[500px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0]">
+                    <div class="min-w-0">
                         <h2 class="text-[17px] font-bold text-[#1E293B]">Add Important Date</h2>
                         <p class="text-[12px] text-[#718096] mt-[3px]">Add an upcoming event or deadline.</p>
                     </div>
-                    <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                    <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 shrink-0">
                         <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                     </button>
                 </div>
@@ -764,7 +763,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="add_important_date">
 
-                    <div class="px-[22px] py-[22px]">
+                    <div class="px-[16px] sm:px-[22px] py-[22px]">
                         {% if important_date_form.non_field_errors %}
                             <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
                                 {% for error in important_date_form.non_field_errors %}<p class="text-[12px] text-red-600">{{ error }}</p>{% endfor %}
@@ -780,7 +779,7 @@
                         {% endfor %}
                     </div>
 
-                    <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                    <div class="flex items-center justify-end gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
                         <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
                         <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
                             <i data-lucide="plus" class="w-[14px] h-[14px]"></i> Add Important Date
@@ -793,14 +792,14 @@
         <!-- EDIT AND DELETE IMPORTANT DATE MODALS -->
         {% for important_date in important_dates %}
 
-            <div id="editImportantDate{{ important_date.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal {% if edit_important_date_modal_open and editing_important_date.pk == important_date.pk %}data-reopen="true"{% endif %}>
-                <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                    <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                        <div>
+            <div id="editImportantDate{{ important_date.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal {% if edit_important_date_modal_open and editing_important_date.pk == important_date.pk %}data-reopen="true"{% endif %}>
+                <div class="w-full max-w-[500px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                    <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0]">
+                        <div class="min-w-0">
                             <h2 class="text-[17px] font-bold text-[#1E293B]">Edit Important Date</h2>
                             <p class="text-[12px] text-[#718096] mt-[3px]">Update this event or deadline.</p>
                         </div>
-                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 shrink-0">
                             <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                         </button>
                     </div>
@@ -810,7 +809,7 @@
                         <input type="hidden" name="action" value="edit_important_date">
                         <input type="hidden" name="important_date_id" value="{{ important_date.pk }}">
 
-                        <div class="px-[22px] py-[22px]">
+                        <div class="px-[16px] sm:px-[22px] py-[22px]">
                             {% if edit_important_date_modal_open and editing_important_date.pk == important_date.pk %}
                                 {% if edit_important_date_form.non_field_errors %}
                                     <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
@@ -827,24 +826,24 @@
                                         {% for error in field.errors %}<p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>{% endfor %}
                                         {% else %}
                                         {% if field.name == "title" %}
-                                            <input type="text" name="title" value="{{ important_date.title }}" required class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0]">
+                                            <input type="text" name="title" value="{{ important_date.title }}" required class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0]">
                                             {% elif field.name == "date" %}
-                                            <input type="date" name="date" value="{{ important_date.date|date:'Y-m-d' }}" required class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0]">
+                                            <input type="date" name="date" value="{{ important_date.date|date:'Y-m-d' }}" required class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0]">
                                             {% elif field.name == "category" %}
-                                            <select name="category" required class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B]">
+                                            <select name="category" required class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] bg-white text-[12px] text-[#1E293B]">
                                                 {% for value, label in field.field.choices %}
                                                     <option value="{{ value }}" {% if important_date.category == value %}selected{% endif %}>{{ label }}</option>
                                                 {% endfor %}
                                             </select>
                                             {% elif field.name == "description" %}
-                                            <textarea name="description" rows="4" class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0]">{{ important_date.description }}</textarea>
+                                            <textarea name="description" rows="4" class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0]">{{ important_date.description }}</textarea>
                                         {% endif %}
                                     {% endif %}
                                 </div>
                             {% endfor %}
                         </div>
 
-                        <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                        <div class="flex items-center justify-end gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
                             <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
                             <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
                                 <i data-lucide="save" class="w-[14px] h-[14px]"></i> Save Changes
@@ -854,9 +853,9 @@
                 </div>
             </div>
 
-            <div id="deleteImportantDate{{ important_date.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
-                <div class="w-full max-w-[420px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                    <div class="px-[24px] pt-[25px] pb-[20px] text-center">
+            <div id="deleteImportantDate{{ important_date.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal>
+                <div class="w-full max-w-[420px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                    <div class="px-[18px] sm:px-[24px] pt-[25px] pb-[20px] text-center">
                         <div class="w-[52px] h-[52px] rounded-full bg-red-50 flex items-center justify-center mx-auto mb-[15px]">
                             <i data-lucide="trash-2" class="w-[23px] h-[23px] text-red-600"></i>
                         </div>
@@ -870,9 +869,9 @@
                         {% csrf_token %}
                         <input type="hidden" name="action" value="delete_important_date">
                         <input type="hidden" name="important_date_id" value="{{ important_date.pk }}">
-                        <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
-                            <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
-                            <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
+                        <div class="flex items-center justify-center gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                            <button type="button" data-modal-close class="flex-1 min-w-[100px] px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
+                            <button type="submit" class="flex-1 min-w-[100px] inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
                                 <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i> Delete
                             </button>
                         </div>
@@ -888,14 +887,14 @@
     {% if section %}
 
         <!-- CREATE ANNOUNCEMENT MODAL -->
-        <div id="createAnnouncementModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal {% if announcement_modal_open %}data-reopen="true"{% endif %}>
-            <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                    <div>
+        <div id="createAnnouncementModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal {% if announcement_modal_open %}data-reopen="true"{% endif %}>
+            <div class="w-full max-w-[500px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0]">
+                    <div class="min-w-0">
                         <h2 class="text-[17px] font-bold text-[#1E293B]">Post Announcement</h2>
                         <p class="text-[12px] text-[#718096] mt-[3px]">Share an important update with your advisory class.</p>
                     </div>
-                    <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569]">
+                    <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 hover:text-[#475569] shrink-0">
                         <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                     </button>
                 </div>
@@ -904,7 +903,7 @@
                     {% csrf_token %}
                     <input type="hidden" name="action" value="post_announcement">
 
-                    <div class="px-[22px] py-[22px]">
+                    <div class="px-[16px] sm:px-[22px] py-[22px]">
                         {% if announcement_form.non_field_errors %}
                             <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
                                 {% for error in announcement_form.non_field_errors %}<p class="text-[12px] text-red-600">{{ error }}</p>{% endfor %}
@@ -915,7 +914,7 @@
                             <label for="{{ announcement_form.title.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">Announcement Title</label>
                             <input type="text" name="{{ announcement_form.title.html_name }}" id="{{ announcement_form.title.id_for_label }}"
                             value="{{ announcement_form.title.value|default_if_none:'' }}" maxlength="150" placeholder="Enter announcement title" required
-                            class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                            class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                             {% for error in announcement_form.title.errors %}<p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>{% endfor %}
                         </div>
 
@@ -923,12 +922,12 @@
                             <label for="{{ announcement_form.message.id_for_label }}" class="block text-[12px] font-semibold text-[#475569] mb-[7px]">Message</label>
                             <textarea name="{{ announcement_form.message.html_name }}" id="{{ announcement_form.message.id_for_label }}" rows="6"
                             placeholder="Write your announcement here..." required
-                            class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">{{ announcement_form.message.value|default_if_none:'' }}</textarea>
+                            class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">{{ announcement_form.message.value|default_if_none:'' }}</textarea>
                             {% for error in announcement_form.message.errors %}<p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>{% endfor %}
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                    <div class="flex items-center justify-end gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
                         <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold transition-colors">
                             Cancel
                         </button>
@@ -943,30 +942,30 @@
         </div>
 
         <!-- EDIT AND DELETE ANNOUNCEMENT MODALS -->
-                <!-- ALL ANNOUNCEMENTS MODAL -->
-        <div id="allAnnouncementsModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
-                <div class="w-full max-w-[760px] max-h-[85vh] bg-white rounded-[14px] shadow-2xl overflow-hidden flex flex-col">
-                    <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0] shrink-0">
-                        <div>
+        <!-- ALL ANNOUNCEMENTS MODAL -->
+        <div id="allAnnouncementsModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal>
+                <div class="w-full max-w-[760px] max-h-[85vh] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden flex flex-col">
+                    <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0] shrink-0">
+                        <div class="min-w-0">
                             <h2 class="text-[17px] font-bold text-[#1E293B]">All Announcements</h2>
                             <p class="text-[12px] text-[#718096] mt-[3px]">{{ announcements|length }} announcement{{ announcements|length|pluralize }}</p>
                         </div>
-                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 shrink-0">
                             <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                         </button>
                     </div>
                     <div class="overflow-y-auto divide-y divide-[#E2E8F0]">
                         {% for announcement in announcements %}
-                            <article class="px-[22px] py-[18px]">
+                            <article class="px-[16px] sm:px-[22px] py-[18px]">
                                 <div class="flex items-start justify-between gap-[15px]">
                                     <div class="min-w-0">
-                                        <h3 class="text-[14px] font-bold text-[#1E293B]">{{ announcement.title }}</h3>
+                                        <h3 class="text-[14px] font-bold text-[#1E293B] break-words">{{ announcement.title }}</h3>
                                         <p class="text-[10px] text-[#94A3B8] mt-[5px]">
                                             Posted {{ announcement.created_at|date:"M d, Y" }} at {{ announcement.created_at|date:"g:i A" }}
                                             {% if announcement.updated_at != announcement.created_at %}<span class="ml-[5px]">(Edited)</span>{% endif %}
                                         </p>
                                     </div>
-                                    <div class="flex items-center gap-[6px] shrink-0">
+                                    <div class="flex items-center gap-[6px] shrink-0 max-[380px]:flex-col">
                                         <button type="button" data-modal-open="editAnnouncement{{ announcement.pk }}" class="w-[31px] h-[31px] flex items-center justify-center rounded-[7px] border border-[#E2E8F0] hover:bg-slate-50 text-[#64748B]" title="Edit announcement">
                                             <i data-lucide="pencil" class="w-[14px] h-[14px]"></i>
                                         </button>
@@ -975,37 +974,37 @@
                                         </button>
                                     </div>
                                 </div>
-                                <p class="text-[12px] text-[#475569] mt-[12px] leading-[1.8] whitespace-pre-line">{{ announcement.message }}</p>
+                                <p class="text-[12px] text-[#475569] mt-[12px] leading-[1.8] whitespace-pre-line break-words">{{ announcement.message }}</p>
                             </article>
                         {% endfor %}
                     </div>
-                    <div class="flex justify-end px-[22px] py-[14px] bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
+                    <div class="flex justify-end px-[16px] sm:px-[22px] py-[14px] bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
                         <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Close</button>
                     </div>
                 </div>
         </div>
 
         <!-- ALL STUDENTS MODAL -->
-        <div id="allStudentsModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
-                <div class="w-full max-w-[620px] max-h-[85vh] bg-white rounded-[14px] shadow-2xl overflow-hidden flex flex-col">
-                    <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0] shrink-0">
-                        <div>
+        <div id="allStudentsModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal>
+                <div class="w-full max-w-[620px] max-h-[85vh] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden flex flex-col">
+                    <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0] shrink-0">
+                        <div class="min-w-0">
                             <h2 class="text-[17px] font-bold text-[#1E293B]">Student Roster</h2>
                             <p class="text-[12px] text-[#718096] mt-[3px]">{{ section_enrollments|length }} student{{ section_enrollments|length|pluralize }} · {{ representative_count }}/{{ representative_limit }} representatives assigned</p>
                         </div>
-                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 shrink-0">
                             <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                         </button>
                     </div>
                     <div class="overflow-y-auto divide-y divide-[#E2E8F0]">
                         {% for enrollment in section_enrollments %}
-                            <div class="flex items-center gap-[10px] px-[20px] py-[12px]">
+                            <div class="flex items-center gap-[10px] px-[16px] sm:px-[20px] py-[12px]">
                                 <div class="w-[36px] h-[36px] rounded-full {% if enrollment.is_representative %}bg-amber-50{% else %}bg-[#EEF4FF]{% endif %} flex items-center justify-center shrink-0">
                                     <i data-lucide="{% if enrollment.is_representative %}award{% else %}user-round{% endif %}" class="w-[16px] h-[16px] {% if enrollment.is_representative %}text-amber-600{% else %}text-[#2864F0]{% endif %}"></i>
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <p class="text-[12px] font-semibold text-[#1E293B] truncate">{{ enrollment.student.get_full_name|default:enrollment.student.username }}</p>
-                                    <p class="text-[10px] text-[#94A3B8]">{{ enrollment.student.username }}</p>
+                                    <p class="text-[10px] text-[#94A3B8] break-all">{{ enrollment.student.username }}</p>
                                     {% if enrollment.is_representative %}
                                         <span class="inline-flex items-center gap-[4px] mt-[5px] px-[7px] py-[3px] rounded-full bg-amber-50 text-amber-700 text-[9px] font-semibold">
                                             <i data-lucide="badge-check" class="w-[10px] h-[10px]"></i>
@@ -1031,7 +1030,7 @@
                             </div>
                         {% endfor %}
                     </div>
-                    <div class="flex justify-end px-[22px] py-[14px] bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
+                    <div class="flex justify-end px-[16px] sm:px-[22px] py-[14px] bg-[#F8FAFC] border-t border-[#E2E8F0] shrink-0">
                         <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Close</button>
                     </div>
                 </div>
@@ -1039,14 +1038,14 @@
 
 {% for announcement in announcements %}
 
-            <div id="editAnnouncement{{ announcement.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}data-reopen="true"{% endif %}>
-                <div class="w-full max-w-[500px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                    <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-                        <div>
+            <div id="editAnnouncement{{ announcement.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}data-reopen="true"{% endif %}>
+                <div class="w-full max-w-[500px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                    <div class="flex items-center justify-between gap-[12px] px-[16px] sm:px-[22px] py-[18px] border-b border-[#E2E8F0]">
+                        <div class="min-w-0">
                             <h2 class="text-[17px] font-bold text-[#1E293B]">Edit Announcement</h2>
                             <p class="text-[12px] text-[#718096] mt-[3px]">Update your announcement.</p>
                         </div>
-                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100">
+                        <button type="button" data-modal-close class="w-[32px] h-[32px] flex items-center justify-center rounded-[8px] text-[#94A3B8] hover:bg-slate-100 shrink-0">
                             <i data-lucide="x" class="w-[17px] h-[17px]"></i>
                         </button>
                     </div>
@@ -1056,7 +1055,7 @@
                         <input type="hidden" name="action" value="edit_announcement">
                         <input type="hidden" name="announcement_id" value="{{ announcement.pk }}">
 
-                        <div class="px-[22px] py-[22px]">
+                        <div class="px-[16px] sm:px-[22px] py-[22px]">
                             {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}
                                 {% if edit_announcement_form.non_field_errors %}
                                     <div class="mb-[15px] rounded-[8px] bg-red-50 border border-red-200 px-[12px] py-[10px]">
@@ -1069,7 +1068,7 @@
                                 <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">Announcement Title</label>
                                 <input type="text" name="title" maxlength="150" required
                                 value="{% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}{{ edit_announcement_form.title.value|default_if_none:'' }}{% else %}{{ announcement.title }}{% endif %}"
-                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
+                                class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">
                                 {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}
                                     {% for error in edit_announcement_form.title.errors %}<p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>{% endfor %}
                                 {% endif %}
@@ -1078,14 +1077,14 @@
                             <div>
                                 <label class="block text-[12px] font-semibold text-[#475569] mb-[7px]">Message</label>
                                 <textarea name="message" rows="6" required
-                                class="w-full px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">{% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}{{ edit_announcement_form.message.value|default_if_none:'' }}{% else %}{{ announcement.message }}{% endif %}</textarea>
+                                class="w-full min-w-0 px-[12px] py-[11px] rounded-[8px] border border-[#E2E8F0] text-[12px] text-[#1E293B] outline-none resize-y focus:border-[#2864F0] focus:ring-2 focus:ring-blue-100">{% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}{{ edit_announcement_form.message.value|default_if_none:'' }}{% else %}{{ announcement.message }}{% endif %}</textarea>
                                 {% if edit_announcement_modal_open and editing_announcement.pk == announcement.pk %}
                                     {% for error in edit_announcement_form.message.errors %}<p class="text-[11px] text-red-500 mt-[5px]">{{ error }}</p>{% endfor %}
                                 {% endif %}
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-end gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                        <div class="flex items-center justify-end gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
                             <button type="button" data-modal-close class="px-[15px] py-[9px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">Cancel</button>
                             <button type="submit" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] rounded-[8px] bg-[#2864F0] hover:bg-[#1F55D5] text-white text-[12px] font-semibold">
                                 <i data-lucide="save" class="w-[14px] h-[14px]"></i> Save Changes
@@ -1095,9 +1094,9 @@
                 </div>
             </div>
 
-            <div id="deleteAnnouncement{{ announcement.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[20px] py-[25px]" data-modal>
-                <div class="w-full max-w-[420px] bg-white rounded-[14px] shadow-2xl overflow-hidden">
-                    <div class="px-[24px] pt-[25px] pb-[20px] text-center">
+            <div id="deleteAnnouncement{{ announcement.pk }}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-slate-900/50 px-[12px] sm:px-[20px] py-[16px] sm:py-[25px] overflow-y-auto" data-modal>
+                <div class="w-full max-w-[420px] my-auto bg-white rounded-[14px] shadow-2xl overflow-hidden">
+                    <div class="px-[18px] sm:px-[24px] pt-[25px] pb-[20px] text-center">
                         <div class="w-[52px] h-[52px] rounded-full bg-red-50 flex items-center justify-center mx-auto mb-[15px]">
                             <i data-lucide="trash-2" class="w-[23px] h-[23px] text-red-600"></i>
                         </div>
@@ -1113,13 +1112,13 @@
                         <input type="hidden" name="action" value="delete_announcement">
                         <input type="hidden" name="announcement_id" value="{{ announcement.pk }}">
 
-                        <div class="flex items-center justify-center gap-[9px] px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+                        <div class="flex items-center justify-center gap-[9px] flex-wrap px-[16px] sm:px-[22px] py-[16px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
 
-                            <button type="button" data-modal-close class="flex-1 px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">
+                            <button type="button" data-modal-close class="flex-1 min-w-[100px] px-[14px] py-[10px] rounded-[8px] border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] text-[12px] font-semibold">
                                 Cancel
                             </button>
 
-                            <button type="submit" class="flex-1 inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
+                            <button type="submit" class="flex-1 min-w-[100px] inline-flex items-center justify-center gap-[7px] px-[14px] py-[10px] rounded-[8px] bg-red-600 hover:bg-red-700 text-white text-[12px] font-semibold">
                                 <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>
                                 Delete
                             </button>

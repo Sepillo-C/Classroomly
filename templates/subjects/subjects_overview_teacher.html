@@ -5,18 +5,18 @@
 
 {% block content %}
 
-<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px]">
+<div class="w-full max-w-[1500px] mx-auto px-[30px] py-[26px] max-[900px]:px-[22px] max-[650px]:px-[15px] max-[650px]:py-[20px]">
 
     <!-- PAGE HEADER -->
     <section class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-[16px] mb-[25px]">
-        <div>
-            <div class="flex items-center gap-[8px] text-[13px] text-[#718096] mb-[12px]">
+        <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-[8px] text-[13px] text-[#718096] mb-[12px]">
                 <a href="{% url 'subjects:teacher_subjects' %}" class="hover:text-[#2864F0] transition">My Subjects</a>
-                <i data-lucide="chevron-right" class="w-[14px] h-[14px]"></i>
-                <span class="text-[#1E293B] font-medium">{{ subject.name }}</span>
+                <i data-lucide="chevron-right" class="w-[14px] h-[14px] shrink-0"></i>
+                <span class="text-[#1E293B] font-medium break-words">{{ subject.name }}</span>
             </div>
 
-            <h1 class="text-[25px] font-bold text-[#1E293B]">{{ subject.name }}</h1>
+            <h1 class="text-[25px] font-bold text-[#1E293B] break-words">{{ subject.name }}</h1>
 
             <p class="text-[14px] text-[#718096] mt-[5px]">
                 {{ subject.code }}
@@ -25,23 +25,24 @@
             </p>
 
             {% if subject.description %}
-                <p class="text-[14px] text-[#718096] mt-[10px] max-w-[700px] leading-[1.6]">
+                <p class="text-[14px] text-[#718096] mt-[10px] max-w-[700px] leading-[1.6] break-words">
                     {{ subject.description }}
                 </p>
             {% endif %}
         </div>
 
         <!-- HEADER ACTIONS -->
-        <div class="flex flex-wrap items-center gap-[10px] shrink-0">
+        <div class="flex flex-wrap items-center gap-[10px] shrink-0 max-[550px]:w-full">
             <form
                 method="POST"
                 action="{% url 'subjects:teacher_subject_delete' subject.code %}"
                 data-delete-confirm
                 data-delete-title="Delete Subject?"
                 data-delete-message="Are you sure you want to delete {{ subject.name }}? This will also permanently delete its tasks and student enrollments."
+                class="max-[550px]:w-full"
             >
                 {% csrf_token %}
-                <button type="submit" class="inline-flex items-center justify-center gap-[8px] px-[15px] py-[11px] border border-red-200 text-red-600 hover:bg-red-50 text-[13px] font-semibold rounded-[8px] transition">
+                <button type="submit" class="inline-flex items-center justify-center gap-[8px] px-[15px] py-[11px] border border-red-200 text-red-600 hover:bg-red-50 text-[13px] font-semibold rounded-[8px] transition max-[550px]:w-full">
                     <i data-lucide="trash-2" class="w-[16px] h-[16px]"></i>
                     Delete Subject
                 </button>
@@ -50,7 +51,7 @@
             <button
                 type="button"
                 onclick="openTaskModal()"
-                class="inline-flex items-center justify-center gap-[8px] px-[17px] py-[11px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[14px] font-semibold rounded-[8px] transition"
+                class="inline-flex items-center justify-center gap-[8px] px-[17px] py-[11px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[14px] font-semibold rounded-[8px] transition max-[550px]:w-full"
             >
                 <i data-lucide="plus" class="w-[17px] h-[17px]"></i>
                 Add Task
@@ -59,26 +60,26 @@
     </section>
 
     <!-- SUBJECT INFORMATION -->
-    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] mb-[22px]">
+    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] mb-[22px] max-[400px]:p-[16px]">
         <div class="flex items-center gap-[9px] mb-[18px]">
-            <div class="w-[34px] h-[34px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center">
+            <div class="w-[34px] h-[34px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
                 <i data-lucide="book-open" class="w-[18px] h-[18px] text-[#2864F0]"></i>
             </div>
-            <div>
+            <div class="min-w-0">
                 <h2 class="text-[16px] font-bold text-[#1E293B]">Subject Information</h2>
                 <p class="text-[12px] text-[#718096] mt-[2px]">Share the enrollment code with your students.</p>
             </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-[20px]">
-            <div>
+            <div class="min-w-0">
                 <p class="text-[12px] text-[#718096] mb-[7px]">Subject / Enrollment Code</p>
                 <div class="flex items-center gap-[8px]">
-                    <p class="text-[15px] font-bold tracking-[1px] text-[#2864F0]">{{ subject.code }}</p>
+                    <p class="text-[15px] font-bold tracking-[1px] text-[#2864F0] break-all">{{ subject.code }}</p>
                     <button
                         type="button"
                         data-copy-value="{{ subject.code }}"
-                        class="w-[29px] h-[29px] rounded-[6px] flex items-center justify-center text-[#718096] hover:text-[#2864F0] hover:bg-[#EEF4FF] transition"
+                        class="w-[29px] h-[29px] rounded-[6px] flex items-center justify-center text-[#718096] hover:text-[#2864F0] hover:bg-[#EEF4FF] transition shrink-0"
                         title="Copy enrollment code"
                     >
                         <i data-lucide="copy" class="w-[15px] h-[15px]"></i>
@@ -95,9 +96,9 @@
     </section>
 
     <!-- CLASS SCHEDULE -->
-    <section class="bg-white border border-[#E2E8F0] rounded-xl p-6 mb-[25px]">
+    <section class="bg-white border border-[#E2E8F0] rounded-xl p-6 mb-[25px] max-[400px]:p-4">
         <div class="flex items-center justify-between mb-5">
-            <div>
+            <div class="min-w-0">
                 <h2 class="text-[16px] font-semibold text-[#1E293B]">Class Schedule</h2>
                 <p class="text-[12px] text-[#718096] mt-1">Manage the weekly meeting schedule for this subject.</p>
             </div>
@@ -114,7 +115,7 @@
             {% endfor %}
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div>
+                <div class="min-w-0">
                     <label for="{{ schedule_form.day_of_week.id_for_label }}" class="block text-[12px] font-medium text-[#475569] mb-2">Day</label>
                     {{ schedule_form.day_of_week }}
                     {% for error in schedule_form.day_of_week.errors %}
@@ -122,7 +123,7 @@
                     {% endfor %}
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <label for="{{ schedule_form.start_time.id_for_label }}" class="block text-[12px] font-medium text-[#475569] mb-2">Start Time</label>
                     {{ schedule_form.start_time }}
                     {% for error in schedule_form.start_time.errors %}
@@ -130,7 +131,7 @@
                     {% endfor %}
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <label for="{{ schedule_form.end_time.id_for_label }}" class="block text-[12px] font-medium text-[#475569] mb-2">End Time</label>
                     {{ schedule_form.end_time }}
                     {% for error in schedule_form.end_time.errors %}
@@ -138,7 +139,7 @@
                     {% endfor %}
                 </div>
 
-                <div>
+                <div class="min-w-0">
                     <label for="{{ schedule_form.room.id_for_label }}" class="block text-[12px] font-medium text-[#475569] mb-2">Room <span class="text-[#94A3B8]">(Optional)</span></label>
                     {{ schedule_form.room }}
                     {% for error in schedule_form.room.errors %}
@@ -168,7 +169,7 @@
                             {% endfor %}
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                <div>
+                                <div class="min-w-0">
                                     <label class="block text-[12px] font-medium text-[#475569] mb-2">Day</label>
                                     {{ schedule_form.day_of_week }}
                                     {% for error in schedule_form.day_of_week.errors %}
@@ -176,7 +177,7 @@
                                     {% endfor %}
                                 </div>
 
-                                <div>
+                                <div class="min-w-0">
                                     <label class="block text-[12px] font-medium text-[#475569] mb-2">Start Time</label>
                                     {{ schedule_form.start_time }}
                                     {% for error in schedule_form.start_time.errors %}
@@ -184,7 +185,7 @@
                                     {% endfor %}
                                 </div>
 
-                                <div>
+                                <div class="min-w-0">
                                     <label class="block text-[12px] font-medium text-[#475569] mb-2">End Time</label>
                                     {{ schedule_form.end_time }}
                                     {% for error in schedule_form.end_time.errors %}
@@ -192,7 +193,7 @@
                                     {% endfor %}
                                 </div>
 
-                                <div>
+                                <div class="min-w-0">
                                     <label class="block text-[12px] font-medium text-[#475569] mb-2">Room</label>
                                     {{ schedule_form.room }}
                                     {% for error in schedule_form.room.errors %}
@@ -201,14 +202,14 @@
                                 </div>
                             </div>
 
-                            <div class="flex justify-end gap-2 mt-4">
+                            <div class="flex flex-wrap justify-end gap-2 mt-4">
                                 <a href="{% url 'subjects:teacher_overview' subject.code %}" class="h-[36px] px-4 flex items-center text-[12px] font-medium text-[#64748B] border border-[#E2E8F0] rounded-lg">Cancel</a>
                                 <button type="submit" class="h-[36px] px-4 bg-[#2864F0] text-white text-[12px] font-semibold rounded-lg">Save Changes</button>
                             </div>
                         </form>
                     {% else %}
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div>
+                            <div class="min-w-0">
                                 <p class="text-[13px] font-semibold text-[#1E293B]">{{ schedule.get_day_of_week_display }}</p>
                                 <p class="text-[12px] text-[#64748B] mt-1">{{ schedule.start_time|time:"g:i A" }} – {{ schedule.end_time|time:"g:i A" }}</p>
                                 {% if schedule.room %}
@@ -216,10 +217,10 @@
                                 {% endif %}
                             </div>
 
-                            <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-2 shrink-0">
                                 <details class="relative">
                                     <summary class="cursor-pointer list-none h-[34px] px-4 flex items-center border border-[#E2E8F0] text-[#475569] text-[12px] font-medium rounded-lg hover:bg-[#F8FAFC]">Edit</summary>
-                                    <div class="absolute right-0 top-10 z-10 w-[280px] sm:w-[420px] bg-white border border-[#E2E8F0] rounded-lg shadow-lg p-4">
+                                    <div class="absolute right-0 top-10 z-10 w-[280px] max-[400px]:w-[min(280px,calc(100vw-60px))] sm:w-[420px] bg-white border border-[#E2E8F0] rounded-lg shadow-lg p-4">
                                         <form method="POST" action="{% url 'subjects:teacher_schedule_edit' subject.code schedule.pk %}">
                                             {% csrf_token %}
                                             <h4 class="text-[13px] font-semibold text-[#1E293B] mb-4">Edit Schedule</h4>
@@ -285,14 +286,14 @@
     </section>
 
     <!-- SUBJECT ANNOUNCEMENTS -->
-    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] mb-[25px]">
+    <section class="bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] mb-[25px] max-[400px]:p-[16px]">
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-[20px]">
-            <div class="flex items-center gap-[10px]">
-                <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] flex items-center justify-center">
+            <div class="flex items-center gap-[10px] min-w-0">
+                <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
                     <i data-lucide="megaphone" class="w-[19px] h-[19px] text-[#2864F0]"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <h2 class="text-[16px] font-bold text-[#1E293B]">Subject Announcements</h2>
                     <p class="text-[12px] text-[#718096] mt-[3px]">Share important updates with students enrolled in this subject.</p>
                 </div>
@@ -301,7 +302,7 @@
             <button
                 type="button"
                 onclick="openAnnouncementModal()"
-                class="inline-flex items-center justify-center gap-[7px] px-[15px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[12px] font-semibold rounded-[8px] transition"
+                class="inline-flex items-center justify-center gap-[7px] px-[15px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[12px] font-semibold rounded-[8px] transition max-[550px]:w-full"
             >
                 <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
                 Create Announcement
@@ -314,7 +315,7 @@
 
                     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-[12px]">
                         <div class="min-w-0 flex-1">
-                            <h3 class="text-[14px] font-bold text-[#1E293B]">
+                            <h3 class="text-[14px] font-bold text-[#1E293B] break-words">
                                 {{ announcement.title }}
                             </h3>
 
@@ -331,7 +332,7 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-[7px] shrink-0">
+                        <div class="flex items-center gap-[7px] shrink-0 max-[450px]:self-end">
                             <button
                                 type="button"
                                 onclick="openEditAnnouncementModal(this)"
@@ -360,7 +361,7 @@
                     </div>
 
                     <div class="mt-[13px] pt-[12px] border-t border-[#F0F2F5]">
-                        <p class="text-[13px] text-[#475569] leading-[1.7] whitespace-pre-line">{{ announcement.message }}</p>
+                        <p class="text-[13px] text-[#475569] leading-[1.7] whitespace-pre-line break-words">{{ announcement.message }}</p>
                     </div>
                 </div>
             {% empty %}
@@ -379,9 +380,9 @@
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-[16px] mb-[25px]">
 
         <!-- COMBINED TASK SUMMARY -->
-        <div class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px]">
+        <div class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] max-[400px]:p-[16px]">
             <div class="flex items-center gap-[10px] mb-[20px]">
-                <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] flex items-center justify-center">
+                <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
                     <i data-lucide="clipboard-list" class="w-[19px] h-[19px] text-[#2864F0]"></i>
                 </div>
                 <div>
@@ -391,13 +392,13 @@
             </div>
 
             <div class="grid grid-cols-2 divide-x divide-[#E2E8F0]">
-                <div class="pr-[15px]">
+                <div class="pr-[15px] min-w-0">
                     <p class="text-[12px] font-medium text-[#718096] mb-[9px]">Total Tasks</p>
                     <h3 class="text-[29px] font-bold text-[#1E293B]">{{ total_tasks }}</h3>
                     <p class="text-[11px] text-[#718096] mt-[5px]">Tasks created</p>
                 </div>
 
-                <div class="pl-[20px]">
+                <div class="pl-[20px] min-w-0 max-[400px]:pl-[12px]">
                     <p class="text-[12px] font-medium text-[#718096] mb-[9px]">Published Tasks</p>
                     <h3 class="text-[29px] font-bold text-[#16A36A]">{{ published_tasks }}</h3>
                     <p class="text-[11px] text-[#718096] mt-[5px]">Available to students</p>
@@ -406,7 +407,7 @@
         </div>
 
         <!-- SUBJECT MATERIALS -->
-        <div class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px]">
+        <div class="bg-white border border-[#E2E8F0] rounded-[12px] p-[20px] max-[400px]:p-[16px]">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-[12px] mb-[17px]">
                 <div class="flex items-center gap-[10px]">
                     <div class="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
@@ -421,7 +422,7 @@
                 <button
                     type="button"
                     onclick="openMaterialModal()"
-                    class="inline-flex items-center justify-center gap-[6px] px-[12px] py-[9px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[11px] font-semibold rounded-[7px] transition shrink-0"
+                    class="inline-flex items-center justify-center gap-[6px] px-[12px] py-[9px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[11px] font-semibold rounded-[7px] transition shrink-0 max-[550px]:w-full"
                 >
                     <i data-lucide="upload" class="w-[14px] h-[14px]"></i>
                     Upload Files
@@ -493,13 +494,13 @@
     <section class="grid grid-cols-1 xl:grid-cols-3 gap-[20px]">
 
         <!-- STUDENT SUBMISSIONS -->
-        <div class="xl:col-span-1 bg-white border border-[#E2E8F0] rounded-[12px] p-[22px]">
-            <div class="flex items-center justify-between mb-[18px]">
-                <div>
+        <div class="xl:col-span-1 bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] max-[400px]:p-[16px]">
+            <div class="flex items-center justify-between gap-[10px] mb-[18px]">
+                <div class="min-w-0">
                     <h2 class="text-[16px] font-bold text-[#1E293B]">Student Submissions</h2>
                     <p class="text-[12px] text-[#718096] mt-[4px]">View and review student task submissions</p>
                 </div>
-                <div class="w-[34px] h-[34px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center">
+                <div class="w-[34px] h-[34px] rounded-[8px] bg-[#EEF4FF] flex items-center justify-center shrink-0">
                     <i data-lucide="users" class="w-[17px] h-[17px] text-[#2864F0]"></i>
                 </div>
             </div>
@@ -534,13 +535,13 @@
         </div>
 
         <!-- ACTIVITY -->
-        <div class="xl:col-span-2 bg-white border border-[#E2E8F0] rounded-[12px] p-[22px]">
-            <div class="flex items-center justify-between mb-[20px]">
+        <div class="xl:col-span-2 bg-white border border-[#E2E8F0] rounded-[12px] p-[22px] max-[400px]:p-[16px]">
+            <div class="flex items-center justify-between gap-[10px] mb-[20px]">
                 <div>
                     <h2 class="text-[16px] font-bold text-[#1E293B]">Activity</h2>
                     <p class="text-[12px] text-[#718096] mt-[4px]">Recent activity in this subject</p>
                 </div>
-                <span class="text-[12px] font-semibold text-[#718096]">{{ total_tasks }} tasks</span>
+                <span class="text-[12px] font-semibold text-[#718096] shrink-0">{{ total_tasks }} tasks</span>
             </div>
 
             <div class="space-y-[16px]">
@@ -553,7 +554,7 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-[8px]">
                                 <div class="min-w-0">
-                                    <h3 class="text-[14px] font-semibold text-[#1E293B]">{{ task.title }}</h3>
+                                    <h3 class="text-[14px] font-semibold text-[#1E293B] break-words">{{ task.title }}</h3>
                                     <p class="text-[12px] text-[#718096] mt-[4px]">
                                         Task created
                                         <span class="mx-[3px]">•</span>
@@ -594,22 +595,22 @@
                             </div>
 
                             {% if task.instructions %}
-                                <p class="text-[12px] text-[#718096] mt-[7px] leading-[1.5]">{{ task.instructions|truncatechars:140 }}</p>
+                                <p class="text-[12px] text-[#718096] mt-[7px] leading-[1.5] break-words">{{ task.instructions|truncatechars:140 }}</p>
                             {% endif %}
 
                             {% if task.due_date %}
-                                <p class="flex items-center gap-[5px] text-[12px] text-[#718096] mt-[8px]">
-                                    <i data-lucide="calendar" class="w-[13px] h-[13px]"></i>
+                                <p class="flex flex-wrap items-center gap-[5px] text-[12px] text-[#718096] mt-[8px]">
+                                    <i data-lucide="calendar" class="w-[13px] h-[13px] shrink-0"></i>
                                     Due {{ task.due_date|date:"M d, Y - h:i A" }}
                                 </p>
                             {% endif %}
 
                             {% for attachment in task.attachments.all %}
                                 <div class="mt-[12px] flex flex-wrap gap-[8px]">
-                                    <a href="{{ attachment.file.url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-[7px] px-[10px] py-[7px] rounded-[7px] bg-[#F5F7FB] border border-[#E2E8F0] text-[11px] text-[#475569] hover:border-[#2864F0] hover:text-[#2864F0] transition">
-                                        <i data-lucide="paperclip" class="w-[13px] h-[13px]"></i>
+                                    <a href="{{ attachment.file.url }}" target="_blank" rel="noopener" class="inline-flex items-center gap-[7px] px-[10px] py-[7px] rounded-[7px] bg-[#F5F7FB] border border-[#E2E8F0] text-[11px] text-[#475569] hover:border-[#2864F0] hover:text-[#2864F0] transition max-w-full">
+                                        <i data-lucide="paperclip" class="w-[13px] h-[13px] shrink-0"></i>
                                         <span class="max-w-[180px] truncate">{{ attachment.file.name|cut:"task_attachments/" }}</span>
-                                        <i data-lucide="external-link" class="w-[11px] h-[11px]"></i>
+                                        <i data-lucide="external-link" class="w-[11px] h-[11px] shrink-0"></i>
                                     </a>
                                 </div>
                             {% endfor %}
@@ -631,19 +632,19 @@
 
 
 <!-- ADD TASK MODAL -->
-<div id="taskModal" data-show="{% if show_task_modal %}true{% else %}false{% endif %}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-[20px]">
+<div id="taskModal" data-show="{% if show_task_modal %}true{% else %}false{% endif %}" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/40 p-[12px] sm:p-[20px]">
     <div class="w-full max-w-[550px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-            <div>
+            <div class="min-w-0">
                 <h2 class="text-[18px] font-bold text-[#1E293B]">Add Task</h2>
                 <p class="text-[12px] text-[#718096] mt-[3px]">Create a new task for {{ subject.name }}</p>
             </div>
-            <button type="button" onclick="closeTaskModal()" class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition">
+            <button type="button" onclick="closeTaskModal()" class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition shrink-0">
                 <i data-lucide="x" class="w-[19px] h-[19px]"></i>
             </button>
         </div>
 
-        <form method="POST" enctype="multipart/form-data" action="{% url 'subjects:teacher_task_create' subject.code %}" class="p-[22px]">
+        <form method="POST" enctype="multipart/form-data" action="{% url 'subjects:teacher_task_create' subject.code %}" class="p-[22px] max-[400px]:p-[16px]">
             {% csrf_token %}
 
             {% if task_form.non_field_errors %}
@@ -700,7 +701,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
+            <div class="flex flex-wrap items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
                 <button type="button" onclick="closeTaskModal()" class="px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] hover:bg-[#F5F7FB] rounded-[7px] transition">Cancel</button>
                 <button type="submit" class="inline-flex items-center gap-[7px] px-[17px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[13px] font-semibold rounded-[7px] transition">
                     <i data-lucide="plus" class="w-[15px] h-[15px]"></i>
@@ -713,19 +714,19 @@
 
 
 <!-- EDIT TASK MODAL -->
-<div id="editTaskModal" data-show="{% if show_edit_modal %}true{% else %}false{% endif %}" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/40 p-[20px]">
+<div id="editTaskModal" data-show="{% if show_edit_modal %}true{% else %}false{% endif %}" class="fixed inset-0 z-[110] hidden items-center justify-center bg-black/40 p-[12px] sm:p-[20px]">
     <div class="w-full max-w-[550px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-            <div>
+            <div class="min-w-0">
                 <h2 class="text-[18px] font-bold text-[#1E293B]">Edit Task</h2>
                 <p class="text-[12px] text-[#718096] mt-[3px]">Update the task details for {{ subject.name }}</p>
             </div>
-            <button type="button" onclick="closeEditTaskModal()" class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition">
+            <button type="button" onclick="closeEditTaskModal()" class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition shrink-0">
                 <i data-lucide="x" class="w-[19px] h-[19px]"></i>
             </button>
         </div>
 
-        <form id="editTaskForm" method="POST" enctype="multipart/form-data" action="{% if edit_task %}{% url 'subjects:teacher_task_edit' subject.code edit_task.pk %}{% endif %}" class="p-[22px]">
+        <form id="editTaskForm" method="POST" enctype="multipart/form-data" action="{% if edit_task %}{% url 'subjects:teacher_task_edit' subject.code edit_task.pk %}{% endif %}" class="p-[22px] max-[400px]:p-[16px]">
             {% csrf_token %}
 
             {% if edit_task_form.non_field_errors %}
@@ -807,7 +808,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
+            <div class="flex flex-wrap items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
                 <button type="button" onclick="closeEditTaskModal()" class="px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] hover:bg-[#F5F7FB] rounded-[7px] transition">Cancel</button>
                 <button type="submit" class="inline-flex items-center gap-[7px] px-[17px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[13px] font-semibold rounded-[7px] transition">
                     <i data-lucide="save" class="w-[15px] h-[15px]"></i>
@@ -823,12 +824,12 @@
 <div
     id="materialModal"
     data-show="{% if show_material_modal %}true{% else %}false{% endif %}"
-    class="fixed inset-0 z-[130] hidden items-center justify-center bg-black/40 p-[20px]"
+    class="fixed inset-0 z-[130] hidden items-center justify-center bg-black/40 p-[12px] sm:p-[20px]"
 >
     <div class="w-full max-w-[500px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
 
         <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-            <div>
+            <div class="min-w-0">
                 <h2 class="text-[18px] font-bold text-[#1E293B]">Upload Subject Materials</h2>
                 <p class="text-[12px] text-[#718096] mt-[3px]">Share learning resources with {{ subject.name }} students.</p>
             </div>
@@ -836,7 +837,7 @@
             <button
                 type="button"
                 onclick="closeMaterialModal()"
-                class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition"
+                class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition shrink-0"
             >
                 <i data-lucide="x" class="w-[19px] h-[19px]"></i>
             </button>
@@ -846,7 +847,7 @@
             method="POST"
             enctype="multipart/form-data"
             action="{% url 'subjects:teacher_material_upload' subject.code %}"
-            class="p-[22px]"
+            class="p-[22px] max-[400px]:p-[16px]"
         >
             {% csrf_token %}
 
@@ -893,7 +894,7 @@
                 </p>
             </div>
 
-            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
+            <div class="flex flex-wrap items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
                 <button
                     type="button"
                     onclick="closeMaterialModal()"
@@ -920,12 +921,12 @@
     id="announcementModal"
     data-show="{% if show_announcement_modal %}true{% else %}false{% endif %}"
     data-editing="{% if edit_announcement %}true{% else %}false{% endif %}"
-    class="fixed inset-0 z-[120] hidden items-center justify-center bg-black/40 p-[20px]"
+    class="fixed inset-0 z-[120] hidden items-center justify-center bg-black/40 p-[12px] sm:p-[20px]"
 >
     <div class="w-full max-w-[520px] bg-white rounded-[13px] shadow-xl overflow-hidden max-h-[90vh] overflow-y-auto">
 
         <div class="flex items-center justify-between px-[22px] py-[18px] border-b border-[#E2E8F0]">
-            <div>
+            <div class="min-w-0">
                 <h2 id="announcementModalTitle" class="text-[18px] font-bold text-[#1E293B]">
                     {% if edit_announcement %}Edit Announcement{% else %}Create Announcement{% endif %}
                 </h2>
@@ -934,7 +935,7 @@
                 </p>
             </div>
 
-            <button type="button" onclick="closeAnnouncementModal()" class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition">
+            <button type="button" onclick="closeAnnouncementModal()" class="w-[34px] h-[34px] rounded-[7px] flex items-center justify-center text-[#718096] hover:bg-[#F5F7FB] transition shrink-0">
                 <i data-lucide="x" class="w-[19px] h-[19px]"></i>
             </button>
         </div>
@@ -944,7 +945,7 @@
             method="POST"
             action="{% if edit_announcement %}{% url 'announcements:teacher_announcement_edit' subject.code edit_announcement.pk %}{% else %}{% url 'announcements:teacher_announcement_create' subject.code %}{% endif %}"
             data-create-url="{% url 'announcements:teacher_announcement_create' subject.code %}"
-            class="p-[22px]"
+            class="p-[22px] max-[400px]:p-[16px]"
         >
             {% csrf_token %}
 
@@ -970,7 +971,7 @@
                 </div>
             {% endwith %}
 
-            <div class="flex items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
+            <div class="flex flex-wrap items-center justify-end gap-[10px] pt-[16px] border-t border-[#E2E8F0]">
                 <button type="button" onclick="closeAnnouncementModal()" class="px-[16px] py-[10px] text-[13px] font-semibold text-[#718096] hover:bg-[#F5F7FB] rounded-[7px] transition">Cancel</button>
 
                 <button type="submit" class="inline-flex items-center gap-[7px] px-[17px] py-[10px] bg-[#2864F0] hover:bg-[#1F54D6] text-white text-[13px] font-semibold rounded-[7px] transition">
@@ -984,18 +985,18 @@
 
 
 <!-- DELETE CONFIRMATION MODAL -->
-<div id="deleteConfirmModal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/50 p-[20px]">
+<div id="deleteConfirmModal" class="fixed inset-0 z-[200] hidden items-center justify-center bg-black/50 p-[12px] sm:p-[20px]">
     <div class="w-full max-w-[420px] bg-white rounded-[13px] shadow-xl overflow-hidden">
-        <div class="p-[24px]">
+        <div class="p-[24px] max-[400px]:p-[18px]">
             <div class="w-[46px] h-[46px] rounded-full bg-red-50 flex items-center justify-center mb-[16px]">
                 <i data-lucide="alert-triangle" class="w-[22px] h-[22px] text-red-600"></i>
             </div>
 
             <h2 id="deleteConfirmTitle" class="text-[18px] font-bold text-[#1E293B] mb-[8px]">Confirm Deletion</h2>
-            <p id="deleteConfirmMessage" class="text-[13px] text-[#718096] leading-[1.6]">Are you sure you want to delete this item?</p>
+            <p id="deleteConfirmMessage" class="text-[13px] text-[#718096] leading-[1.6] break-words">Are you sure you want to delete this item?</p>
         </div>
 
-        <div class="flex items-center justify-end gap-[10px] px-[24px] py-[17px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
+        <div class="flex flex-wrap items-center justify-end gap-[10px] px-[24px] py-[17px] max-[400px]:px-[18px] bg-[#F8FAFC] border-t border-[#E2E8F0]">
             <button type="button" data-delete-cancel class="px-[15px] py-[9px] text-[13px] font-semibold text-[#718096] hover:bg-[#E9EEF5] rounded-[7px] transition">Cancel</button>
             <button type="button" id="confirmDeleteButton" class="inline-flex items-center gap-[7px] px-[16px] py-[9px] bg-red-600 hover:bg-red-700 text-white text-[13px] font-semibold rounded-[7px] transition">
                 <i data-lucide="trash-2" class="w-[14px] h-[14px]"></i>

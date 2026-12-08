@@ -4,24 +4,24 @@
 
 {% block content %}
 
-<div class="min-h-screen bg-[#F5F7FB] px-5 py-6 md:px-8">
+<div class="min-h-screen bg-[#F5F7FB] px-4 sm:px-5 py-5 sm:py-6 md:px-8">
 
     <!-- BACK NAVIGATION -->
     <a
         href="{% url 'announcements:subject_announcements' subject.code %}"
         class="mb-5 inline-flex items-center gap-2 text-xs font-semibold text-[#718096] transition hover:text-[#2864F0]"
     >
-        <i data-lucide="arrow-left" class="h-4 w-4"></i>
-        Back to {{ subject.name }} announcements
+        <i data-lucide="arrow-left" class="h-4 w-4 shrink-0"></i>
+        <span>Back to {{ subject.name }} announcements</span>
     </a>
 
-    <div class="mx-auto max-w-4xl">
+    <div class="mx-auto max-w-4xl min-w-0">
 
         <!-- SUBJECT CONTEXT -->
         <div class="mb-4 flex flex-wrap items-center gap-2">
 
             <span class="inline-flex items-center gap-1.5 rounded-full bg-[#EEF4FF] px-3 py-1.5 text-[11px] font-semibold text-[#2864F0]">
-                <i data-lucide="book-open" class="h-3.5 w-3.5"></i>
+                <i data-lucide="book-open" class="h-3.5 w-3.5 shrink-0"></i>
                 {{ subject.name }}
             </span>
 
@@ -44,10 +44,10 @@
         <article class="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm">
 
             <!-- ANNOUNCEMENT HEADER -->
-            <div class="border-b border-slate-100 px-5 py-6 md:px-8 md:py-8">
+            <div class="border-b border-slate-100 px-4 sm:px-5 py-5 sm:py-6 md:px-8 md:py-8">
 
                 <div class="mb-5 flex items-center gap-2">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#2864F0]">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#2864F0]">
                         <i data-lucide="megaphone" class="h-[18px] w-[18px]"></i>
                     </span>
 
@@ -56,38 +56,38 @@
                     </span>
                 </div>
 
-                <h1 class="text-2xl font-bold leading-tight tracking-tight text-[#1E293B] md:text-3xl">
+                <h1 class="text-[21px] sm:text-2xl md:text-3xl font-bold leading-tight tracking-tight text-[#1E293B] break-words">
                     {{ announcement.title }}
                 </h1>
 
                 <!-- PUBLICATION INFORMATION -->
                 <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
 
-                    <div class="flex items-center gap-2.5">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                             <i data-lucide="user-round" class="h-4 w-4"></i>
                         </div>
 
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[10px] font-medium text-[#94A3B8]">
                                 Posted by
                             </p>
-                            <p class="text-xs font-semibold text-[#1E293B]">
+                            <p class="text-xs font-semibold text-[#1E293B] break-words">
                                 {{ announcement.teacher }}
                             </p>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2.5">
-                        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
                             <i data-lucide="calendar-days" class="h-4 w-4"></i>
                         </div>
 
-                        <div>
+                        <div class="min-w-0">
                             <p class="text-[10px] font-medium text-[#94A3B8]">
                                 Published
                             </p>
-                            <p class="text-xs font-semibold text-[#1E293B]">
+                            <p class="text-xs font-semibold text-[#1E293B] break-words">
                                 {{ announcement.published_at }}
                             </p>
                         </div>
@@ -98,10 +98,10 @@
             </div>
 
             <!-- ANNOUNCEMENT MESSAGE -->
-            <div class="px-5 py-7 md:px-8 md:py-9">
+            <div class="px-4 sm:px-5 py-6 sm:py-7 md:px-8 md:py-9">
 
                 <div class="mb-4 flex items-center gap-2">
-                    <i data-lucide="align-left" class="h-4 w-4 text-[#2864F0]"></i>
+                    <i data-lucide="align-left" class="h-4 w-4 shrink-0 text-[#2864F0]"></i>
                     <h2 class="text-xs font-bold uppercase tracking-wider text-[#1E293B]">
                         Announcement details
                     </h2>
@@ -116,7 +116,7 @@
                         Posted by
                     </p>
 
-                    <p class="mt-1 text-sm font-bold text-[#1E293B]">
+                    <p class="mt-1 text-sm font-bold text-[#1E293B] break-words">
                         {{ announcement.teacher }}
                     </p>
 
@@ -131,16 +131,16 @@
             <!-- ATTACHMENTS -->
             {% if announcement.attachments %}
 
-            <div class="border-t border-slate-100 bg-slate-50/70 px-5 py-6 md:px-8">
+            <div class="border-t border-slate-100 bg-slate-50/70 px-4 sm:px-5 py-5 sm:py-6 md:px-8">
 
                 <div class="mb-4 flex items-center justify-between gap-3">
 
-                    <div class="flex items-center gap-2">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#2864F0]">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EEF4FF] text-[#2864F0]">
                             <i data-lucide="paperclip" class="h-4 w-4"></i>
                         </span>
 
-                        <div>
+                        <div class="min-w-0">
                             <h2 class="text-sm font-bold text-[#1E293B]">
                                 Attachments
                             </h2>
@@ -156,7 +156,7 @@
 
                     {% for attachment in announcement.attachments %}
 
-                    <div class="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3">
+                    <div class="flex items-center gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3 min-w-0">
 
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
                             <i data-lucide="file-text" class="h-5 w-5"></i>
@@ -186,8 +186,6 @@
             {% endif %}
 
         </article>
-
-        </div>
 
     </div>
 
